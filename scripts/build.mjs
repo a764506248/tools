@@ -1,3 +1,4 @@
+import { readHandbook } from "../src/handbook.js";
 import { targets } from "../src/topics.js";
 import sharp from "sharp";
 import fs from "node:fs";
@@ -11,6 +12,17 @@ const read = (file) =>
     .map((row) => row.split("|"));
 const tools = read("src/tools.txt"),
   guides = read("src/guides.txt");
+const book = readHandbook(fs.readFileSync("src/handbook.txt", "utf8"), tools);
+for (const [id, heading, first, second] of read("src/cases.txt")) {
+  const record = book.get(id)?.localized[0];
+  if (!record || record.story || targets[id] || !heading || !first || !second)
+    throw Error("Invalid case: " + id);
+  record.story = { heading, first, second };
+}
+for (const [id, { localized }] of book) {
+  if (!targets[id] && !localized[0].story)
+    throw Error("Missing English case: " + id);
+}
 const locales = ["en", "zh", "ja"];
 fs.mkdirSync("generated", { recursive: true });
 const sql = [
@@ -54,8 +66,8 @@ for (const [i, lang] of locales.entries()) {
       r[i + 6],
       r[1],
       r[2],
-      null,
-      null,
+      JSON.stringify(book.get(r[0]).localized[i]),
+      book.get(r[0]).next,
       [
         ...r.slice(3, 6),
         terms.join(" "),
@@ -118,7 +130,7 @@ await sharp("public/toolbox.svg", { density: 120 })
   .toFile("dist/share.png");
 const symbols = new Set([
   ...tools.map((t) => t[2]),
-  ..."Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
+  ..."MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
     " ",
   ),
 ]);
@@ -200,8 +212,8 @@ for (const table of ["xxf_pages", "xxf_keywords"]) {
   const rows = sql
     .filter((s) => s.startsWith(start))
     .map((s) => s.slice(start.length, -1));
-  for (let i = 0; i < rows.length; i += 24)
-    seed.push(start + rows.slice(i, i + 24).join(","));
+  for (let i = 0; i < rows.length; i += 12)
+    seed.push(start + rows.slice(i, i + 12).join(","));
 }
 seed.push("INSERT OR REPLACE INTO xxf_metadata VALUES(1,'" + version + "')");
 fs.writeFileSync("generated/seed.json", JSON.stringify({ version, seed }));

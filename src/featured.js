@@ -6,12 +6,13 @@ export function featuredEditor(id, t, icon) {
     return `<div class="panes qr-editor">
       <div>
         <div class="bar"><label for="input"><strong>${t("URL or text", "网址或文字", "URL またはテキスト")}</strong></label>
-          <div class="row"><button id="sample">${t("Use sample", "填入示例", "サンプル")}</button><button id="clear">${t("Clear", "清空", "クリア")}</button></div>
+          <div class="row"><button id="sample">${icon("FileText", 15)}${t("Use sample", "填入示例", "サンプル")}</button><button id="clear">${icon("Trash", 15)}${t("Clear", "清空", "クリア")}</button></div>
         </div>
         <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="${t("Paste a link or type a message…", "粘贴网址或输入文字…", "URL を貼り付けるか、テキストを入力…")}"></textarea>
+        <div class="qr-meta"><span id="length">0 B</span><span>PNG · 768 × 768 px</span></div>
       </div>
       <div>
-        <div class="bar"><strong>${preview}</strong>
+        <div class="bar"><strong class="live">${preview}</strong>
           <button id="download" class="primary" disabled>${icon("Download", 16)}${t("Download PNG", "下载 PNG", "PNG を保存")}</button>
         </div>
         <div class="preview" id="preview">
@@ -52,8 +53,8 @@ export function featuredEditor(id, t, icon) {
   const input = t("Input", "输入", "入力"),
     output = t("Output", "输出", "出力");
   return `<div class="options">${select("mode", t("Mode", "模式", "モード"), mode)}${params}<button class="primary" id="run">${mode[0][1]} →</button>${url ? `<button id="reverse">${t("Swap", "交换", "入れ替え")} ⇄</button>` : `<button id="load-json">${t("Open JSON file", "打开 JSON 文件", "JSON ファイルを開く")}</button><input type="file" id="json-file" hidden accept=".json,application/json,text/plain">`}</div>
- <div class="panes"><div><div class="bar"><strong>${input}</strong><div class="row"><button id="sample">${t("Use sample", "填入示例", "サンプル")}</button><button id="clear">${t("Clear", "清空", "クリア")}</button></div></div>
+ <div class="panes"><div><div class="bar"><strong>${input}</strong><div class="row"><button id="sample">${icon("FileText", 15)}${t("Use sample", "填入示例", "サンプル")}</button><button id="clear">${icon("Trash", 15)}${t("Clear", "清空", "クリア")}</button></div></div>
  <textarea id="input" aria-label="${input}" spellcheck="false" autocomplete="off">${url ? "A+B &amp; C 上海" : '{"id":9007199254740993,"items":["tea","milk"],"active":true}'}</textarea></div>
- <div><div class="bar"><strong>${output}</strong><div class="row"><button id="copy">${t("Copy", "复制", "コピー")}</button><button id="download">${t("Download", "下载", "保存")}</button></div></div>
+ <div><div class="bar"><strong>${output}</strong><div class="row"><button id="copy">${icon("Copy", 15)}${t("Copy", "复制", "コピー")}</button><button id="download">${icon("Download", 15)}${t("Download", "下载", "保存")}</button></div></div>
  <textarea id="output" aria-label="${output}" readonly></textarea></div></div><div class="row"><span role="status"></span></div>`;
 }

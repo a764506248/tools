@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
-import { targets } from "../src/topics.js";
 
 const cli = process.env.CLAUDE_SEO_BIN || "claude-seo";
 const check = (...args) =>
@@ -9,7 +8,11 @@ const origin = new URL(process.argv[2] || "http://localhost:8787").origin;
 const pages = [
   "/",
   "/tools/",
-  ...Object.keys(targets).map((id) => "/tools/" + id + "/"),
+  ...fs
+    .readFileSync("src/tools.txt", "utf8")
+    .trim()
+    .split("\n")
+    .map((row) => "/tools/" + row.split("|")[0] + "/"),
   "/guides/fix-json-syntax/",
   "/guides/url-encode-special-characters/",
 ];

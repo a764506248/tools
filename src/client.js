@@ -85,7 +85,16 @@ if (
   ["/", "/ja/", "/zh/"].includes(location.pathname)
 )
   location.replace(favorites.href);
+if ($("#home-search")) {
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      $("#home-search").focus();
+    }
+  });
+}
 if (query) {
+  query.value = new URLSearchParams(location.search).get("q") || "";
   const view = (v) => {
     document.querySelector("main").classList.toggle("list", v === "list");
     for (const b of all("[data-view]"))

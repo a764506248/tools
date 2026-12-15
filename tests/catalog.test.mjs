@@ -46,6 +46,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   assert.equal(new Set(urls).size, 198);
   const titles = new Set();
   const edges = new Map();
+  const intros = new Set(),
+    questions = new Set();
   for (const url of urls) {
     const res = await fetch(url);
     assert.equal(res.status, 200, url);
@@ -100,6 +102,38 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       assert.ok(html.includes('id="input"'));
       assert.ok(html.includes('id="output"'));
     }
+    if (url.includes("/tools/") && !url.endsWith("/tools/")) {
+      const manual = html.match(
+        /<article class="manual">(.*?)<\/article>/s,
+      )?.[1];
+      assert.ok(manual, url);
+      const intro = manual.match(/<p>(.*?)<\/p>/s)[1];
+      assert.ok(!intros.has(intro), url);
+      intros.add(intro);
+      assert.equal(manual.match(/<li>/g)?.length, 3, url);
+      assert.match(
+        manual,
+        /<figure>.*?<pre><code>.+?<\/code><\/pre><\/figure>/s,
+        url,
+      );
+      const faq = [
+        ...manual.matchAll(/class="answer"><h3>(.+?)<\/h3><p>(.+?)<\/p>/g),
+      ];
+      assert.equal(faq.length, 2, url);
+      for (const [, q] of faq) questions.add(q);
+      assert.ok(
+        manual.includes('class="next-tool" href="' + prefix + "/tools/"),
+        url,
+      );
+      assert.ok(
+        !manual.includes(
+          'class="next-tool" href="' + new URL(url).pathname + '"',
+        ),
+        url,
+      );
+      if (locale === "en")
+        assert.ok(manual.match(/<section/g).length >= 3, url);
+    }
     const outgoing = [];
     edges.set(url, outgoing);
     assert.equal(html.match(/<h1>/g)?.length, 1);
@@ -112,6 +146,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.ok(urls.includes(origin + href), href);
     }
   }
+  assert.equal(intros.size, 120);
+  assert.equal(questions.size, 240);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -212,5 +248,79 @@ test("formatting and minifying preserve JSON tokens", async () => {
   await assert.rejects(
     convert("json-formatter", '{\n"key":,}'),
     /Line 2, column 7/,
+  );
+});
+
+test("worked examples match the browser converters", async () => {
+  const book = readFileSync("src/handbook.txt", "utf8")
+    .trim()
+    .split(/\r?\n\s*\r?\n/);
+  const examples = new Map(
+    book.map((block) => {
+      const [id, , ...example] = block.split(/\r?\n/)[0].split("|");
+      return [id, example.join("|").replaceAll("↵", "\n")];
+    }),
+  );
+  for (const id of [
+    "json-to-csv",
+    "url-query-builder",
+    "duplicate-line-remover",
+    "json-minifier",
+    "json-escape-unescape",
+    "base64-encoder-decoder",
+    "sha256-generator",
+    "html-entity-encoder-decoder",
+    "css-formatter-minifier",
+    "json-to-typescript",
+    "json-to-zod",
+    "json-to-xml",
+    "json-to-html-table",
+    "json-to-markdown-table",
+    "json-to-yaml",
+    "yaml-to-json",
+    "csv-to-json",
+    "xml-to-json",
+    "json-key-sorter",
+    "json-validator",
+    "json-to-json-schema",
+  ]) {
+    const [input, expected] = examples.get(id).split(/\s*→ /);
+    const result = await convert(id, input, {
+      mode: id === "css-formatter-minifier" ? "decode" : "encode",
+    });
+    if (
+      [
+        "json-to-xml",
+        "json-to-html-table",
+        "json-to-markdown-table",
+        "json-to-yaml",
+        "json-to-json-schema",
+      ].includes(id)
+    ) {
+      const compact = (s) => s.replace(/\s+/g, "");
+      assert.ok(compact(result).includes(compact(expected)), id);
+    } else if (
+      [
+        "yaml-to-json",
+        "csv-to-json",
+        "xml-to-json",
+        "json-key-sorter",
+        "json-validator",
+      ].includes(id)
+    ) {
+      assert.deepEqual(JSON.parse(result), JSON.parse(expected), id);
+    } else assert.equal(result.replaceAll("\r\n", "\n"), expected, id);
+  }
+  for (const line of examples.get("base64url").split("\n")) {
+    const [input, expected] = line.split(" → ");
+    assert.equal(await convert("base64url", input), expected);
+  }
+  assert.equal(
+    "return_to=" +
+      (await convert(
+        "url-encoder-decoder",
+        "https://example.org/shop?q=tea&page=2",
+      )),
+    examples.get("url-encoder-decoder"),
   );
 });

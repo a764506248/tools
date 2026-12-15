@@ -62,6 +62,17 @@ async function checkLiveQR() {
 }
 try {
   await p.goto(url);
+  await p.fill("#home-search", "qr code");
+  await p.press("#home-search", "Enter");
+  await p.waitForSelector("#query");
+  await p.waitForFunction(
+    () => document.querySelector("#query").value === "qr code",
+  );
+  assert.equal(
+    await p.locator('[data-id="qr-code-generator"]:visible').count(),
+    1,
+  );
+  await p.goto(url);
   await p.click(".home-links a");
   await p.fill("#query", "jwt");
   assert.equal(await p.locator(".tool:visible").count(), 2);

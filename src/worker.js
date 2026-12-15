@@ -1,3 +1,4 @@
+import { handbook } from "./handbook.js";
 import { urlId, jsonId, featuredEditor } from "./featured.js";
 import {
   targets,
@@ -70,6 +71,7 @@ function render(origin, lang, path, rows) {
       "搜索工具、任务或关键词…",
       "ツール・用途・キーワードで検索…",
     );
+  const entry = item?.kind === "tools" ? JSON.parse(item.example) : null;
   const target = targets[item?.slug];
   const title = home
     ? l(
@@ -115,6 +117,26 @@ function render(origin, lang, path, rows) {
         ? "URL Encoder & JSON Formatter Online"
         : target?.title ||
           {
+            "jwt-decoder":
+              "JWT Reader – Decode Headers, Payloads and UTC Dates",
+            "qr-code-decoder":
+              "QR Code Decoder – Extract a URL from a Screenshot",
+            "image-compressor": "Image Compressor – Resize JPG, WebP and PNG",
+            "qr-code-generator":
+              "QR Code Generator – Live Preview & Free PNG Download",
+            "url-parser": "URL Parser – Inspect Query Parameters and Fragments",
+            "regex-tester":
+              "JavaScript Regex Tester – Matches and Capture Groups",
+            "json-to-csv": "JSON to CSV Converter – Export Objects as Rows",
+            "json-diff": "JSON Diff – Compare Objects and Arrays Online",
+            "json-minifier": "JSON Minifier – Compact JSON into One Line",
+            "json-to-yaml": "JSON to YAML Converter for Configuration Files",
+            "yaml-to-json": "YAML to JSON Converter – Parse Settings Online",
+            "csv-to-json": "CSV to JSON Converter – Map Headers to Object Keys",
+            "json-to-xml": "JSON to XML Converter – Elements and Attributes",
+            "xml-to-json": "XML to JSON Converter – Keep Text and Attributes",
+          }[item?.slug] ||
+          {
             "/guides/fix-json-syntax/":
               "How to Validate JSON and Fix Trailing Commas",
             "/guides/url-encode-special-characters/":
@@ -141,6 +163,9 @@ function render(origin, lang, path, rows) {
       : null;
   const summary =
     guideSummary ||
+    (entry && (lang !== "en" || !target) && entry.intro.length <= 160
+      ? entry.intro
+      : null) ||
     (desc.length > 160
       ? desc.slice(0, 156).replace(/\s+\S*$/, "") + "…"
       : desc);
@@ -266,12 +291,14 @@ function render(origin, lang, path, rows) {
   const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
   let body = "";
   if (home) {
-    body = `<div class="hero"><div class="copy">
-<div class="eyebrow"><i></i>${l("Free · Browser-based · No sign-up", "免费 · 浏览器内处理 · 免注册", "無料 · ブラウザで動作 · 登録不要")}</div>
-<h1>${l("URL Encoder &amp; ", "URL 编码与", "URL 変換と")}<br><span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}<svg viewBox="0 0 228 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15Q90 1 222 8" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span></h1>
-<p>${l("Encode URL parameters and format JSON in your browser. Your text stays on your device.", "在浏览器中编码网址参数、格式化和校验 JSON。文本留在你的设备上。", "ブラウザで URL パラメータの変換や JSON の整形と検証ができます。")}</p>
-<div class="home-links"><a class="primary" href="${root}/tools/">${l("Browse all", "浏览全部", "すべて見る")} ${tools.length} ${nav["/tools/"].toLowerCase()} ${icon("ArrowRight", 17)}</a></div></div>
-<img class="art" src="/toolbox.svg" width="540" height="355" alt="" fetchpriority="high"></div>
+    body = `<div class="hero">
+<div class="orbit" aria-hidden="true">${["qr-code-generator", "json-formatter", "url-encoder-decoder", "color-converter"].map((id) => tile(findTool(id))).join("")}</div>
+<div class="eyebrow">${icon("Zap", 15)}${l("40 free tools · No sign-up", "40 款免费工具 · 无需注册", "無料のツール 40 選 · 登録不要")}</div>
+<h1>${l("URL Encoder &amp; ", "URL 编码与 ", "URL 変換と ")}<span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}</span></h1>
+<p>${l("Encode links, inspect data and convert files right in your browser.", "编码网址、检查数据、转换文件，打开浏览器就能用。", "URL の変換、データの確認、ファイル変換をブラウザで。")}</p>
+<form class="search" role="search" action="${root}/tools/">${icon("Search", 21)}<input type="search" id="home-search" name="q" placeholder="${search}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd><button aria-label="${l("Search", "搜索", "検索")}">${icon("ArrowRight", 20)}</button></form>
+</div>
+<div class="home-links"><h2>${l("Featured tools", "精选工具", "おすすめツール")}</h2><a href="${root}/tools/">${l("All 40 tools", "全部 40 款工具", "全 40 ツール")} ${icon("ArrowRight", 16)}</a></div>
 <div class="spotlights">${[urlId, jsonId]
       .map((id) => {
         const r = findTool(id),
@@ -309,17 +336,41 @@ ${grid(tools)}
 `;
   } else if (item?.kind === "tools") {
     const matches = guides.filter((g) => g.related === item.slug);
-    const related = target
-      ? target.related.map(findTool)
-      : tools
-          .filter((t) => t.category === item.category && t.slug !== item.slug)
-          .slice(0, 4);
+    const next = findTool(item.related);
+    const related = [
+      ...new Set([
+        next,
+        ...(target?.related.map(findTool) || []),
+        ...tools.filter(
+          (t) => t.category === item.category && t.slug !== item.slug,
+        ),
+      ]),
+    ].slice(0, 4);
+    const extra =
+      lang !== "en"
+        ? ""
+        : (target?.example
+            ? section(
+                target.example[0],
+                examples({
+                  example: target.example[1],
+                  description: target.example[2],
+                }),
+              )
+            : fieldNotes(item.slug)) +
+          (checks[item.slug]
+            ? section(
+                checks[item.slug][0],
+                examples({
+                  example: checks[item.slug][1],
+                  description: checks[item.slug][2],
+                }),
+              )
+            : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
 <div id="work" data-tool="${item.slug}">${featuredEditor(item.slug, l, icon)}</div><p class="note">${icon("Lock", 15)}${["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
-${lang === "en" ? (target?.example ? section(target.example[0], examples({ example: target.example[1], description: target.example[2] })) : fieldNotes(item.slug)) : ""}
-${lang === "en" && checks[item.slug] ? section(checks[item.slug][0], examples({ example: checks[item.slug][1], description: checks[item.slug][2] })) : ""}
-${matches.length ? section(nav["/guides/"], guideList(matches)) : ""}
-${section(l("Related tools", "相关工具", "関連ツール"), grid(related))}`;
+${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
+${matches.length ? section(nav["/guides/"], guideList(matches)) : ""}`;
   } else if (item) {
     const tool = tools.find((t) => t.slug === item.related);
     body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${examples(item)}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(tool.title)} ${icon("ArrowRight")}</a></div>
@@ -394,7 +445,7 @@ ${section(
     .join(
       "",
     )}</div></details><button id="theme" aria-label="${l("Toggle theme", "切换主题", "テーマ切替")}">${icon("Moon")}${icon("Sun")}</button></div></div></header>
-<main class="wrap">${body}</main>${footer}</body></html>`;
+<main class="wrap${home ? " landing" : entry ? " detail" : ""}">${body}</main>${footer}</body></html>`;
 }
 
 export default {
@@ -449,9 +500,9 @@ export default {
     const lang = url.pathname.match(/^\/(ja|zh)\//)?.[1] || "en";
     const path = url.pathname.slice(prefix(lang).length);
     const { results } = await env.DB.prepare(
-      "SELECT * FROM xxf_pages WHERE locale=? ORDER BY position",
+      "SELECT locale,path,kind,slug,title,description,category,icon, CASE WHEN kind='guides' OR path=? THEN example END AS example,related,keywords,position FROM xxf_pages WHERE locale=? ORDER BY position",
     )
-      .bind(lang)
+      .bind(path, lang)
       .all();
     if (!results.length)
       return respond("Catalog not initialized", "text/plain", 503);

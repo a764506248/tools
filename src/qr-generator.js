@@ -22,6 +22,10 @@ export function setup(el, t, $) {
   function update() {
     cancelAnimationFrame(frame);
     download.disabled = true;
+    $("#length").textContent =
+      input.value.length > 5596
+        ? "…"
+        : new TextEncoder().encode(input.value).length + " B";
     if (!input.value) return reset();
     // Even numeric-only data cannot exceed 5,596 digits at level M.
     if (input.value.length > 5596) return reset(tooLong);
@@ -52,7 +56,7 @@ export function setup(el, t, $) {
   }
   input.oninput = update;
   $("#sample").onclick = () => {
-    input.value = "https://example.org/docs?tag=a&tag=b";
+    input.value = $("#how figure code").textContent;
     input.select();
     update();
   };

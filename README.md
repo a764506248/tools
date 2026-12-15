@@ -45,6 +45,10 @@ npm run seo:gsc -- generated/current/Queries.csv generated/previous/Queries.csv
 
 命令按关键词精确匹配，输出展示、点击、平均排名和预期落地页。未出现的词显示 null。使用查询筛选后的网页报告核对实际落地页。数据只在本地读取。
 
+## 工具页正文
+
+`src/handbook.txt` 按空行分组，首行保存工具标识、关联工具和示例，示例中的 ↵ 代表换行。随后三行依次对应英文、简体中文和日文，每行按竖线分隔，包含简介、三步用法和两组问答。英文扩展示例来自 `src/cases.txt` 与 `src/topics.js`。构建时会检查字段、语言和关联工具，并将三语说明打包到 D1 工具记录的 example 字段。页面请求只取当前工具的正文，服务端直接输出 HTML。
+
 ## 本地验证
 
 ```sh
@@ -61,4 +65,4 @@ npm run dev
 
 ## 使用 claude-seo 复查
 
-启动本地站点后，将 `CLAUDE_SEO_BIN` 指向已配置的 claude-seo 启动器，再运行 `npm run seo:check`。也可以用 `npm run seo:check -- https://your-domain.example` 检查已部署的主域名。脚本检查 14 个重点英文页面，将静态 HTML、响应头和检查结果保存在 `generated/seo/`。汇总见 `report.md`。页面检查不包含实际搜索排名。
+启动本地站点后，将 `CLAUDE_SEO_BIN` 指向已配置的 claude-seo 启动器，再运行 `npm run seo:check`。也可以用 `npm run seo:check -- https://your-domain.example` 检查已部署的主域名。脚本检查全部 40 个英文工具页以及首页、工具目录和两篇指南，将静态 HTML、响应头和检查结果保存在 `generated/seo/`。汇总见 `report.md`。页面检查不包含实际搜索排名。
