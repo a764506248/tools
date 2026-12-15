@@ -163,6 +163,92 @@ function render(origin, lang, path, rows) {
         `<a href="${root + p}" ${path.startsWith(p) ? 'aria-current="page"' : ""}>${n}</a>`,
     )
     .join("");
+  const footerGroup = (heading, entries) => `<section>
+    <h2>${heading}</h2>
+    <ul>${entries.map(([href, text]) => `<li><a href="${root + href}">${esc(text)}</a></li>`).join("")}</ul>
+  </section>`;
+  const otherSites = [
+    [
+      "https://christmasgiftbox.org/",
+      "ChristmasGiftBox",
+      "Gift",
+      l(
+        "Advent calendars and virtual gifts",
+        "圣诞倒数日历与线上礼盒",
+        "アドベントカレンダーとギフト",
+      ),
+    ],
+    [
+      "https://chinacarselect.com/",
+      "ChinaCarSelect",
+      "CarFront",
+      l(
+        "Compare Chinese cars and EVs",
+        "中国汽车与新能源车型对比",
+        "中国車と電気自動車の比較",
+      ),
+    ],
+  ];
+  const footer = `<footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-intro">
+          <a class="brand" href="${root}/">${logo}</a>
+          <p>${l("Format JSON, encode URLs and convert files in your browser. No account required.", "在浏览器中格式化 JSON、编码网址、转换文件，免注册即可使用。", "JSON 整形、URL 変換、ファイル変換を登録不要でブラウザから利用できます。")}</p>
+        </div>
+        ${footerGroup(l("Popular tools", "常用工具", "人気のツール"), [
+          ...[urlId, jsonId, "json-validator", "qr-code-decoder"].map((id) => {
+            const tool = findTool(id);
+            return [tool.path, tool.title];
+          }),
+          ["/tools/", groups.all],
+        ])}
+        ${footerGroup(l("Practical guides", "使用指南", "使い方ガイド"), [
+          [
+            "/guides/url-encode-special-characters/",
+            l("URL special characters", "URL 特殊字符编码", "URL の特殊文字"),
+          ],
+          [
+            "/guides/query-string-spaces/",
+            l("Spaces in query strings", "查询参数中的空格", "クエリの空白"),
+          ],
+          [
+            "/guides/format-json-indentation/",
+            l("JSON indentation", "JSON 缩进设置", "JSON のインデント"),
+          ],
+          [
+            "/guides/fix-json-syntax/",
+            l(
+              "Fix JSON syntax errors",
+              "修复 JSON 语法错误",
+              "JSON の構文エラー",
+            ),
+          ],
+          ["/guides/", l("All guides", "全部指南", "すべてのガイド")],
+        ])}
+        <section class="footer-sites">
+          <h2>${l("Our other sites", "我们的其他网站", "関連サイト")}</h2>
+          <ul>${otherSites
+            .map(
+              ([href, name, symbol, summary]) => `<li>
+            <a href="${href}" target="_blank" rel="noopener">
+              <span class="site-icon">${icon(symbol, 19)}</span>
+              <span><strong>${name} ${icon("ArrowUpRight", 14)}</strong><small>${summary}</small></span>
+            </a>
+          </li>`,
+            )
+            .join("")}</ul>
+        </section>
+      </div>
+      <div class="footer-bottom">
+        <span>© ${new Date().getUTCFullYear()} ${brand}</span>
+        <a href="${root}/about/">${nav["/about/"]}</a>
+        <a href="${root}/updates/">${nav["/updates/"]}</a>
+        <a href="/sitemap.xml">${l("Sitemap", "网站地图", "サイトマップ")}</a>
+        <a href="#top" class="to-top">${l("Back to top", "返回顶部", "ページ上部へ")} ${icon("ArrowUp", 15)}</a>
+      </div>
+    </div>
+  </footer>`;
   const crumb = (p) =>
     `<div class="crumb"><a href="${root + p}">${nav[p]}</a>${icon("ChevronRight", 15)}${groups[item.category]}</div>`;
   const examples = (g) =>
@@ -298,7 +384,7 @@ ${section(
     .join(
       "",
     )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script><script type="application/ld+json">${JSON.stringify(trail ? { "@context": "https://schema.org", "@graph": [schema, trail] } : schema).replaceAll("<", "\\u003c")}</script><script type=module src="/app.js"></script></head>
-<body><header><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
+<body><header id="top"><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
     languages,
   )
     .map(
@@ -308,7 +394,7 @@ ${section(
     .join(
       "",
     )}</div></details><button id="theme" aria-label="${l("Toggle theme", "切换主题", "テーマ切替")}">${icon("Moon")}${icon("Sun")}</button></div></div></header>
-<main class="wrap">${body}</main><footer><div class="wrap"><a class="brand" href="${root}/">${logo}</a>${links}<a href="/sitemap.xml">Sitemap</a></div></footer></body></html>`;
+<main class="wrap">${body}</main>${footer}</body></html>`;
 }
 
 export default {

@@ -51,6 +51,33 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     assert.equal(res.status, 200, url);
     const html = await res.text();
     assert.doesNotMatch(html, /xxf/i, url);
+    const footers = [...html.matchAll(/<footer>(.*?)<\/footer>/gs)];
+    assert.equal(footers.length, 1, url);
+    const footer = footers[0][1];
+    const external = [...footer.matchAll(/<a href="(https:[^"]+)"[^>]*>/g)];
+    assert.deepEqual(
+      external.map((link) => link[1]),
+      ["https://christmasgiftbox.org/", "https://chinacarselect.com/"],
+      url,
+    );
+    for (const [link] of external) {
+      assert.match(link, /target="_blank"/);
+      assert.match(link, /rel="noopener"/);
+    }
+    const locale = new URL(url).pathname.match(/^\/(zh|ja)\//)?.[1] || "en";
+    const prefix = locale === "en" ? "" : "/" + locale;
+    for (const [, href] of footer.matchAll(/<a href="(\/[^"]+)"/g)) {
+      if (href !== "/sitemap.xml")
+        assert.equal(href.match(/^\/(zh|ja)\//)?.[1] || "en", locale, url);
+    }
+    for (const path of [
+      "/tools/url-encoder-decoder/",
+      "/tools/json-formatter/",
+      "/guides/url-encode-special-characters/",
+      "/guides/fix-json-syntax/",
+    ]) {
+      assert.ok(footer.includes('href="' + prefix + path + '"'), url);
+    }
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.equal(html.match(/hreflang=/g)?.length, 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
