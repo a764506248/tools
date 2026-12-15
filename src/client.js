@@ -128,4 +128,11 @@ if (query) {
   filter();
   if (location.hash === "#favorites") $("#tools").scrollIntoView();
 }
-if ($("#work")) import("./workspace.js").then((m) => m.setup($("#work"), t, $));
+const work = $("#work");
+if (work) {
+  const editor =
+    work.dataset.tool === "qr-code-generator"
+      ? import("./qr-generator.js")
+      : import("./workspace.js");
+  editor.then((m) => m.setup(work, t, $));
+}

@@ -1,6 +1,26 @@
 export const urlId = "url-encoder-decoder",
   jsonId = "json-formatter";
-export function featuredEditor(id, t) {
+export function featuredEditor(id, t, icon) {
+  if (id === "qr-code-generator") {
+    const preview = t("Live preview", "实时预览", "ライブプレビュー");
+    return `<div class="panes qr-editor">
+      <div>
+        <div class="bar"><label for="input"><strong>${t("URL or text", "网址或文字", "URL またはテキスト")}</strong></label>
+          <div class="row"><button id="sample">${t("Use sample", "填入示例", "サンプル")}</button><button id="clear">${t("Clear", "清空", "クリア")}</button></div>
+        </div>
+        <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="${t("Paste a link or type a message…", "粘贴网址或输入文字…", "URL を貼り付けるか、テキストを入力…")}"></textarea>
+      </div>
+      <div>
+        <div class="bar"><strong>${preview}</strong>
+          <button id="download" class="primary" disabled>${icon("Download", 16)}${t("Download PNG", "下载 PNG", "PNG を保存")}</button>
+        </div>
+        <div class="preview" id="preview">
+          <canvas hidden role="img" aria-label="${t("QR code", "二维码", "QR コード")}"></canvas>
+          <div role="status">${icon("QrCode", 42)}<span>${t("Your QR code will appear here", "输入后，这里会显示二维码", "入力するとここに QR コードが表示されます")}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }
   if (id !== urlId && id !== jsonId) return "";
   const url = id === urlId;
   const mode = url

@@ -315,7 +315,7 @@ ${grid(tools)}
           .filter((t) => t.category === item.category && t.slug !== item.slug)
           .slice(0, 4);
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
-<div id="work" data-tool="${item.slug}">${featuredEditor(item.slug, l)}</div><p class="note">${icon("Lock", 15)}${["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
+<div id="work" data-tool="${item.slug}">${featuredEditor(item.slug, l, icon)}</div><p class="note">${icon("Lock", 15)}${["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
 ${lang === "en" ? (target?.example ? section(target.example[0], examples({ example: target.example[1], description: target.example[2] })) : fieldNotes(item.slug)) : ""}
 ${lang === "en" && checks[item.slug] ? section(checks[item.slug][0], examples({ example: checks[item.slug][1], description: checks[item.slug][2] })) : ""}
 ${matches.length ? section(nav["/guides/"], guideList(matches)) : ""}

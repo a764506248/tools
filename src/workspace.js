@@ -22,7 +22,6 @@ export const samples = {
   "color-converter": "#bbf554",
   "sha256-generator": "abc",
   "css-formatter-minifier": ".card{color:red;margin:4px 8px}",
-  "qr-code-generator": sampleURL,
   "redirect-checker": "https://example.org/",
   "m3u8-player": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
   "uuid-generator": "",
@@ -42,7 +41,6 @@ export function setup(el, t, $) {
   ].includes(id);
   const media = [
     "image-compressor",
-    "qr-code-generator",
     "photo-collage-maker",
     "video-to-m3u8",
     "m3u8-player",

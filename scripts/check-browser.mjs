@@ -2,6 +2,8 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import qr from "qrcode";
+import jsQR from "jsqr";
+import sharp from "sharp";
 const browser = await chromium.launch({ channel: "chrome" });
 const url = "http://localhost:8787";
 const p = await browser.newPage();
@@ -16,6 +18,48 @@ const image = {
   mimeType: "image/png",
   buffer: await qr.toBuffer("https://example.org/test", { width: 480 }),
 };
+async function readCode(png) {
+  const { data, info } = await sharp(png)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
+}
+async function checkLiveQR() {
+  const canvas = p.locator("#preview canvas");
+  const input = p.locator("#input");
+  const preview = async () => {
+    await p.waitForSelector("#download:enabled");
+    return readCode(await canvas.screenshot());
+  };
+  assert.equal(await p.locator("#run").count(), 0);
+  assert.equal(await p.isDisabled("#download"), true);
+  await input.fill("https://example.org/?tag=a");
+  assert.equal(await preview(), "https://example.org/?tag=a");
+  await input.pressSequentially("&tag=12345");
+  await input.press("Backspace");
+  assert.equal(await preview(), "https://example.org/?tag=a&tag=1234");
+  await input.fill("first");
+  await input.fill("second");
+  const last = "第三次修改 🎁\nhttps://example.org/?n=3";
+  await input.fill(last);
+  assert.equal(await preview(), last);
+  const [download] = await Promise.all([
+    p.waitForEvent("download"),
+    p.click("#download"),
+  ]);
+  assert.equal(await readCode(fs.readFileSync(await download.path())), last);
+  await input.fill("字".repeat(1000));
+  await p.waitForSelector("#preview .error");
+  assert.equal(await canvas.isVisible(), false);
+  assert.equal(await p.isDisabled("#download"), true);
+  await p.click("#sample");
+  assert.equal(await preview(), await input.inputValue());
+  await p.click("#clear");
+  assert.equal(await input.inputValue(), "");
+  assert.equal(await canvas.isVisible(), false);
+  assert.equal(await p.isDisabled("#download"), true);
+}
 try {
   await p.goto(url);
   await p.click(".home-links a");
@@ -36,6 +80,11 @@ try {
     const id = line.split("|")[0];
     try {
       await p.goto(url + "/tools/" + id + "/");
+      if (id === "qr-code-generator") {
+        await checkLiveQR();
+        console.log(id, "Live preview and downloaded PNG decoded");
+        continue;
+      }
       await p.waitForSelector("#run");
       if (id === "video-to-m3u8" && !process.env.TEST_VIDEO) continue;
       if (await p.locator("#files").count()) {
