@@ -17,7 +17,7 @@ Browser Tools 是一个基于 Cloudflare Workers、静态资源、R2 和 D1 的�
 | 部署命令 | `npx wrangler deploy` |
 | Node.js | 24，已提供 `.node-version` |
 | D1 绑定 | `DB`，目标 ID 在 `wrangler.jsonc` |
-| R2 绑定 | `IMAGES`，账户须已启用 R2，构建令牌须有创建或绑定桶的权限 |
+| R2 绑定 | `IMAGES` → `tools-images`，需启用 R2。首次自动建桶需要构建令牌有相应权限 |
 | Workers Rate Limiting | `BURST`，每 IP 每 10 秒 12 次写操作，命名空间 4562487 |
 | 定时清理 | 每天 UTC 16:05 清理过期限额记录 |
 
@@ -36,7 +36,7 @@ SELECT COUNT(*) FROM xxf_keywords;
 
 - `/tools/url-shortener/` 创建公开短链和二维码。仅接受带公开域名的 HTTP 或 HTTPS 网址，不允许带用户名和密码、裸 IP、常见本地域名或本站短链接嵌套。接口只解析并保存目标网址，不代表对目标网站内容作了审核。访问 `/s/{code}` 返回 302。
 - `/tools/image-hosting/` 通过文件选择、粘贴或拖放预览，点击上传才会公开。每张上限 5 MiB（5,242,880 字节），最多 4000 万像素。Worker 检查 JPG、PNG、WebP 文件头、类型和尺寸，原文件存入 R2，保留原始元数据。访问 `/i/{code}.{ext}` 返回原图，图片最多缓存 5 分钟。上传内容与短链均不设自动过期时间。仅分享有权公开的内容。
-- 已在 Wrangler 配置中使用 [R2 自动配置](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning)。首次部署后在 Cloudflare 后台检查 IMAGES 绑定，并在后续部署保持同一个桶。若已有专用桶，可在 r2_buckets 条目中指定 bucket_name。桶本身保持私有，通过 Worker 提供公开图片。不要为此桶设置自动删除规则。建议在正式域名和绑定确认后再分发链接，并安排存储用量提醒与内容举报处理。
+- 在 `wrangler.jsonc` 中显式绑定 R2 桶 `tools-images`。如果构建令牌不能[自动创建桶](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning)，请在 Worker 所在账户的 R2 中创建同名桶并重新部署。构建日志应显示 `env.IMAGES (tools-images)`。如果显示 `(inherited)` 并报 10057，请检查构建分支、提交和使用的配置文件。首次部署后保持桶名不变。桶本身保持私有，通过 Worker 提供公开图片。不要为此桶设置自动删除规则。建议在正式域名和绑定确认后再分发链接，并安排存储用量提醒与内容举报处理。
 - 显式发布时浏览器提交由浏览器版本、语言、时区、屏幕和设备特征计算的 SHA-256 摘要。Worker 从 [CF-Connecting-IP](https://developers.cloudflare.com/fundamentals/reference/http-request-headers/#cf-connecting-ip) 获取 IP，两者分开按日做 HMAC 后保存。D1 首次建表时生成随机密钥，重新部署不会覆盖。应用的限额表不保存明文 IP 或原始特征。相似设备可能共用一个指纹，共用出口的不同浏览器会共用 IP 额度。
 - 每个 IP 和每个指纹分别限制每日 50 个短链、20 张图，任一达到上限就返回 HTTP 429 与 Retry-After。每日北京时间零点切换，访问与删除不占创建额度，删除也不返还额度。使用 [D1 事务批处理](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch) 串行登记配额和发布记录，R2 返回上传失败时回滚本次记录。另配 [Workers 短时限流](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)，按节点近似控制写请求，不作为每日计数来源。指纹可变，无法完全防止分布式滥用。
 - 本机最近记录分别保留最新 100 个短链和 100 张图片的管理密钥，密钥仅用于删除。清除站点数据、超过保留条数或换浏览器时无法从该浏览器管理旧链接。D1 只保存密钥摘要。公开资源不进入站点地图。

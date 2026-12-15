@@ -4,7 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
-  "r2_buckets": [{ "binding": "IMAGES" }],
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "tools-images" }],
   "ratelimits": [
     {
       "name": "BURST",
