@@ -601,7 +601,7 @@ ${section(
     )
     .join(
       "",
-    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>${structured}<script type=module src="/app.js"></script></head>
+    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" sizes="any" href="/mark.svg?v=2"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>${structured}<script type=module src="/app.js"></script></head>
 <body><header id="top"><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
     languages,
   )

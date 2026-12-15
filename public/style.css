@@ -122,10 +122,10 @@ h2,
   gap: clamp(36px, 6vw, 98px);
 }
 .brand {
-  gap: 10px;
-  font-weight: 805;
+  gap: 8px;
+  font-weight: 760;
   font-size: 23px;
-  letter-spacing: -1.2px;
+  letter-spacing: -0.045em;
   white-space: nowrap;
 }
 nav {
@@ -1240,9 +1240,6 @@ body:has(.landing, .detail)::before {
 }
 nav a[aria-current] {
   color: var(--accent);
-}
-.brand {
-  letter-spacing: -0.05em;
 }
 .home-links,
 .home-links a {

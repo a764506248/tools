@@ -190,10 +190,16 @@ fs.writeFileSync(
 );
 fs.rmSync("dist", { recursive: true, force: true });
 fs.cpSync("public", "dist", { recursive: true });
-const mark = await sharp("public/mark.svg", { density: 240 })
-  .resize(76, 76)
+const logo = sharp("public/mark.svg");
+const mark = await logo.clone().resize(76, 76).png().toBuffer();
+await logo.clone().resize(32, 32).png().toFile("dist/favicon-32.png");
+await logo
+  .clone()
+  .resize(142, 142)
+  .extend({ top: 19, bottom: 19, left: 19, right: 19, background: "#fff" })
+  .flatten({ background: "#fff" })
   .png()
-  .toBuffer();
+  .toFile("dist/apple-touch-icon.png");
 await sharp("scripts/share.svg")
   .composite([{ input: mark, left: 78, top: 86 }])
   .png()
@@ -209,9 +215,10 @@ await sharp("public/toolbox.svg", { density: 120 })
   })
   .flatten({ background: "#f8f8f3" })
   .composite([
+    { input: mark, left: 385, top: 478 },
     {
       input: Buffer.from(
-        '<svg width="1200" height="140"><text x="600" y="85" text-anchor="middle" fill="#121d37" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="70" letter-spacing="-3">binorytools</text></svg>',
+        '<svg width="1200" height="140"><text x="477" y="85" fill="#121d37" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="70" letter-spacing="-3">binorytools</text></svg>',
       ),
       left: 0,
       top: 456,
