@@ -52,10 +52,25 @@ export const targets = {
       "format json without losing precision",
     ],
     related: [
+      "json-viewer",
       "json-validator",
       "json-to-typescript",
       "json-to-zod",
       "json-to-json-schema",
+    ],
+  },
+  "json-viewer": {
+    title: "JSON Viewer Online – Explore & Edit a JSON Tree",
+    description:
+      "View nested JSON as a collapsible tree. Search keys and values, copy JSONPath, inspect types and edit data locally in your browser.",
+    metaKeywords:
+      "JSON Viewer, JSON Tree Viewer, JSON Path Finder, JSON Editor",
+    terms: ["search json by key", "copy jsonpath", "view json file online"],
+    related: [jsonId, "json-validator", "json-diff", "json-to-csv"],
+    example: [
+      "How do I copy a path for a key with a dot?",
+      '{"user.name":"Ada","user":{"name":"Lin"}}',
+      'Search for name and move between the two matches. Copy JSONPath on the first row to get $["user.name"]. The second row gives $.user.name because name is inside user. An array index starts at zero. Use the pencil to change one value, then switch to Format to check that the other value stayed the same.',
     ],
   },
   "json-validator": {

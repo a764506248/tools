@@ -1,3 +1,5 @@
+import { formatterSamples } from "./formatter-samples.js";
+import { createTree, treeControls } from "./json-tree.js";
 import {
   createScanner,
   SyntaxKind,
@@ -6,23 +8,39 @@ import {
 } from "jsonc-parser";
 import { layoutJSON } from "./format.js";
 
-const example =
+const defaultExample =
   '{"id":42,"name":"Ada Lovelace","skills":["Mathematics","Programming"],"active":true}';
 const maxBytes = 5 * 1024 * 1024;
 
-export function homeEditor(t, icon) {
+export function homeEditor(t, icon, id = "json-formatter") {
+  const viewer = id === "json-viewer";
+  const example = viewer
+    ? `{
+  "order": "A17",
+  "customer": {
+    "name": "Ada",
+    "member": true
+  },
+  "items": [
+    {"sku": "tea", "qty": 2}
+  ],
+  "note": null
+}`
+    : defaultExample;
+  const initial = viewer ? "tree" : "format";
   const modes = [
     ["format", "Braces", t("Format", "格式化", "整形")],
+    ["tree", "ListTree", t("Tree", "树视图", "ツリー")],
     ["validate", "CircleCheck", t("Validate", "校验", "検証")],
     ["minify", "Minimize", t("Minify", "压缩", "圧縮")],
   ];
   const load = t("Load URL", "从网址导入", "URL 読込");
   const input = t("Input", "输入", "入力");
   const output = t("Output", "输出", "出力");
-  return `<div id="work" class="json-desk" data-tool="json-formatter">
+  return `<div id="work" class="json-desk" data-tool="${id}" data-mode-active="${initial}">
     <div class="desk-tools">
       <div class="desk-modes" role="group" aria-label="${t("Mode", "模式", "モード")}">
-        ${modes.map(([id, symbol, label]) => `<button data-mode="${id}" aria-pressed="${id === "format"}">${icon(symbol, 17)}${label}</button>`).join("")}
+        ${modes.map(([id, symbol, label]) => `<button data-mode="${id}" aria-pressed="${id === initial}">${icon(symbol, 17)}${label}</button>`).join("")}
       </div>
       <label class="indent">${icon("IndentIncrease", 17)}<select id="n" aria-label="${t("Indentation", "缩进", "インデント")}">
       ${[2, 4, 1, 3, 6, 8, 10].map((n) => `<option value="${n}">${n + t(n === 1 ? " space" : " spaces", " 空格", " スペース")}</option>`).join("")}
@@ -31,6 +49,7 @@ export function homeEditor(t, icon) {
         <button id="load-json">${icon("FolderOpen", 17)}${t("Open file", "打开文件", "ファイル")}</button>
         <input id="json-file" type="file" hidden accept=".json,application/json,text/plain">
         <button id="load-url">${icon("Link", 16)}${load}</button>
+        <button id="desk-full" aria-label="${t("Full screen", "全屏", "全画面")}" title="${t("Full screen", "全屏", "全画面")}" aria-pressed="false">${icon("Maximize", 16)}${icon("Minimize", 16)}</button>
       </div>
     </div>
     <div class="desk-panes">
@@ -42,11 +61,12 @@ export function homeEditor(t, icon) {
         <textarea id="input" aria-label="${input}" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="${t("Paste JSON or drop a file here…", "在这里粘贴 JSON 或拖入文件…", "JSON を貼り付けるかファイルをドロップ…")}">${example}</textarea>
       </div>
       <div class="desk-result">
-        <div class="bar"><strong>${output}</strong>
+        <div class="bar"><strong id="result-heading">${viewer ? t("Tree", "树视图", "ツリー") : output}</strong>
           <div class="row"><button id="copy" disabled>${icon("Copy", 15)}<span>${t("Copy", "复制", "コピー")}</span></button>
           <button id="download" disabled>${icon("Download", 15)}${t("Download", "下载", "保存")}</button></div>
         </div>
-        <pre id="output" tabindex="0" role="region" aria-label="${output}"></pre>
+        <pre id="output" tabindex="0" role="region" aria-label="${output}"${viewer ? " hidden" : ""}></pre>
+        ${treeControls(t, icon)}
       </div>
     </div>
     <div class="desk-info">
@@ -234,12 +254,61 @@ export function setup(el, t, $) {
     "文件超过 5 MB。",
     "ファイルが 5 MB を超えています。",
   );
-  let mode = "format",
+  const example = src.defaultValue;
+  const slug = location.hash.match(/^#example=([a-z0-9-]+)$/)?.[1];
+  if (
+    el.dataset.tool === "json-formatter" &&
+    Object.hasOwn(formatterSamples, slug) &&
+    src.value === example
+  )
+    src.value = formatterSamples[slug];
+  let mode = el.dataset.modeActive,
     value = "",
     correction = null,
     timer,
     copyTimer,
     revision = 0;
+  const tree = createTree($, t, (text) => {
+    src.value = text;
+    update(null, true);
+  });
+  const full = $("#desk-full");
+  function setFull(on) {
+    el.classList.toggle("desk-full", on);
+    full.setAttribute("aria-pressed", String(on));
+    full.title = on
+      ? t("Exit full screen", "退出全屏", "全画面を終了")
+      : t("Full screen", "全屏", "全画面");
+    full.setAttribute("aria-label", full.title);
+    document
+      .querySelectorAll("body > header,body > footer,main > :not(#work)")
+      .forEach((s) => (s.inert = on));
+  }
+  full.onclick = async () => {
+    if (el.classList.contains("desk-full")) {
+      if (document.fullscreenElement === el) await document.exitFullscreen();
+      setFull(false);
+    } else {
+      setFull(true);
+      try {
+        await el.requestFullscreen?.();
+      } catch {
+        /* Keep viewport mode where native fullscreen is unavailable. */
+      }
+    }
+  };
+  document.addEventListener("fullscreenchange", () =>
+    setFull(document.fullscreenElement === el),
+  );
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Escape" &&
+      el.classList.contains("desk-full") &&
+      !document.fullscreenElement &&
+      !el.querySelector("dialog[open]")
+    )
+      setFull(false);
+  });
   function reset() {
     clearTimeout(timer);
     clearTimeout(copyTimer);
@@ -253,17 +322,18 @@ export function setup(el, t, $) {
     src.removeAttribute("aria-invalid");
     out.replaceChildren();
   }
-  function render() {
+  function render(edited = false) {
     try {
       const space =
-        mode !== "format"
+        mode !== "format" && mode !== "tree"
           ? ""
           : indent.value === "tab"
             ? "\t"
             : " ".repeat(Number(indent.value));
       value = layoutJSON(src.value, space, t, describeError);
       if (mode === "validate") value = valid;
-      if (mode === "format") highlight(out, value);
+      if (mode === "tree") tree.render(src.value, edited);
+      else if (mode === "format") highlight(out, value);
       else out.textContent = value;
       copy.disabled = download.disabled = false;
       state.textContent = valid;
@@ -271,31 +341,45 @@ export function setup(el, t, $) {
         size.textContent = new TextEncoder().encode(value).length + " B";
       el.dataset.result = "valid";
     } catch (e) {
+      if (mode === "tree" && !edited) tree.reset();
       state.textContent = e.message;
       el.dataset.result = "error";
-      src.setAttribute("aria-invalid", "true");
+      if (e instanceof SyntaxError) {
+        src.setAttribute("aria-invalid", "true");
+        if (Number.isInteger(e.offset) && document.activeElement !== src)
+          src.setSelectionRange(e.offset, e.offset + 1);
+      }
       if (src.value.length <= 100000 && e instanceof SyntaxError)
         correction = cleanJSON(src.value);
       fix.hidden = correction === null;
     }
   }
-  function update(event) {
+  function update(event, edited = false) {
     reset();
+    if (!edited && (event || !src.value)) tree.reset();
     if (!src.value || event?.isComposing) return;
     if (event) timer = setTimeout(render, src.value.length > 50000 ? 200 : 90);
-    else render();
+    else render(edited);
   }
   function replace(text) {
+    tree.reset();
     src.value = text;
     update();
   }
+  function changeMode(next) {
+    mode = el.dataset.modeActive = next;
+    for (const b of buttons)
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    indent.disabled = mode === "validate" || mode === "minify";
+    out.hidden = mode === "tree";
+    $("#tree-view").hidden = !out.hidden;
+    $("#result-heading").textContent = out.hidden
+      ? t("Tree", "树视图", "ツリー")
+      : out.getAttribute("aria-label");
+    update();
+  }
   for (const button of buttons)
-    button.onclick = () => {
-      mode = button.dataset.mode;
-      for (const b of buttons) b.setAttribute("aria-pressed", b === button);
-      indent.disabled = mode !== "format";
-      update();
-    };
+    button.onclick = () => changeMode(button.dataset.mode);
   src.addEventListener("input", update);
   src.addEventListener("compositionend", update);
   src.addEventListener(
@@ -328,7 +412,8 @@ export function setup(el, t, $) {
       );
     } catch {
       if (current !== revision) return;
-      window.getSelection().selectAllChildren(out);
+      if (mode === "tree") src.select();
+      else window.getSelection().selectAllChildren(out);
       state.textContent = t(
         "Press Ctrl/Cmd + C",
         "按 Ctrl/Cmd + C 复制",
@@ -351,6 +436,7 @@ export function setup(el, t, $) {
   async function readFile(file) {
     if (!file) return;
     reset();
+    tree.reset();
     const current = revision;
     try {
       if (file.size > maxBytes) throw Error(tooLarge);
@@ -461,6 +547,6 @@ export function setup(el, t, $) {
       pending = null;
     }
   };
-  update();
+  changeMode(mode);
   el.dataset.ready = "true";
 }

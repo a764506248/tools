@@ -1,4 +1,3 @@
-import { formatterSamples } from "./formatter-samples.js";
 import { convert } from "./convert.js";
 const jwt =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
@@ -96,8 +95,6 @@ export function setup(el, t, $) {
   if (id === "regex-tester")
     options =
       '<label> / <input id="extra" value="[0-9]+" maxlength="500"> /gu</label>';
-  if (id === "json-formatter")
-    options = number(t("Indent", "缩进", "インデント"), 2, 10);
   if (uuid) options = number(t("Count", "数量", "個数"), 5, 100);
   if (id === "photo-collage-maker")
     options = number(t("Columns", "列数", "列数"), 2, 16);
@@ -144,8 +141,7 @@ export function setup(el, t, $) {
     reverse = $("#reverse"),
     mode = $("#mode"),
     extra = $("#extra"),
-    param = $("#n"),
-    picker = $("#json-file");
+    param = $("#n");
   const resultButtons = el.querySelectorAll("#download,#copy,#reverse");
   const message = (s, err = false) => {
     status.textContent = s;
@@ -180,11 +176,6 @@ export function setup(el, t, $) {
     if (action) action.disabled = false;
     el.setAttribute("aria-busy", "false");
     message("");
-    if (picker) {
-      param.disabled = mode.value !== "format";
-      filename =
-        mode.value === "validate" ? "validation.txt" : mode.value + ".json";
-    }
   }
 
   function update(event) {
@@ -389,24 +380,6 @@ export function setup(el, t, $) {
       mode.value = mode.value === "encode" ? "decode" : "encode";
       update();
     };
-  if (picker) {
-    $("#load-json").onclick = () => picker.click();
-    picker.onchange = async () => {
-      if (!picker.files.length) return;
-      const selected = picker.files[0];
-      picker.value = "";
-      reset();
-      const current = revision;
-      try {
-        const text = await selected.text();
-        if (current !== revision) return;
-        src.value = text;
-        update();
-      } catch (e) {
-        if (current === revision) message(e.message, true);
-      }
-    };
-  }
   if (action)
     action.onclick = () => {
       if (uuid) return update();
@@ -419,11 +392,6 @@ export function setup(el, t, $) {
     if (action) action.click();
     else update();
   });
-  if (picker) {
-    const slug = location.hash.match(/^#example=([a-z0-9-]+)$/)?.[1];
-    if (Object.hasOwn(formatterSamples, slug) && src.value === src.defaultValue)
-      src.value = src.defaultValue = formatterSamples[slug];
-  }
   if (src && !src.defaultValue) sample();
   else update();
 }

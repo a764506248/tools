@@ -2412,3 +2412,501 @@ textarea::placeholder {
     font-size: 12px;
   }
 }
+
+/* JSON tree and editor */
+#desk-full {
+  padding-inline: 10px;
+  min-height: 38px;
+}
+#desk-full[aria-pressed="true"] svg:first-child,
+#desk-full[aria-pressed="false"] svg:last-child {
+  display: none;
+}
+.json-desk[data-mode-active="tree"] .desk-panes {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+}
+.json-desk[data-mode-active="tree"] {
+  --tree-size: clamp(395px, 49vh, 620px);
+}
+#work.json-desk[data-mode-active="tree"] #input,
+#tree-view {
+  height: var(--tree-size);
+}
+#tree-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tree-controls,
+.tree-controls label,
+.tree-path,
+.tree-row,
+.tree-select,
+#tree-view button {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.tree-controls,
+.tree-path {
+  padding: 6px 14px;
+  gap: 4px;
+  flex: none;
+}
+.tree-controls {
+  border-bottom: 1px solid var(--line);
+  padding-top: 1px;
+}
+.tree-controls label {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  flex: 1;
+  gap: 7px;
+  padding: 6px 9px;
+  color: var(--muted);
+}
+.tree-controls label:focus-within {
+  border-color: var(--accent);
+}
+#tree-query {
+  background: none;
+  border: none;
+  padding: 0;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  color: var(--ink);
+}
+#tree-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tree-divider {
+  height: 18px;
+  border-left: 1px solid var(--line);
+  margin-inline: 3px;
+}
+#tree-view button {
+  border-radius: 6px;
+  justify-content: center;
+  color: var(--muted);
+  gap: 5px;
+}
+#tree-view button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#tree-view button:hover:enabled {
+  color: var(--accent);
+  background: var(--wash);
+}
+.tree-controls button,
+.tree-action,
+.tree-dot {
+  width: 29px;
+  height: 29px;
+  flex: none;
+}
+#tree-list {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 9px 14px;
+  position: relative;
+}
+.tree-row {
+  padding: 2px 6px 2px min(calc(var(--level) * 18px), 30%);
+  border-radius: 7px;
+  min-height: 34px;
+}
+.tree-row:hover {
+  background: var(--sub);
+}
+.tree-row.chosen {
+  background: var(--wash);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#tree-view .tree-row .tree-select {
+  flex: 1;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  min-height: 30px;
+  color: var(--ink);
+  background: none;
+}
+.tree-text,
+.tree-path code,
+#edit-path {
+  font:
+    13px/1.55 ui-monospace,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.tree-text {
+  min-width: 0;
+}
+.tree-text mark {
+  background: #ffe19a;
+  color: #503600;
+  border-radius: 3px;
+}
+.tree-type {
+  font:
+    500 11px/1.5 ui-monospace,
+    monospace;
+  color: var(--muted);
+  padding-right: 6px;
+}
+.tree-length,
+.tree-empty {
+  color: var(--muted);
+}
+.tree-empty {
+  text-align: center;
+  margin: 38px 0;
+  font-size: 14px;
+}
+.tree-dot {
+  display: grid;
+  place-items: center;
+}
+.tree-dot:before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--muted);
+  border-radius: 50%;
+  opacity: 0.45;
+}
+.tree-path {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  background: var(--panel);
+  min-height: 41px;
+}
+.tree-path code {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+#tree-view #tree-copy {
+  flex: none;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 5px;
+}
+#tree-view .tree-page {
+  padding: 8px 12px;
+  background: var(--sub);
+  width: 100%;
+  font-size: 13px;
+  color: var(--accent);
+}
+#tree-dialog {
+  width: min(460px, 92%);
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 24px;
+  box-shadow: 0 16px 60px #081f5540;
+}
+#tree-dialog::backdrop {
+  background: #08193866;
+}
+#tree-dialog h2 {
+  font-size: 21px;
+  margin: 0 0 6px;
+}
+#edit-path {
+  color: var(--accent);
+}
+#tree-dialog label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+#tree-dialog :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  background: var(--sub);
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+}
+#work #tree-dialog #edit-value {
+  min-height: 76px;
+  height: 116px;
+  resize: vertical;
+}
+#edit-error {
+  color: #dc4444;
+  font-size: 14px;
+}
+#tree-dialog form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+#tree-view #edit-save {
+  margin: 0;
+  color: #fff;
+  background: var(--active);
+  padding: 10px 18px;
+}
+#work.json-desk.desk-full {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--panel);
+}
+body:has(.desk-full) {
+  overflow: hidden;
+}
+.desk-full .desk-panes,
+.desk-full .desk-result,
+.desk-full .desk-source {
+  flex: 1;
+  min-height: 0;
+}
+.desk-full .desk-result,
+.desk-full .desk-source {
+  display: flex;
+  flex-direction: column;
+}
+#work.json-desk.desk-full :is(#input, #output, #tree-view) {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+@media (max-width: 960px) and (min-width: 761px) {
+  .top {
+    gap: 18px;
+  }
+  nav {
+    gap: 15px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  .actions a span,
+  .actions summary span {
+    display: none;
+  }
+  .desk-modes button,
+  .desk-import button {
+    padding-inline: 8px;
+  }
+  .desk-panes .bar {
+    padding-inline: 9px;
+  }
+  .desk-panes .bar button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 760px) {
+  .desk-full .desk-panes {
+    display: flex;
+    flex-direction: column;
+    min-height: 335px;
+  }
+  .desk-full .desk-source {
+    flex: 0 0 27%;
+    min-height: 98px;
+  }
+  #work.json-desk[data-mode-active="tree"] #input {
+    height: 124px;
+  }
+  #tree-view {
+    height: 410px;
+  }
+  .tree-controls,
+  .tree-path {
+    padding-inline: 7px;
+    gap: 1px;
+  }
+  .tree-controls button,
+  .tree-action,
+  .tree-dot {
+    width: 27px;
+    height: 31px;
+  }
+  #tree-list {
+    padding-inline: 4px;
+  }
+  .tree-row {
+    padding-left: min(calc(var(--level) * 12px), 21%);
+    padding-right: 0;
+  }
+  .tree-type {
+    padding-right: 0;
+    font-size: 10px;
+  }
+  #tree-view .tree-row .tree-select {
+    gap: 4px;
+  }
+  .tree-text {
+    font-size: 12px;
+  }
+  #desk-full {
+    min-height: 32px;
+    padding: 7px;
+  }
+  .desk-import {
+    justify-self: end;
+  }
+  .desk-import #desk-full svg {
+    display: block;
+  }
+  #tree-query {
+    font-size: 14px;
+  }
+  nav {
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+@media (max-width: 475px) {
+  .desk-modes button svg,
+  .desk-import button:not(#desk-full) svg,
+  .indent svg {
+    display: none;
+  }
+  .desk-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .indent select {
+    width: 100%;
+    min-width: 0;
+  }
+  #tree-query {
+    font-size: 12px;
+  }
+  .tree-controls label {
+    padding-inline: 5px;
+    gap: 3px;
+  }
+}
+@media (max-width: 365px) {
+  nav a {
+    font-size: 11px;
+  }
+  .tree-controls label svg,
+  .tree-divider {
+    display: none;
+  }
+  .desk-import button {
+    font-size: 11px;
+  }
+  .desk-modes button {
+    font-size: 12px;
+  }
+}
+/* Shared public roadmap */
+.plan {
+  max-width: 900px;
+  margin: 42px auto 64px;
+}
+.plan h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -0.04em;
+}
+.plan h2 {
+  font-size: 22px;
+  gap: 10px;
+  margin: 32px 0 14px;
+}
+.plan h2 span {
+  background: var(--wash);
+  color: var(--accent);
+  padding: 1px 9px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.plan section,
+.plan-live {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+.plan h3 {
+  padding: 14px 21px;
+  margin: 0;
+  font-size: 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sub);
+}
+.plan ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.plan li,
+.plan-live {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 19px 21px;
+  background: var(--panel);
+}
+.plan li svg {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.plan :is(li, a) p {
+  color: var(--muted);
+  margin: 5px 0 0;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.plan-live {
+  background: var(--wash);
+  align-items: center;
+}
+.plan-live svg:last-child {
+  margin-left: auto;
+}
+.plan-live svg,
+.plan-live:hover,
+.plan-link,
+.plan-browse {
+  color: var(--accent);
+}
+.plan-link,
+.plan-browse {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  margin: 24px 0;
+}
+.plan-link:hover,
+.plan-browse:hover {
+  text-decoration: underline;
+}

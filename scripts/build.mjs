@@ -1,3 +1,4 @@
+import { planned } from "../src/roadmap.js";
 import { sharingSchema } from "../src/sharing.js";
 import { readHandbook } from "../src/handbook.js";
 import { formatterGuides } from "../src/formatter-guides.js";
@@ -38,6 +39,18 @@ for (const { slug, localized } of formatterGuides) {
   guideSlugs.add(slug);
 }
 fs.mkdirSync("generated", { recursive: true });
+const tasks = [
+  "# 工具开发清单",
+  "",
+  "与[公开开发计划](https://binorytools.com/zh/roadmap/)共用 [src/roadmap.js](src/roadmap.js)。修改清单后运行 `npm run build` 更新此文件。",
+  "",
+  "- [x] [JSON Viewer](https://binorytools.com/zh/tools/json-viewer/) — 树形浏览、语法高亮、搜索、复制 JSONPath、类型显示、编辑与全屏。",
+];
+for (const [group, entries] of planned) {
+  tasks.push("", "## " + (Array.isArray(group) ? group[1] : group), "");
+  for (const [name, , zh] of entries) tasks.push("- [ ] " + name + " — " + zh);
+}
+fs.writeFileSync("TODO.md", tasks.join("\n") + "\n");
 const sql = [
   `CREATE TABLE IF NOT EXISTS xxf_pages(
  locale TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL, slug TEXT NOT NULL,
@@ -228,7 +241,7 @@ await sharp("public/toolbox.svg", { density: 120 })
   .toFile("dist/share.png");
 const symbols = new Set([
   ...tools.map((t) => t[2]),
-  ..."CircleCheck IndentIncrease Wrench MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
+  ..."Circle Pencil FoldVertical Undo2 ChevronUp Maximize ListTree CircleCheck IndentIncrease Wrench MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
     " ",
   ),
 ]);

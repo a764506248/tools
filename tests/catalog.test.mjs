@@ -65,8 +65,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   for (const lang of ["en", "zh", "ja"]) {
     const root = origin + (lang === "en" ? "" : "/" + lang);
     for (const [kind, n] of Object.entries({
-      pages: 5,
-      tools: 42,
+      pages: 6,
+      tools: 43,
       guides: 31,
     })) {
       const map = origin + `/sitemap-${lang}-${kind}.xml`;
@@ -77,7 +77,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       if (kind === "pages")
         assert.deepEqual(
           locations,
-          ["/", "/tools/", "/guides/", "/about/", "/updates/"].map(
+          ["/", "/tools/", "/guides/", "/about/", "/updates/", "/roadmap/"].map(
             (path) => root + path,
           ),
         );
@@ -94,8 +94,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   }
   assert.equal((await fetch("/sitemap-fr-tools.xml")).status, 404);
   assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
-  assert.equal(urls.length, 234);
-  assert.equal(new Set(urls).size, 234);
+  assert.equal(urls.length, 240);
+  assert.equal(new Set(urls).size, 240);
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -169,7 +169,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.equal(title, "JSON Formatter Online | binorytools");
         assert.ok(html.includes("<h1>JSON Formatter</h1>"));
         assert.ok(html.includes('name="keywords" content="JSON Formatter,'));
-        assert.ok(html.includes("Explore 41 more tools"));
+        assert.ok(html.includes("Explore 42 more tools"));
       }
       assert.doesNotMatch(html, /data-share=|id="quick-share"/);
       const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
@@ -192,6 +192,21 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
     }
     assert.doesNotMatch(title, /\bFree\b|免费|無料/i);
+    if (
+      url.endsWith("/tools/json-viewer/") ||
+      url.endsWith("/tools/json-formatter/") ||
+      home
+    ) {
+      assert.match(html, /id="tree-view"/);
+      assert.ok(html.includes('href="' + prefix + '/roadmap/"'));
+      if (url.endsWith("/tools/json-viewer/"))
+        assert.match(html, /data-mode-active="tree"/);
+    }
+    if (url.endsWith("/roadmap/")) {
+      assert.match(html, /JSON to Excel/);
+      assert.ok(html.includes('href="' + prefix + '/tools/json-viewer/"'));
+      assert.doesNotMatch(html, /href="[^"]*json-to-excel/);
+    }
     if (url === origin + "/tools/json-formatter/") {
       assert.equal(
         title,
@@ -293,8 +308,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.ok(urls.includes(origin + href), href);
     }
   }
-  assert.equal(intros.size, 126);
-  assert.equal(questions.size, 252);
+  assert.equal(intros.size, 129);
+  assert.equal(questions.size, 258);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -308,7 +323,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   );
   assert.equal((await fetch("/unknown/")).status, 404);
   assert.equal((await fetch("/zh")).status, 301);
-  // With no IMAGES binding, the same catalog has 41 available tools.
+  // With no IMAGES binding, the same catalog has 42 available tools.
   const production = "https://binorytools.com";
   const withoutImages = (path) =>
     worker.fetch(
@@ -329,7 +344,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const xml = await (
       await withoutImages("/sitemap-" + lang + "-tools.xml")
     ).text();
-    assert.equal(parser.parse(xml).urlset.url.length, 41);
+    assert.equal(parser.parse(xml).urlset.url.length, 42);
     assert.doesNotMatch(xml, /image-hosting|workers\.dev/);
     for (const path of [
       "/",
@@ -352,7 +367,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
       if (path === "/") {
         assert.ok(html.includes("41"));
-        assert.ok(html.includes("40"));
+        assert.ok(html.includes("42"));
         const summary = html.match(
           /<meta name="description" content="([^"]+)"/,
         )[1];
@@ -398,7 +413,12 @@ test("text converters accept samples", async () => {
     const [id, category] = row.split("|");
     if (
       ["image", "video"].includes(category) ||
-      ["regex-tester", "redirect-checker", "url-shortener"].includes(id)
+      [
+        "regex-tester",
+        "redirect-checker",
+        "url-shortener",
+        "json-viewer",
+      ].includes(id)
     )
       continue;
     const result = await convert(id, sampleFor(id), {

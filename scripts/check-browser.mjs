@@ -29,7 +29,9 @@ async function readCode(png) {
 }
 async function waitOutput(expected) {
   await p.waitForFunction(
-    (value) => document.querySelector("#output").value === value,
+    (value) =>
+      (document.querySelector("#output").value ??
+        document.querySelector("#output").textContent) === value,
     expected,
   );
 }
@@ -170,9 +172,82 @@ async function checkHomeJSON() {
   await p.unroute(target);
   console.log("Homepage JSON editor passed");
 }
+async function checkTree(id) {
+  if (id === "json-viewer")
+    assert.equal(
+      await p.getAttribute("[data-mode=tree]", "aria-pressed"),
+      "true",
+    );
+  else await p.click("[data-mode=tree]");
+  const src =
+    '{"id":9007199254740993,"id":2,"items":[{"sku.code":"<b>tea</b>","qty":1.00}],"active":false}';
+  await p.setInputFiles("#json-file", {
+    name: "tree.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(src),
+  });
+  await p.waitForSelector(".tree-row .string");
+  assert.equal(await p.locator("#tree-list b").count(), 0);
+  await p.click("#tree-collapse");
+  assert.equal(await p.locator(".tree-row").count(), 1);
+  await p.fill("#tree-query", "TEA");
+  assert.equal(await p.textContent("#tree-path"), '$.items[0]["sku.code"]');
+  assert.equal(await p.textContent(".chosen mark"), "tea");
+  await p
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], { origin: url });
+  await p.click(".chosen [data-action=copy]");
+  await p.waitForFunction(
+    () => document.querySelector("#tree-copy span").textContent === "Copied",
+  );
+  assert.equal(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    '$.items[0]["sku.code"]',
+  );
+  await p.fill("#tree-query", "id");
+  await p.press("#tree-query", "Enter");
+  assert.equal(await p.textContent("#tree-count"), "2/2");
+  await p.click(".chosen [data-action=edit]");
+  await p.fill("#edit-value", "bad");
+  await p.click("#edit-save");
+  assert.ok(await p.textContent("#edit-error"));
+  await p.fill("#edit-value", "3");
+  await p.fill("#edit-key", "other");
+  await p.click("#edit-save");
+  const updated = src.replace('"id":2', '"other":3');
+  assert.equal(await p.inputValue("#input"), updated);
+  const file = p.waitForEvent("download");
+  await p.click("#download");
+  assert.equal(
+    fs.readFileSync(await (await file).path(), "utf8"),
+    await convert("json-formatter", updated, {
+      n: Number(await p.inputValue("#n")) || "tab",
+    }),
+  );
+  await p.click("#tree-undo");
+  assert.equal(await p.inputValue("#input"), src);
+  await p.click("#tree-expand");
+  await p.click("#desk-full");
+  await p.waitForSelector(".desk-full");
+  await p.click("#desk-full");
+  await p.waitForSelector(".desk-full", { state: "detached" });
+  await p.click("[data-mode=minify]");
+  await waitOutput(src);
+  await p.fill("#input", '{"id":1,}');
+  await p.waitForSelector("#work[data-result=error]");
+  assert.match(await p.innerText("#json-state"), /Line 1, column 9/);
+  assert.equal(await p.textContent("#output"), "");
+  await p.click("#repair");
+  await waitOutput('{"id":1}');
+  console.log(
+    id,
+    "Tree view, edits, JSONPath, undo, download and error handling passed",
+  );
+}
 try {
   await p.goto(url);
   await checkHomeJSON();
+  await checkTree("home");
   const cards = p.locator(".landing .guides").first().locator("a");
   const hosting = !!(await p
     .locator('main a[href="/tools/image-hosting/"]')
@@ -257,6 +332,12 @@ try {
         console.log(id, "Live preview and downloaded PNG decoded");
         continue;
       }
+      if (id === "json-formatter" || id === "json-viewer") {
+        await p.waitForSelector("#work[data-ready]");
+        if (id === "json-formatter") await checkHomeJSON();
+        await checkTree(id);
+        continue;
+      }
       const manual = ["redirect-checker", "m3u8-player"].includes(id);
       await p.waitForSelector("#work[aria-busy]");
       assert.equal(
@@ -328,36 +409,6 @@ try {
         await p.click("#reverse");
         assert.equal(await p.inputValue("#output"), "C%2B%2B+guide");
       }
-      if (id === "json-formatter") {
-        const data = '{"id":9007199254740993,"id":1}';
-        await p.setInputFiles("#json-file", {
-          name: "test.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(data),
-        });
-        await p.waitForFunction(() =>
-          document.querySelector("#input").value.endsWith(',"id":1}'),
-        );
-        assert.match(await p.inputValue("#output"), /9007199254740993/);
-        await p.selectOption("#n", "tab");
-        await p.waitForFunction(() =>
-          document.querySelector("#output").value.includes('\n\t"id"'),
-        );
-        await p.selectOption("#mode", "minify");
-        await waitOutput(data);
-        assert.equal(await p.inputValue("#output"), data);
-        await p.selectOption("#mode", "validate");
-        await p.fill("#input", '{"id":1,}');
-        await p.waitForSelector("#work .error");
-        assert.match(await p.innerText("[role=status]"), /Line 1, column 9/);
-        assert.equal(await p.inputValue("#output"), "");
-        assert.equal(
-          await p.locator("#input").evaluate((x) => x.selectionStart),
-          9,
-        );
-        await p.fill("#input", '{"id":1}');
-        await waitOutput("Valid JSON");
-      }
       if (id === "uuid-generator") {
         await p.fill("#n", "3");
         assert.equal((await p.inputValue("#output")).split("\n").length, 3);
@@ -418,12 +469,12 @@ try {
   for (const [slug, sample] of Object.entries(formatterSamples)) {
     await p.goto(url + "/guides/" + slug + "/");
     await p.click(".lesson .next-tool");
-    await p.waitForSelector("#work[aria-busy]");
+    await p.waitForSelector("#work[data-ready]");
     assert.equal(await p.inputValue("#input"), sample, slug);
     if (slug === "json-formatter-and-validator-errors")
       assert.match(
         await p.innerText("#work [role=status]"),
-        /column 8 .*ColonExpected/,
+        /column 8 .*Missing colon/,
       );
     else await waitOutput(await convert("json-formatter", sample, { n: 2 }));
   }

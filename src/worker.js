@@ -1,3 +1,4 @@
+import { roadmap } from "./roadmap.js";
 import { homeEditor } from "./home-json.js";
 import { formatterSamples } from "./formatter-samples.js";
 import { shareTools } from "./sharing.js";
@@ -32,7 +33,7 @@ const esc = (value) =>
     .replaceAll('"', "&quot;");
 const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
-const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/"];
+const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/", "/roadmap/"];
 // Keep every file at the root so each sitemap can cover its localized URLs.
 const sitemaps = Object.keys(tags).flatMap((lang) =>
   ["pages", "tools", "guides"].map((kind) => ({
@@ -89,6 +90,7 @@ function render(origin, lang, path, rows) {
   const nav = {
     "/tools/": l("Tools", "工具", "ツール"),
     "/guides/": l("Guides", "指南", "ガイド"),
+    "/roadmap/": l("Roadmap", "开发计划", "開発予定"),
     "/updates/": l("Updates", "更新", "更新情報"),
     "/about/": l("About", "关于", "概要"),
   };
@@ -130,6 +132,11 @@ function render(origin, lang, path, rows) {
       `Learn how ${brand} handles text and files, how we test our examples and when your browser contacts an external site.`,
       `了解 ${brand} 如何在本地处理数据、检查示例，以及何时向外部站点发送请求。`,
       `${brand} でのデータの処理、サンプルの確認、外部アクセスについて説明します。`,
+    ),
+    "/roadmap/": l(
+      "Explore the latest JSON Viewer features and planned tools for editing JSON, converting spreadsheets, formatting code and building campaign links.",
+      "查看已经上线的 JSON 树形查看器和接下来计划开发的工具。",
+      "公開済みの JSON ビューアーと今後の開発予定を紹介します。",
     ),
     "/updates/": l(
       "Explore the latest changes to URL encoding, JSON formatting and local file support.",
@@ -179,6 +186,7 @@ function render(origin, lang, path, rows) {
               "URL Encoding Guide – Spaces, Plus Signs and Ampersands",
             "/tools/": `All ${tools.length} Tools for JSON, URLs, Images & Data`,
             "/about/": "About Our Tools, Testing & Privacy",
+            "/roadmap/": "Tool Roadmap – New and Upcoming Features",
             "/updates/": "Tool Updates and Release Notes",
             "/guides/": "JSON Formatter Guides and Developer Examples",
           }[path]
@@ -271,6 +279,7 @@ function render(origin, lang, path, rows) {
         ${footerGroup(l("Popular tools", "常用工具", "人気のツール"), [
           ...[
             jsonId,
+            "json-viewer",
             urlId,
             "json-validator",
             "qr-code-decoder",
@@ -321,6 +330,7 @@ function render(origin, lang, path, rows) {
       <div class="footer-bottom">
         <span>© ${new Date().getUTCFullYear()} ${brand}</span>
         <a href="${root}/about/">${nav["/about/"]}</a>
+        <a href="${root}/roadmap/">${nav["/roadmap/"]}</a>
         <a href="${root}/updates/">${nav["/updates/"]}</a>
         <a href="/sitemap.xml">${l("Sitemap", "网站地图", "サイトマップ")}</a>
         <a href="#top" class="to-top">${l("Back to top", "返回顶部", "ページ上部へ")} ${icon("ArrowUp", 15)}</a>
@@ -392,15 +402,17 @@ function render(origin, lang, path, rows) {
       )
     : "";
   const privacy = l(
-    `Most tools run on your device. The video player, redirect checker and home page URL importer contact the address you enter when you run them. Pasted JSON and local files stay in the browser. Short link destinations are saved in D1 and accessible to anyone with the short link.${imagePolicy} When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.`,
-    `多数工具在本地运行。视频播放、跳转检查和首页网址导入会在你主动操作后请求目标地址。粘贴的 JSON 和本地 JSON 文件只在浏览器中处理。短链接的目标网址保存在 D1，持有短链接的人都能访问。${imagePolicy}发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。`,
-    `多くの処理は端末内で行います。動画の再生、転送確認、トップページの URL 読み込みは実行時に指定先へ接続します。貼り付けた JSON とローカルの JSON ファイルはブラウザ内で処理します。短縮先は D1 に保存され、短縮 URL を知る人がアクセスできます。${imagePolicy}公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。`,
+    `Most tools run on your device. The video player, redirect checker and JSON URL importer contact the address you enter when you run them. Pasted JSON and local files stay in the browser. Short link destinations are saved in D1 and accessible to anyone with the short link.${imagePolicy} When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.`,
+    `多数工具在本地运行。视频播放、跳转检查和 JSON 网址导入会在你主动操作后请求目标地址。粘贴的 JSON 和本地 JSON 文件只在浏览器中处理。短链接的目标网址保存在 D1，持有短链接的人都能访问。${imagePolicy}发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。`,
+    `多くの処理は端末内で行います。動画の再生、転送確認、JSON の URL 読み込みは実行時に指定先へ接続します。貼り付けた JSON とローカルの JSON ファイルはブラウザ内で処理します。短縮先は D1 に保存され、短縮 URL を知る人がアクセスできます。${imagePolicy}公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。`,
   );
   const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
+  const upcoming = `<a class="plan-link" href="${root}/roadmap/">${icon("ListTree", 18)}${l("See upcoming tools", "查看待开发工具", "開発予定のツールを見る")}${icon("ArrowRight", 16)}</a>`;
   let body = "";
   if (home) {
     const shortcuts = [
       ...services,
+      "json-viewer",
       urlId,
       "json-diff",
       "json-to-csv",
@@ -420,7 +432,7 @@ function render(origin, lang, path, rows) {
       `<div class="home-links"><h2>${text}</h2><a href="${root + href}">${label} ${icon("ArrowRight", 16)}</a></div>`;
     body = `<div class="desk-head">
       <div><h1>${esc(title)}</h1>
-      <p>${l("Paste JSON or drop a file to format, validate or minify it instantly.", "粘贴 JSON 或拖入文件，实时格式化、校验或压缩。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮できます。")}</p></div>
+      <p>${l("Paste JSON or drop a file to format, validate, minify or explore it as a tree.", "粘贴 JSON 或拖入文件，实时格式化、校验、压缩或查看 JSON 树。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮やツリー表示ができます。")}</p></div>
       <form class="search" role="search" action="${root}/tools/">
         <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
         <input type="search" id="home-search" name="q" placeholder="${l(`Search ${tools.length} tools…`, `搜索 ${tools.length} 款工具…`, `${tools.length} のツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
@@ -447,7 +459,9 @@ function render(origin, lang, path, rows) {
         .map(findTool)
         .map((r) => `<a href="${root + r.path}">${esc(r.title)}</a>`)
         .join("")}</p>
-    </section>`;
+    </section>${upcoming}`;
+  } else if (path === "/roadmap/") {
+    body = roadmap(l, root, icon);
   } else if (path === "/tools/") {
     body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)
@@ -461,9 +475,11 @@ function render(origin, lang, path, rows) {
 <h2 aria-live="polite" id="heading"><span>${groups.all} (${tools.length})</span></h2>
 ${grid(tools)}
 <div hidden id="empty"><p>${l("No tools here yet. Try a different filter or use the star to save a tool.", "暂无工具。可切换筛选条件，或点击星标收藏工具。", "条件を変えるか、星を押してツールを保存してください。")}</p><button class="primary" id="reset">${l("Reset filters", "重置筛选", "絞り込みを解除")}</button></div></div>
+${upcoming}
 `;
   } else if (item?.kind === "tools") {
     const sharing = services.includes(item.slug);
+    const desk = [jsonId, "json-viewer"].includes(item.slug);
     const matches = guides.filter((g) => g.related === item.slug);
     const next = findTool(item.related);
     const related = [
@@ -497,9 +513,9 @@ ${grid(tools)}
               )
             : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
-<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
+${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
 ${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
-${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}`;
+${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
   } else if (item && isFormatterGuide(item)) {
     body = formatterArticle();
   } else if (item) {
@@ -519,7 +535,7 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...services, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...services, urlId, jsonId, "json-viewer"].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {

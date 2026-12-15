@@ -16,6 +16,7 @@ const published = new XMLParser()
 const pages = [
   "/",
   "/tools/",
+  "/roadmap/",
   ...published,
   "/guides/",
   ...formatterGuides.map((g) => "/guides/" + g.slug + "/"),
