@@ -145,7 +145,8 @@ nav a:hover,
 nav a[aria-current] {
   color: var(--ink);
 }
-nav a[aria-current]:after {
+nav > a[aria-current]:after,
+.tool-nav > a[aria-current]:after {
   content: "";
   height: 3px;
   background: var(--accent);
@@ -2380,9 +2381,6 @@ textarea::placeholder {
   }
 }
 @media (max-width: 535px) {
-  .landing .json-desk + .home-links + .guides {
-    grid-template-columns: 1fr;
-  }
   .desk-info:has(#json-state:not(:empty)) .desk-private {
     display: none;
   }
@@ -2909,4 +2907,190 @@ body:has(.desk-full) {
 .plan-link:hover,
 .plan-browse:hover {
   text-decoration: underline;
+}
+
+/* The panel spans the header container, including the gap below the trigger. */
+.top {
+  position: relative;
+}
+.tool-nav,
+#browse-tools {
+  display: flex;
+  align-items: center;
+}
+#browse-tools {
+  color: var(--muted);
+  justify-content: center;
+  width: 24px;
+  height: 40px;
+  margin-right: -6px;
+}
+.tool-nav:has(#browse-tools[aria-expanded="true"]) > a,
+#browse-tools[aria-expanded="true"] {
+  color: var(--accent);
+}
+#browse-tools[aria-expanded="true"] svg,
+.category-toggle[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+#tool-menu {
+  position: absolute;
+  inset: calc(100% - 15px) 0 auto;
+  padding-top: 16px;
+  z-index: 10;
+}
+.menu-inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-height: calc(100dvh - 86px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 18px 18px;
+  border: 1px solid var(--line);
+  border-top: none;
+  background: var(--panel);
+  box-shadow:
+    0 22px 48px var(--shadow),
+    0 8px 14px #0d234306;
+  padding: 21px 0;
+}
+.menu-col {
+  padding: 0 clamp(10px, 1.3vw, 20px);
+}
+.menu-col + .menu-col {
+  border-left: 1px solid var(--line);
+}
+.nav-group + .nav-group {
+  margin-top: 17px;
+}
+.menu-inner a,
+.category-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 7px 8px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.menu-inner .category-link,
+.category-toggle {
+  padding: 4px;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+.menu-inner .tile {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+}
+.menu-inner small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+.category-toggle {
+  display: none;
+}
+.category-link > svg,
+.category-toggle > svg,
+.menu-all svg:last-child {
+  margin-left: auto;
+}
+.category-tools a {
+  font-weight: 500;
+  font-size: 13px;
+}
+.category-tools svg,
+.category-link > svg {
+  color: var(--muted);
+}
+.menu-inner .menu-all {
+  margin-top: 17px;
+  padding: 11px 12px;
+  font-size: 14px;
+  color: var(--accent);
+  background: var(--wash);
+}
+.menu-inner a:is(:hover, :focus-visible, [aria-current]) {
+  background: var(--sub);
+  color: var(--accent);
+}
+.menu-inner a:is(:hover, :focus-visible, [aria-current]) > svg {
+  color: inherit;
+}
+@media (min-width: 761px) and (max-width: 990px) {
+  .menu-inner {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 20px;
+  }
+  .menu-col:nth-child(odd) {
+    border: none;
+  }
+}
+@media (max-width: 760px) {
+  #tool-menu {
+    inset-block-start: calc(100% - 8px);
+    padding-top: 9px;
+  }
+  .menu-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 134px);
+    padding: 12px;
+  }
+  .menu-col {
+    display: contents;
+  }
+  .menu-inner .menu-all {
+    order: -1;
+    margin: 0 0 6px;
+  }
+  .menu-inner .category-link,
+  .category-toggle[aria-expanded="false"] + .category-tools {
+    display: none;
+  }
+  .category-toggle {
+    display: flex;
+    padding: 9px 6px;
+    margin: 0;
+  }
+  .category-tools a {
+    padding: 11px 8px 11px 24px;
+    font-size: 14px;
+  }
+  .nav-group + .nav-group {
+    margin: 0;
+  }
+  .menu-inner .tile svg {
+    width: 17px;
+  }
+}
+@media (max-width: 535px) {
+  .landing .json-desk + .home-links + .guides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .landing .json-desk + .home-links + .guides a {
+    gap: 8px;
+    padding: 10px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    border-radius: 12px;
+    min-height: 60px;
+  }
+  .landing .json-desk + .home-links + .guides .tile {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .landing .json-desk + .home-links + .guides .tile svg {
+    width: 17px;
+  }
+  .landing .json-desk + .home-links + .guides a > svg {
+    display: none;
+  }
 }

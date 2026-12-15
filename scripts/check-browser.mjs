@@ -254,11 +254,46 @@ async function checkTree(id) {
     "Tree view, edits, JSONPath, undo, download and error handling passed",
   );
 }
+async function checkToolMenu() {
+  await p.goto(url);
+  const menu = p.locator("#tool-menu");
+  await p.hover(".tool-nav > a");
+  await menu.waitFor({ state: "visible" });
+  assert.equal(await menu.locator(".category-link").count(), 6);
+  await p.hover(".brand");
+  await menu.waitFor({ state: "hidden" });
+  await p.press("#browse-tools", "ArrowDown");
+  assert.ok(
+    await p.locator(".menu-all").evaluate((a) => a === document.activeElement),
+  );
+  await p.keyboard.press("Escape");
+  assert.ok(await menu.isHidden());
+  await p.hover(".tool-nav > a");
+  await menu.locator('a[href="/tools/#video"]').click();
+  await p.waitForSelector('[data-filter="video"][aria-pressed="true"]');
+  assert.equal(await p.locator(".tool:visible").count(), 2);
+  const phone = await browser.newPage({
+    viewport: { width: 375, height: 740 },
+    hasTouch: true,
+  });
+  phone.setDefaultTimeout(5000);
+  await phone.goto(url + "/zh/");
+  await phone.tap(".tool-nav > a");
+  await phone.tap('[aria-controls="nav-json"]');
+  await phone.tap('[aria-controls="nav-encoding"]');
+  assert.ok(await phone.locator("#nav-json").isHidden());
+  await phone.tap('#nav-encoding a[href="/zh/tools/url-shortener/"]');
+  await phone.waitForURL(url + "/zh/tools/url-shortener/");
+  await phone.close();
+  console.log("Tool menu hover, keyboard, category links and touch passed");
+}
 try {
+  await checkToolMenu();
   await p.goto(url);
   await checkHomeJSON();
   await checkTree("home");
   const cards = p.locator(".landing .guides").first().locator("a");
+  assert.equal(await cards.count(), 36);
   const hosting = !!(await p
     .locator('main a[href="/tools/image-hosting/"]')
     .count());

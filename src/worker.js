@@ -151,10 +151,14 @@ function render(origin, lang, path, rows) {
     item?.description ||
     title;
   const metaTitle =
-    (lang === "en"
-      ? home
-        ? "JSON Formatter Online"
-        : target?.title ||
+    (home
+      ? l(
+          "JSON Formatter, URL Encoder & Regex Tester",
+          "JSON 在线格式化、URL 编码与正则表达式测试",
+          "JSON フォーマッター・URL エンコード・正規表現テスト",
+        )
+      : lang === "en"
+        ? target?.title ||
           {
             "url-shortener": "URL Shortener – Create a Short Link and QR Code",
             "image-hosting": "Image Hosting – Upload Images for Direct Links",
@@ -191,7 +195,7 @@ function render(origin, lang, path, rows) {
             "/updates/": "Tool Updates and Release Notes",
             "/guides/": "JSON Formatter Guides and Developer Examples",
           }[path]
-      : null) || title;
+        : null) || title;
   const brandedTitle = `${metaTitle} | ${brand}`;
   const titleTag =
     brandedTitle.length <= 60 && !metaTitle.includes(brand)
@@ -238,11 +242,57 @@ function render(origin, lang, path, rows) {
   const section = (label, content) =>
     `<section><h2>${label}</h2>${content}</section>`;
   const grid = (arr) => `<div class="cards">${arr.map(card).join("")}</div>`;
+  const groupIcons = {
+    all: "LayoutGrid",
+    json: "Braces",
+    data: "Database",
+    frontend: "Code",
+    encoding: "Binary",
+    image: "Image",
+    video: "Video",
+  };
+  const allTools = l(
+    `All ${tools.length} tools`,
+    `全部 ${tools.length} 款工具`,
+    `全 ${tools.length} ツール`,
+  );
+  const toolGroup = (key) => {
+    const rows = tools.filter((r) => r.category === key);
+    if (!rows.length) return "";
+    const heading = `<span class="tile ${colors[key]}">${icon(groupIcons[key], 17)}</span>${groups[key]}<small>${rows.length}</small>`;
+    return `<div class="nav-group">
+      <a class="category-link" href="${root}/tools/#${key}">${heading}${icon("ChevronRight", 14)}</a>
+      <button class="category-toggle" aria-expanded="false" aria-controls="nav-${key}">${heading}${icon("ChevronDown", 16)}</button>
+      <div id="nav-${key}" class="category-tools">${rows
+        .map(
+          (r) =>
+            `<a href="${root + r.path}"${path === r.path ? ' aria-current="page"' : ""}>${icon(r.icon, 16)}${esc(r.title)}</a>`,
+        )
+        .join("")}</div>
+    </div>`;
+  };
+  const columns = [
+    ["json"],
+    ["encoding", "video"],
+    ["frontend"],
+    ["data", "image"],
+  ];
+  const directoryLink = `<a class="menu-all" href="${root}/tools/">${icon("LayoutGrid", 17)}${allTools}${icon("ArrowRight", 16)}</a>`;
+  const menu = columns
+    .map((keys, i) => {
+      const content = keys.map(toolGroup).join("");
+      return `<div class="menu-col">${content}${i === 0 ? directoryLink : ""}</div>`;
+    })
+    .join("");
   const links = Object.entries(nav)
-    .map(
-      ([p, n]) =>
-        `<a href="${root + p}" ${path.startsWith(p) ? 'aria-current="page"' : ""}>${n}</a>`,
-    )
+    .map(([p, n]) => {
+      const anchor = `<a href="${root + p}"${path.startsWith(p) ? ' aria-current="page"' : ""}>${n}</a>`;
+      if (p !== "/tools/") return anchor;
+      return `<div class="tool-nav">
+        ${anchor}<button id="browse-tools" aria-label="${l("Browse by category", "按分类浏览工具", "カテゴリー別に見る")}" aria-controls="tool-menu" aria-expanded="false">${icon("ChevronDown", 15)}</button>
+        <div id="tool-menu" hidden><div class="menu-inner">${menu}</div></div>
+      </div>`;
+    })
     .join("");
   const footerGroup = (heading, entries) => `<section>
     <h2>${heading}</h2>
@@ -413,14 +463,42 @@ function render(origin, lang, path, rows) {
   if (home) {
     const shortcuts = [
       ...services,
-      "json-viewer",
       urlId,
-      "json-diff",
-      "json-to-csv",
-      "json-to-typescript",
+      "json-viewer",
+      "regex-tester",
+      "base64-encoder-decoder",
       "qr-code-generator",
       "jwt-decoder",
-    ];
+      "timestamp-converter",
+      "json-validator",
+      "json-minifier",
+      "json-diff",
+      "json-escape-unescape",
+      "json-to-typescript",
+      "json-to-json-schema",
+      "json-to-zod",
+      "json-key-sorter",
+      "json-to-csv",
+      "csv-to-json",
+      "json-to-yaml",
+      "yaml-to-json",
+      "json-to-xml",
+      "xml-to-json",
+      "json-to-html-table",
+      "json-to-markdown-table",
+      "url-parser",
+      "url-query-builder",
+      "redirect-checker",
+      "base64url",
+      "uuid-generator",
+      "sha256-generator",
+      "word-counter",
+      "duplicate-line-remover",
+      "qr-code-decoder",
+      "image-compressor",
+      "m3u8-player",
+      "video-to-m3u8",
+    ].slice(0, 36);
     const guideIds = [
       "json-formatter-online-nested-arrays",
       "json-formatter-and-validator-errors",
@@ -440,7 +518,7 @@ function render(origin, lang, path, rows) {
       </form>
     </div>
     ${homeEditor(l, icon)}
-    ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", l(`All ${tools.length} tools`, `全部 ${tools.length} 款工具`, `全 ${tools.length} ツール`))}
+    ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", allTools)}
     ${guideList(shortcuts.map(findTool))}
     ${rowTitle(formatterLabel, "/guides/", l("All guides", "全部指南", "すべてのガイド"))}
     ${guideList(guideIds.map((id) => guides.find((g) => g.slug === id)).filter(Boolean))}
@@ -468,7 +546,7 @@ function render(origin, lang, path, rows) {
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)
       .map(
         ([k, v], i) =>
-          `<button data-filter="${k}" aria-pressed="${!i}">${icon(["LayoutGrid", "Braces", "Database", "Code", "Binary", "Image", "Video"][i], 17)}${v}</button>`,
+          `<button data-filter="${k}" aria-pressed="${!i}">${icon(groupIcons[k], 17)}${v}</button>`,
       )
       .join("")}</div>
 <div class="views">${["LayoutGrid", "List"].map((id, i) => `<button aria-label="${i ? l("List", "列表", "リスト") : l("Grid", "网格", "グリッド")}" data-view="${i ? "list" : "grid"}" aria-pressed="${!i}">${icon(id, 18)}</button>`).join("")}</div></div>

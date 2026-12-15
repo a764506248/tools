@@ -122,6 +122,16 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     }
     const locale = new URL(url).pathname.match(/^\/(zh|ja)\//)?.[1] || "en";
     const prefix = locale === "en" ? "" : "/" + locale;
+    const navigation = html.match(/<nav>(.*?)<\/nav>/s)[1];
+    assert.equal(navigation.match(/class="nav-group"/g)?.length, 6, url);
+    const destinations = [
+      ...navigation.matchAll(/href="([^"#]*\/tools\/[\w-]+\/)"/g),
+    ].map((m) => origin + m[1]);
+    const toolPages = urls.filter(
+      (u) =>
+        u.startsWith(origin + prefix + "/tools/") && !u.endsWith("/tools/"),
+    );
+    assert.deepEqual(destinations.sort(), toolPages.sort(), url);
     for (const [, href] of footer.matchAll(/<a href="(\/[^"]+)"/g)) {
       if (href !== "/sitemap.xml")
         assert.equal(href.match(/^\/(zh|ja)\//)?.[1] || "en", locale, url);
@@ -166,7 +176,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         /URL Encoder &(?:amp;)? JSON Formatter|free browser tools/i,
       );
       if (locale === "en") {
-        assert.equal(title, "JSON Formatter Online | binorytools");
+        assert.equal(
+          title,
+          "JSON Formatter, URL Encoder &amp; Regex Tester | binorytools",
+        );
         assert.ok(html.includes("<h1>JSON Formatter</h1>"));
         assert.ok(html.includes('name="keywords" content="JSON Formatter,'));
         assert.ok(html.includes("Explore 42 more tools"));
@@ -179,7 +192,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const services = ["url-shortener", "image-hosting"].map(
         (id) => prefix + "/tools/" + id + "/",
       );
+      assert.equal(hrefs.length, 36);
       assert.deepEqual(hrefs.slice(0, 2), services);
+      assert.ok(html.includes(`property="og:title" content="${title}"`));
+      assert.ok(html.includes(`name="twitter:title" content="${title}"`));
       assert.equal(new Set(hrefs).size, hrefs.length);
       for (const path of services)
         assert.ok(footer.includes('href="' + path + '"'));
@@ -366,6 +382,13 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         ),
       );
       if (path === "/") {
+        const nav = html.match(/<nav>(.*?)<\/nav>/s)[1];
+        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 42);
+        const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
+        assert.equal(shortcuts.match(/<a href=/g)?.length, 36);
+        assert.ok(
+          shortcuts.startsWith(`<a href="${root}/tools/url-shortener/"`),
+        );
         assert.ok(html.includes("41"));
         assert.ok(html.includes("42"));
         const summary = html.match(

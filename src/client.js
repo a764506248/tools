@@ -27,6 +27,66 @@ $("#theme").onclick = () => {
 window.addEventListener("click", (e) => {
   if (!e.target.closest("details")) $("details").open = false;
 });
+function setupToolMenu() {
+  const nav = $(".tool-nav");
+  if (!nav) return;
+  const trigger = $("#browse-tools"),
+    panel = $("#tool-menu"),
+    mobile = matchMedia("(max-width: 760px)");
+  let timer;
+  function show(open) {
+    clearTimeout(timer);
+    panel.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) $(".actions details").open = false;
+  }
+  nav.onpointerenter = (event) => {
+    if (event.pointerType !== "mouse" || mobile.matches) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => show(true), 90);
+  };
+  nav.onpointerleave = (event) => {
+    if (event.pointerType !== "mouse" || mobile.matches) return;
+    clearTimeout(timer);
+    if (!panel.contains(document.activeElement))
+      timer = setTimeout(() => show(false), 180);
+  };
+  trigger.onclick = () => show(panel.hidden);
+  nav.querySelector("a").onclick = (event) => {
+    if (mobile.matches || event.pointerType === "touch") {
+      event.preventDefault();
+      show(panel.hidden);
+    }
+  };
+  for (const button of all(".category-toggle")) {
+    button.onclick = () => {
+      const expand = button.getAttribute("aria-expanded") === "false";
+      for (const other of all(".category-toggle"))
+        other.setAttribute("aria-expanded", String(other === button && expand));
+      if (expand) button.scrollIntoView({ block: "nearest" });
+    };
+  }
+  nav.onfocusout = (event) => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) show(false);
+  };
+  document.addEventListener("click", (event) => {
+    if (!nav.contains(event.target) || event.target.closest("#tool-menu a"))
+      show(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      if (nav.contains(document.activeElement)) trigger.focus();
+      show(false);
+    }
+    if (event.key === "ArrowDown" && event.target === trigger) {
+      event.preventDefault();
+      show(true);
+      $(".menu-all").focus();
+    }
+  });
+  mobile.addEventListener("change", () => show(false));
+}
+setupToolMenu();
 const saved = new Set((storage.get("stars") || "").split(",").filter(Boolean));
 const updateStars = () =>
   all("[data-save]").forEach((b) =>
@@ -127,8 +187,7 @@ if (query) {
   for (const b of all("[data-view]")) b.onclick = () => view(b.dataset.view);
   const choose = (k) => {
     category = k;
-    if (location.hash === "#favorites")
-      history.replaceState(null, "", location.pathname);
+    if (location.hash) history.replaceState(null, "", location.pathname);
     filter();
   };
   for (const b of all("[data-filter]"))
@@ -146,7 +205,20 @@ if (query) {
     filter();
     if (target) $("#tools").scrollIntoView();
   };
-  addEventListener("hashchange", filter);
+  const applyCategory = () => {
+    const selected = all("[data-filter]").find(
+      (button) => "#" + button.dataset.filter === location.hash,
+    );
+    category = selected?.dataset.filter || "all";
+    if (selected) query.value = "";
+    filter();
+  };
+  for (const link of all(".category-link")) {
+    link.addEventListener("click", () => {
+      if (link.hash === location.hash) applyCategory();
+    });
+  }
+  addEventListener("hashchange", applyCategory);
   addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -156,7 +228,7 @@ if (query) {
     if (e.key === "Escape") $("details").open = false;
   });
   query.oninput = filter;
-  filter();
+  applyCategory();
   if (location.hash === "#favorites") $("#tools").scrollIntoView();
 }
 const work = $("#work");
