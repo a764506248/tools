@@ -137,9 +137,34 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.equal(html.match(/hreflang=/g)?.length, 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
-    if (url === origin + prefix + "/") {
+    const blocks = Array.from(
+      html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+      ([, json]) => JSON.parse(json),
+    );
+    const home = url === origin + prefix + "/";
+    assert.equal(blocks.length, home ? 2 : 1);
+    const main = blocks.at(-1)["@graph"]?.[0] || blocks.at(-1);
+    assert.equal(main.publisher.name, "binorytools");
+    assert.equal(main.publisher.url, origin + "/");
+    assert.equal(main.publisher.logo, origin + "/mark.svg");
+    assert.equal(main.isPartOf["@id"], origin + "/#website");
+    if (home) {
       assert.match(title, /^JSON .* \| binorytools$/);
-      assert.ok(html.includes('"@type":"WebSite","name":"binorytools"'));
+      const [site, app] = blocks;
+      assert.equal(site["@context"], "https://schema.org");
+      assert.equal(site["@type"], "WebSite");
+      assert.equal(site["@id"], app.isPartOf["@id"]);
+      assert.equal(site.name, "binorytools");
+      assert.equal(site.url, origin + "/");
+      assert.ok(site.description.startsWith("binorytools"));
+      assert.equal(site.inLanguage, app.inLanguage);
+      assert.deepEqual(site.publisher, app.publisher);
+      assert.equal(app["@type"], "WebApplication");
+      assert.equal(app.url, url);
+      assert.doesNotMatch(
+        html,
+        /URL Encoder &(?:amp;)? JSON Formatter|free browser tools/i,
+      );
       if (locale === "en") {
         assert.equal(title, "JSON Formatter Online | binorytools");
         assert.ok(html.includes("<h1>JSON Formatter</h1>"));
@@ -262,9 +287,6 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const outgoing = [];
     edges.set(url, outgoing);
     assert.equal(html.match(/<h1>/g)?.length, 1);
-    JSON.parse(
-      html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
-    );
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)"/g)) {
       if (href !== "/sitemap.xml") outgoing.push(origin + href);
       if (href !== "/sitemap.xml")

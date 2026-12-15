@@ -105,6 +105,11 @@ function render(origin, lang, path, rows) {
   const title = home
     ? l("JSON Formatter", "JSON 格式化工具", "JSON フォーマッター")
     : englishTarget?.heading || item?.title || nav[path] || "404";
+  const siteIntro = l(
+    `${brand} brings together JSON Formatter and ${more} other tools for working with URLs, text, data, images and video in your browser.`,
+    `${brand} 以 JSON 格式化为主，另有 ${more} 款工具可用于网址编码、文本编辑、数据转换、图片处理和视频播放。`,
+    `${brand} では、JSON フォーマッターのほか、URL、テキスト、データ、画像、動画を扱う ${more} 種類のツールをブラウザで利用できます。`,
+  );
   const descriptions = {
     "/": l(
       `Format, validate and minify JSON in your browser. Explore ${more} more tools to encode URLs, test regex, convert Base64, generate QR codes and compress images.`,
@@ -514,7 +519,7 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...services, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...services, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
@@ -531,30 +536,31 @@ ${section(
         })),
       }
     : null;
+  const siteId = origin + "/#website";
+  const publisher = {
+    "@type": "Organization",
+    "@id": origin + "/#organization",
+    name: brand,
+    url: origin + "/",
+    logo: origin + "/mark.svg",
+  };
   const schema = {
-    "@context": "https://schema.org",
     "@type":
       home || item?.kind === "tools"
         ? "WebApplication"
         : item
           ? "TechArticle"
-          : "CollectionPage",
+          : path === "/about/"
+            ? "AboutPage"
+            : "CollectionPage",
     name: title,
-    publisher: {
-      "@type": "Organization",
-      name: brand,
-      url: origin + "/",
-      logo: origin + "/mark.svg",
-    },
+    publisher,
+    isPartOf: { "@id": siteId },
     ...(item?.kind === "guides" ? { headline: title } : {}),
     ...(item && isFormatterGuide(item)
       ? {
           datePublished: "2026-12-15",
-          author: {
-            "@type": "Organization",
-            name: brand,
-            url: origin + root + "/about/",
-          },
+          author: publisher,
           mainEntityOfPage: url,
           image: origin + "/share.png",
         }
@@ -571,14 +577,21 @@ ${section(
       : {}),
   };
   const shareImage = origin + (home ? "/binorytools-json.png" : "/share.png");
-  const website = { "@type": "WebSite", name: brand, url: origin + "/" };
+  // Keep the site identity readable even for clients that only parse the first block.
+  const website = {
+    "@type": "WebSite",
+    "@id": siteId,
+    name: brand,
+    url: origin + "/",
+    description: siteIntro,
+    inLanguage: tags[lang],
+    publisher,
+  };
+  const jsonLd = (data) =>
+    `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll("<", "\\u003c")}</script>`;
   const structured =
-    home || trail
-      ? {
-          "@context": "https://schema.org",
-          "@graph": [schema, home ? website : trail],
-        }
-      : schema;
+    (home ? jsonLd(website) : "") +
+    jsonLd(trail ? { "@graph": [schema, trail] } : schema);
   return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${shareImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${shareImage}"><link rel="canonical" href="${url}">${Object.keys(
     tags,
   )
@@ -588,7 +601,7 @@ ${section(
     )
     .join(
       "",
-    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script><script type="application/ld+json">${JSON.stringify(structured).replaceAll("<", "\\u003c")}</script><script type=module src="/app.js"></script></head>
+    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>${structured}<script type=module src="/app.js"></script></head>
 <body><header id="top"><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
     languages,
   )
