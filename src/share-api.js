@@ -305,6 +305,11 @@ async function remove(req, env, code) {
 
 export async function handleSharing(req, env, origin, ensureCatalog) {
   const u = new URL(req.url);
+  if (
+    !env.IMAGES &&
+    (u.pathname === "/api/images" || u.pathname.startsWith("/i/"))
+  )
+    return error(404, "missing");
   const read = u.pathname.match(
     /^\/(s|i)\/([\w-]{10,20})(?:\.(jpg|png|webp))?$/,
   );

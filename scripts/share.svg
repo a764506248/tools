@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="paper" x2="95%" y2="100%">
+      <stop stop-color="#fbfdff"/><stop offset="1" stop-color="#e5edff"/>
+    </linearGradient>
+    <pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M52 0H0V52" fill="none" stroke="#2961d6" stroke-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#paper)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#121d37">
+    <text x="172" y="142" font-size="49" font-weight="bold" letter-spacing="-2">binorytools</text>
+    <text x="76" y="306" font-size="93" letter-spacing="-5" font-weight="bold">JSON</text>
+    <text x="76" y="402" font-size="93" letter-spacing="-5" font-weight="bold" fill="#295bea">Formatter</text>
+    <text x="80" y="512" font-size="32" fill="#465778">Format, validate and minify JSON</text>
+  </g>
+  <g transform="translate(648 92)">
+    <rect x="0" y="14" width="474" height="440" rx="30" fill="#123c9c" opacity=".08"/>
+    <rect width="474" height="440" rx="30" fill="white" stroke="#dbe4f6" stroke-width="2"/>
+    <g fill="#aec2ec">
+      <circle cx="40" cy="40" r="8"/><circle cx="68" cy="40" r="8"/><circle cx="96" cy="40" r="8"/>
+    </g>
+    <path d="M0 79H474M0 362H474" stroke="#e0e7f4" stroke-width="2"/>
+    <g font-family="monospace" font-size="27" fill="#121d37">
+      <text x="35" y="136">{</text>
+      <text x="71" y="183"><tspan fill="#2852cf">"format"</tspan>: <tspan fill="#087751">"JSON"</tspan>,</text>
+      <text x="71" y="230"><tspan fill="#2852cf">"indent"</tspan>: <tspan fill="#bb510b">2</tspan>,</text>
+      <text x="71" y="277"><tspan fill="#2852cf">"valid"</tspan>: <tspan fill="#7443cb">true</tspan></text>
+      <text x="35" y="324">}</text>
+    </g>
+    <circle cx="41" cy="400" r="10" fill="#0b9668"/>
+    <text x="68" y="408" font-family="Arial, Helvetica, sans-serif" fill="#087751" font-size="23">Valid JSON</text>
+  </g>
+</svg>

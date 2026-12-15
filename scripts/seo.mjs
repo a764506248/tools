@@ -1,19 +1,22 @@
 import { formatterGuides } from "../src/formatter-guides.js";
 import fs from "node:fs";
+import { XMLParser } from "fast-xml-parser";
 import { execFileSync } from "node:child_process";
 
 const cli = process.env.CLAUDE_SEO_BIN || "claude-seo";
 const check = (...args) =>
   JSON.parse(execFileSync(cli, ["run", ...args], { encoding: "utf8" }));
 const origin = new URL(process.argv[2] || "http://localhost:8787").origin;
+const sitemap = await fetch(origin + "/sitemap-en-tools.xml");
+if (!sitemap.ok)
+  throw Error("Missing English tools sitemap: " + sitemap.status);
+const published = new XMLParser()
+  .parse(await sitemap.text())
+  .urlset.url.map(({ loc }) => new URL(loc).pathname);
 const pages = [
   "/",
   "/tools/",
-  ...fs
-    .readFileSync("src/tools.txt", "utf8")
-    .trim()
-    .split("\n")
-    .map((row) => "/tools/" + row.split("|")[0] + "/"),
+  ...published,
   "/guides/",
   ...formatterGuides.map((g) => "/guides/" + g.slug + "/"),
   "/guides/fix-json-syntax/",

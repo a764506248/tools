@@ -190,10 +190,33 @@ fs.writeFileSync(
 );
 fs.rmSync("dist", { recursive: true, force: true });
 fs.cpSync("public", "dist", { recursive: true });
+const mark = await sharp("public/mark.svg", { density: 240 })
+  .resize(76, 76)
+  .png()
+  .toBuffer();
+await sharp("scripts/share.svg")
+  .composite([{ input: mark, left: 78, top: 86 }])
+  .png()
+  .toFile("dist/binorytools-json.png");
 await sharp("public/toolbox.svg", { density: 120 })
-  .resize({ width: 840 })
-  .extend({ top: 39, bottom: 39, left: 180, right: 180, background: "#f8f8f3" })
+  .resize({ width: 610 })
+  .extend({
+    top: 48,
+    bottom: 181,
+    left: 295,
+    right: 295,
+    background: "#f8f8f3",
+  })
   .flatten({ background: "#f8f8f3" })
+  .composite([
+    {
+      input: Buffer.from(
+        '<svg width="1200" height="140"><text x="600" y="85" text-anchor="middle" fill="#121d37" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="70" letter-spacing="-3">binorytools</text></svg>',
+      ),
+      left: 0,
+      top: 456,
+    },
+  ])
   .png({ palette: true })
   .toFile("dist/share.png");
 const symbols = new Set([
@@ -259,7 +282,7 @@ await build({
 });
 console.log(
   tools.length +
-    " tools, " +
+    " tools in catalog (image hosting requires IMAGES), " +
     (guides.length + formatterGuides.length) +
     " guides, " +
     keywords.size +

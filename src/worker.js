@@ -20,6 +20,7 @@ async function ensureCatalog(db) {
   if (installed !== catalog.version)
     await db.batch(catalog.seed.map((statement) => db.prepare(statement)));
 }
+const brand = "binorytools";
 const languages = { en: "English", zh: "简体中文", ja: "日本語" };
 const tags = { en: "en", zh: "zh-Hans", ja: "ja" };
 const prefix = (lang) => (lang === "en" ? "" : "/" + lang);
@@ -62,9 +63,14 @@ const colors = {
   data: "yellow",
   video: "pink",
 };
+// Retain the full D1 catalog so adding the IMAGES binding restores the tool.
+function publishedRows(rows, env) {
+  return env.IMAGES
+    ? rows
+    : rows.filter((row) => row.path !== "/tools/image-hosting/");
+}
 function render(origin, lang, path, rows) {
   const l = (a, b, c) => ({ en: a, zh: b, ja: c })[lang];
-  const brand = l("Browser Tools", "在线工具", "ウェブツール");
   const logo = `<img src="/mark.svg" width="36" height="36" alt="">${brand}`;
   const root = prefix(lang);
   const tools = rows.filter((r) => r.kind === "tools"),
@@ -95,19 +101,20 @@ function render(origin, lang, path, rows) {
   const entry = item?.kind === "tools" ? JSON.parse(item.example) : null;
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
+  const more = tools.length - 1;
   const title = home
-    ? l("JSON Formatter & Validator", "JSON 格式化与校验", "JSON 整形・検証")
+    ? l("JSON Formatter", "JSON 格式化工具", "JSON フォーマッター")
     : englishTarget?.heading || item?.title || nav[path] || "404";
   const descriptions = {
     "/": l(
-      "Paste JSON, drop a file or load a URL to format, validate and minify JSON in your browser. Find syntax errors and remove comments or trailing commas.",
-      "在线格式化、校验和压缩 JSON。粘贴文本、拖入本地文件或导入 HTTPS 网址，按行列定位语法错误，一键移除注释和末尾逗号。",
-      "JSON をブラウザで整形、検証、圧縮。テキスト、ファイル、HTTPS の URL に対応し、エラーの行と列を表示します。コメントや末尾のカンマも削除できます。",
+      `Format, validate and minify JSON in your browser. Explore ${more} more tools to encode URLs, test regex, convert Base64, generate QR codes and compress images.`,
+      `在线格式化、校验和压缩 JSON，按行列定位语法错误。另有 ${more} 款工具，支持 URL 编码、正则测试、Base64 转换、二维码生成和图片压缩。`,
+      `ブラウザで JSON を整形・検証・圧縮し、エラーの行と列を確認できます。URL エンコード、正規表現のテスト、Base64 変換、QR コード作成、画像圧縮など、ほか ${more} 種類のツールも使えます。`,
     ),
     "/tools/": l(
-      "Search all 42 online browser tools for JSON, URLs, data conversion, images and HLS video. Filter by category or save your favorites.",
-      "搜索 42 个在线工具，按分类筛选、收藏常用工具。",
-      "42 個のツールを検索し、分類やお気に入りで絞り込めます。",
+      `Browse all ${tools.length} tools on ${brand} for JSON, URLs, data conversion, images and HLS video. Search by task, filter by category or save favorites.`,
+      `浏览 ${brand} 的 ${tools.length} 款工具，按用途搜索，按分类筛选，收藏常用工具。`,
+      `${brand} の ${tools.length} 種類のツールを用途別に検索し、カテゴリーで絞り込んだり、お気に入りに保存したりできます。`,
     ),
     "/guides/": l(
       "Learn to format JSON in Chrome, VS Code, Python and JavaScript with examples you can run. Explore URL encoding, QR codes and HLS guides.",
@@ -115,9 +122,9 @@ function render(origin, lang, path, rows) {
       "Chrome、VS Code、Python、JavaScript の JSON 整形をサンプルで試せます。URL 変換、QR コードと動画の使い方も紹介します。",
     ),
     "/about/": l(
-      "Learn how these tools process text and files, how we check the examples and when your browser contacts an external address.",
-      "了解本地数据处理、示例检查和外部请求。",
-      "データの処理、サンプルの確認、外部アクセスについて説明します。",
+      `Learn how ${brand} handles text and files, how we test our examples and when your browser contacts an external site.`,
+      `了解 ${brand} 如何在本地处理数据、检查示例，以及何时向外部站点发送请求。`,
+      `${brand} でのデータの処理、サンプルの確認、外部アクセスについて説明します。`,
     ),
     "/updates/": l(
       "Explore the latest changes to URL encoding, JSON formatting and local file support.",
@@ -133,7 +140,7 @@ function render(origin, lang, path, rows) {
   const metaTitle =
     (lang === "en"
       ? home
-        ? "JSON Formatter Online – Format, Validate & Minify"
+        ? "JSON Formatter Online"
         : target?.title ||
           {
             "url-shortener": "URL Shortener – Create a Short Link and QR Code",
@@ -150,6 +157,9 @@ function render(origin, lang, path, rows) {
               "JavaScript Regex Tester – Matches and Capture Groups",
             "json-to-csv": "JSON to CSV Converter – Export Objects as Rows",
             "json-diff": "JSON Diff – Compare Objects and Arrays Online",
+            "json-key-sorter": "JSON Key Sorter – Sort Nested Object Keys",
+            "color-converter": "Color Converter – HEX, RGB and HSL",
+            "uuid-generator": "UUID Generator – Create Random v4 UUIDs",
             "json-minifier": "JSON Minifier – Compact JSON into One Line",
             "json-to-yaml": "JSON to YAML Converter for Configuration Files",
             "yaml-to-json": "YAML to JSON Converter – Parse Settings Online",
@@ -162,7 +172,7 @@ function render(origin, lang, path, rows) {
               "How to Validate JSON and Fix Trailing Commas",
             "/guides/url-encode-special-characters/":
               "URL Encoding Guide – Spaces, Plus Signs and Ampersands",
-            "/tools/": "All Browser Tools – JSON, Encoding, Data & Media",
+            "/tools/": `All ${tools.length} Tools for JSON, URLs, Images & Data`,
             "/about/": "About Our Tools, Testing & Privacy",
             "/updates/": "Tool Updates and Release Notes",
             "/guides/": "JSON Formatter Guides and Developer Examples",
@@ -170,13 +180,18 @@ function render(origin, lang, path, rows) {
       : null) || title;
   const brandedTitle = `${metaTitle} | ${brand}`;
   const titleTag =
-    englishTarget?.appendBrand !== false &&
-    brandedTitle.length <= 60 &&
-    !metaTitle.includes(brand)
+    brandedTitle.length <= 60 && !metaTitle.includes(brand)
       ? brandedTitle
       : metaTitle;
-  const keywordsTag = englishTarget?.metaKeywords
-    ? `<meta name="keywords" content="${esc(englishTarget.metaKeywords)}">`
+  const keywords = home
+    ? l(
+        `JSON Formatter, format JSON, JSON validator, pretty print JSON, minify JSON, ${brand}`,
+        `JSON 格式化, JSON 在线校验, JSON 压缩, JSON 美化, ${brand}`,
+        `JSON フォーマッター, JSON 整形, JSON 検証, JSON 圧縮, ${brand}`,
+      )
+    : englishTarget?.metaKeywords;
+  const keywordsTag = keywords
+    ? `<meta name="keywords" content="${esc(keywords)}">`
     : "";
   const guideSummary =
     lang === "en"
@@ -196,6 +211,7 @@ function render(origin, lang, path, rows) {
       ? desc.slice(0, 156).replace(/\s+\S*$/, "") + "…"
       : desc);
   const findTool = (slug) => tools.find((r) => r.slug === slug);
+  const services = shareTools.filter(findTool);
   const url = origin + root + path;
   const star = (r) =>
     `<button class="star" data-save="${r.slug}" title="${fav}" aria-pressed="false" aria-label="${fav} · ${esc(r.title)}">${icon("Star", 19)}</button>`;
@@ -253,7 +269,7 @@ function render(origin, lang, path, rows) {
             urlId,
             "json-validator",
             "qr-code-decoder",
-            ...shareTools,
+            ...services,
           ].map((id) => {
             const tool = findTool(id);
             return [tool.path, tool.title];
@@ -363,16 +379,23 @@ function render(origin, lang, path, rows) {
     "公开分享服务。IP 和浏览器指纹分别限额，任一用完即暂停创建，每天北京时间零点重置。",
     "公開サービスです。IP とブラウザ指紋のどちらかが上限になると UTC+8 の午前0時まで作成できません。",
   );
+  const imagePolicy = services.includes("image-hosting")
+    ? l(
+        " Original images are public by link. Files stay in R2 and their metadata stays in D1 until deleted.",
+        "图床将原图保存在 R2，文件信息保存在 D1，持有直链的人都能查看原图，图片不自动过期。",
+        "画像はリンクで公開されます。削除するまで原本は R2 に、画像情報は D1 に保存されます。",
+      )
+    : "";
   const privacy = l(
-    "Most tools run on your device. The video player, redirect checker and home page URL importer contact the address you enter when you run them. Pasted JSON and local files stay in the browser. Short links save destinations in D1. Image hosting stores original files in R2 and metadata in D1 without an automatic expiry. Links and images are public to anyone who has their address. When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.",
-    "多数工具在本地运行。视频播放、跳转检查和首页网址导入会在你主动操作后请求目标地址。粘贴的 JSON 和本地 JSON 文件只在浏览器中处理。短链接会把目标网址保存到 D1，图床会将原图长期保存至 R2，文件信息存入 D1，持有链接的人都能访问。发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。",
-    "多くの処理は端末内で行います。動画の再生、転送確認、トップページの URL 読み込みは実行時に指定先へ接続します。貼り付けた JSON とローカルの JSON ファイルはブラウザ内で処理します。短縮先は D1、公開画像は R2、画像情報は D1 に期限なしで保存します。公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。",
+    `Most tools run on your device. The video player, redirect checker and home page URL importer contact the address you enter when you run them. Pasted JSON and local files stay in the browser. Short link destinations are saved in D1 and accessible to anyone with the short link.${imagePolicy} When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.`,
+    `多数工具在本地运行。视频播放、跳转检查和首页网址导入会在你主动操作后请求目标地址。粘贴的 JSON 和本地 JSON 文件只在浏览器中处理。短链接的目标网址保存在 D1，持有短链接的人都能访问。${imagePolicy}发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。`,
+    `多くの処理は端末内で行います。動画の再生、転送確認、トップページの URL 読み込みは実行時に指定先へ接続します。貼り付けた JSON とローカルの JSON ファイルはブラウザ内で処理します。短縮先は D1 に保存され、短縮 URL を知る人がアクセスできます。${imagePolicy}公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。`,
   );
   const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
   let body = "";
   if (home) {
     const shortcuts = [
-      ...shareTools,
+      ...services,
       urlId,
       "json-diff",
       "json-to-csv",
@@ -395,11 +418,11 @@ function render(origin, lang, path, rows) {
       <p>${l("Paste JSON or drop a file to format, validate or minify it instantly.", "粘贴 JSON 或拖入文件，实时格式化、校验或压缩。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮できます。")}</p></div>
       <form class="search" role="search" action="${root}/tools/">
         <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
-        <input type="search" id="home-search" name="q" placeholder="${l("Search 42 tools…", "搜索 42 款工具…", "42 のツールを検索…")}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
+        <input type="search" id="home-search" name="q" placeholder="${l(`Search ${tools.length} tools…`, `搜索 ${tools.length} 款工具…`, `${tools.length} のツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
       </form>
     </div>
     ${homeEditor(l, icon)}
-    ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", l("All 42 tools", "全部 42 款工具", "全 42 ツール"))}
+    ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", l(`All ${tools.length} tools`, `全部 ${tools.length} 款工具`, `全 ${tools.length} ツール`))}
     ${guideList(shortcuts.map(findTool))}
     ${rowTitle(formatterLabel, "/guides/", l("All guides", "全部指南", "すべてのガイド"))}
     ${guideList(guideIds.map((id) => guides.find((g) => g.slug === id)).filter(Boolean))}
@@ -435,7 +458,7 @@ ${grid(tools)}
 <div hidden id="empty"><p>${l("No tools here yet. Try a different filter or use the star to save a tool.", "暂无工具。可切换筛选条件，或点击星标收藏工具。", "条件を変えるか、星を押してツールを保存してください。")}</p><button class="primary" id="reset">${l("Reset filters", "重置筛选", "絞り込みを解除")}</button></div></div>
 `;
   } else if (item?.kind === "tools") {
-    const sharing = shareTools.includes(item.slug);
+    const sharing = services.includes(item.slug);
     const matches = guides.filter((g) => g.related === item.slug);
     const next = findTool(item.related);
     const related = [
@@ -491,7 +514,7 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...shareTools, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...services, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
@@ -517,6 +540,12 @@ ${section(
           ? "TechArticle"
           : "CollectionPage",
     name: title,
+    publisher: {
+      "@type": "Organization",
+      name: brand,
+      url: origin + "/",
+      logo: origin + "/mark.svg",
+    },
     ...(item?.kind === "guides" ? { headline: title } : {}),
     ...(item && isFormatterGuide(item)
       ? {
@@ -541,7 +570,16 @@ ${section(
         }
       : {}),
   };
-  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${origin}/share.png"><link rel="canonical" href="${url}">${Object.keys(
+  const shareImage = origin + (home ? "/binorytools-json.png" : "/share.png");
+  const website = { "@type": "WebSite", name: brand, url: origin + "/" };
+  const structured =
+    home || trail
+      ? {
+          "@context": "https://schema.org",
+          "@graph": [schema, home ? website : trail],
+        }
+      : schema;
+  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${shareImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${shareImage}"><link rel="canonical" href="${url}">${Object.keys(
     tags,
   )
     .map(
@@ -550,7 +588,7 @@ ${section(
     )
     .join(
       "",
-    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script><script type="application/ld+json">${JSON.stringify(trail ? { "@context": "https://schema.org", "@graph": [schema, trail] } : schema).replaceAll("<", "\\u003c")}</script><script type=module src="/app.js"></script></head>
+    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script><script type="application/ld+json">${JSON.stringify(structured).replaceAll("<", "\\u003c")}</script><script type=module src="/app.js"></script></head>
 <body><header id="top"><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
     languages,
   )
@@ -573,9 +611,9 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
-    const origin = env.SITE_ORIGIN
-      ? new URL(env.SITE_ORIGIN).origin
-      : url.origin;
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    const origin =
+      env.SITE_ORIGIN && !local ? new URL(env.SITE_ORIGIN).origin : url.origin;
     if (/^\/(?:api|s|i)\//.test(url.pathname))
       return handleSharing(req, env, origin, ensureCatalog);
     if (!["GET", "HEAD"].includes(req.method))
@@ -617,7 +655,7 @@ export default {
           .all();
         if (!results.length)
           return respond("Catalog not initialized", "text/plain", 503);
-        paths = results.map((r) => r.path);
+        paths = publishedRows(results, env).map((r) => r.path);
       }
       return respond(
         sitemapXml(
@@ -645,10 +683,11 @@ export default {
       .all();
     if (!results.length)
       return respond("Catalog not initialized", "text/plain", 503);
+    const visible = publishedRows(results, env);
     return respond(
-      render(origin, lang, path, results),
+      render(origin, lang, path, visible),
       "text/html",
-      pages.includes(path) || results.some((r) => r.path === path) ? 200 : 404,
+      pages.includes(path) || visible.some((r) => r.path === path) ? 200 : 404,
     );
   },
 };

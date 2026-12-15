@@ -2,9 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tools",
   "main": "src/worker.js",
+  "vars": { "SITE_ORIGIN": "https://binorytools.com" },
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
-  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "tools-images" }],
   "ratelimits": [
     {
       "name": "BURST",

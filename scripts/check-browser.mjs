@@ -174,7 +174,13 @@ try {
   await p.goto(url);
   await checkHomeJSON();
   const cards = p.locator(".landing .guides").first().locator("a");
-  for (const [index, id] of ["url-shortener", "image-hosting"].entries()) {
+  const hosting = !!(await p
+    .locator('main a[href="/tools/image-hosting/"]')
+    .count());
+  const services = hosting
+    ? ["url-shortener", "image-hosting"]
+    : ["url-shortener"];
+  for (const [index, id] of services.entries()) {
     await cards.nth(index).click();
     await p.waitForURL(url + "/tools/" + id + "/");
     await p.waitForSelector("#publish");
@@ -225,7 +231,7 @@ try {
   await p.click("#favorites");
   assert.equal(await p.locator(".tool:visible").count(), 1);
   await p.click("[data-filter=image]");
-  assert.equal(await p.locator(".tool:visible").count(), 5);
+  assert.equal(await p.locator(".tool:visible").count(), hosting ? 5 : 4);
   await p.click("summary");
   await p.click(".language [lang=zh-Hans]");
   assert.equal(await p.locator("html").getAttribute("lang"), "zh-Hans");
@@ -235,7 +241,12 @@ try {
     .split("\n")) {
     const id = line.split("|")[0];
     try {
-      await p.goto(url + "/tools/" + id + "/");
+      const pageUrl = url + "/tools/" + id + "/";
+      if (!hosting && id === "image-hosting") {
+        assert.equal((await fetch(pageUrl)).status, 404);
+        continue;
+      }
+      assert.equal((await p.goto(pageUrl)).status(), 200);
       if (["url-shortener", "image-hosting"].includes(id)) {
         await checkPublishing(id);
         console.log(id, "Published, retrieved, reopened and removed");
@@ -298,7 +309,7 @@ try {
       if (id === "qr-code-decoder")
         assert.equal(await p.inputValue("#output"), "https://example.org/test");
       if (id === "url-encoder-decoder") {
-        await p.screenshot({ path: "/tmp/browser-tools-url.png" });
+        await p.screenshot({ path: "/tmp/binorytools-url.png" });
         await p.fill("#input", "A+B & C 上海2333");
         assert.equal(
           await p.inputValue("#output"),

@@ -26,7 +26,6 @@ export const targets = {
   [jsonId]: {
     heading: "JSON Formatter & Validator",
     title: "JSON Formatter & Validator Online",
-    appendBrand: false,
     description:
       "Beautify and validate JSON online. Find syntax errors by line and column, minify JSON and preserve large integers.",
     metaKeywords:

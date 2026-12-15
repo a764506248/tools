@@ -34,6 +34,7 @@ const DB = {
 test("first visit seeds D1 and renders every localized canonical page", async () => {
   // D1 defers preparing SQL until first/all/batch; use the same timing in SQLite.
   const env = {
+    IMAGES: {},
     DB: {
       ...DB,
       prepare: (sql) => ({
@@ -103,7 +104,9 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const res = await fetch(url);
     assert.equal(res.status, 200, url);
     const html = await res.text();
-    assert.doesNotMatch(html, /xxf/i, url);
+    assert.doesNotMatch(html, /xxf|browser tools|ウェブツール|在线工具/i, url);
+    assert.ok(html.includes('property="og:site_name" content="binorytools"'));
+    assert.equal(html.match(/alt="">binorytools<\/a>/g)?.length, 2);
     const footers = [...html.matchAll(/<footer>(.*?)<\/footer>/gs)];
     assert.equal(footers.length, 1, url);
     const footer = footers[0][1];
@@ -135,7 +138,14 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     assert.equal(html.match(/hreflang=/g)?.length, 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
     if (url === origin + prefix + "/") {
-      assert.match(title, /JSON/);
+      assert.match(title, /^JSON .* \| binorytools$/);
+      assert.ok(html.includes('"@type":"WebSite","name":"binorytools"'));
+      if (locale === "en") {
+        assert.equal(title, "JSON Formatter Online | binorytools");
+        assert.ok(html.includes("<h1>JSON Formatter</h1>"));
+        assert.ok(html.includes('name="keywords" content="JSON Formatter,'));
+        assert.ok(html.includes("Explore 41 more tools"));
+      }
       assert.doesNotMatch(html, /data-share=|id="quick-share"/);
       const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
       const hrefs = [...shortcuts.matchAll(/<a href="([^"]+)"/g)].map(
@@ -158,7 +168,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     }
     assert.doesNotMatch(title, /\bFree\b|免费|無料/i);
     if (url === origin + "/tools/json-formatter/") {
-      assert.equal(title, "JSON Formatter &amp; Validator Online");
+      assert.equal(
+        title,
+        "JSON Formatter &amp; Validator Online | binorytools",
+      );
       assert.ok(html.includes("<h1>JSON Formatter &amp; Validator</h1>"));
       const description = html.match(
         /<meta name="description" content="([^"]+)"/,
@@ -273,6 +286,62 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   );
   assert.equal((await fetch("/unknown/")).status, 404);
   assert.equal((await fetch("/zh")).status, 301);
+  // With no IMAGES binding, the same catalog has 41 available tools.
+  const production = "https://binorytools.com";
+  const withoutImages = (path) =>
+    worker.fetch(
+      new Request(new URL(path, "https://tools.764506248.workers.dev")),
+      { DB: env.DB, SITE_ORIGIN: production },
+    );
+  for (const path of [
+    "/api/images",
+    "/i/123456789012.png",
+    "/tools/image-hosting/",
+    "/zh/tools/image-hosting/",
+    "/ja/tools/image-hosting/",
+  ]) {
+    assert.equal((await withoutImages(path)).status, 404, path);
+  }
+  for (const lang of ["en", "zh", "ja"]) {
+    const root = lang === "en" ? "" : "/" + lang;
+    const xml = await (
+      await withoutImages("/sitemap-" + lang + "-tools.xml")
+    ).text();
+    assert.equal(parser.parse(xml).urlset.url.length, 41);
+    assert.doesNotMatch(xml, /image-hosting|workers\.dev/);
+    for (const path of [
+      "/",
+      "/tools/",
+      "/updates/",
+      "/about/",
+      "/tools/url-shortener/",
+    ]) {
+      const res = await withoutImages(root + path);
+      assert.equal(res.status, 200);
+      const html = await res.text();
+      assert.doesNotMatch(
+        html,
+        /image-hosting|image hosting|图床|画像アップロード|workers\.dev/i,
+      );
+      assert.ok(
+        html.includes(
+          'rel="canonical" href="' + production + root + path + '"',
+        ),
+      );
+      if (path === "/") {
+        assert.ok(html.includes("41"));
+        assert.ok(html.includes("40"));
+        const summary = html.match(
+          /<meta name="description" content="([^"]+)"/,
+        )[1];
+        assert.ok(
+          summary.length <= 160 &&
+            summary.includes("JSON") &&
+            summary.includes("Base64"),
+        );
+      }
+    }
+  }
   assert.equal(writes, 1);
   assert.equal(
     db
