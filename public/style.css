@@ -1569,7 +1569,7 @@ textarea::placeholder {
   border-radius: 18px;
   box-shadow: 0 5px 12px var(--shadow);
 }
-.qr-editor .live {
+.bar .live {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2066,5 +2066,41 @@ textarea::placeholder {
   }
   .share-editor .bar strong {
     font-size: 15px;
+  }
+}
+
+#work .bar button:disabled,
+#work #reverse:disabled {
+  cursor: default;
+}
+#work .bar button:disabled:hover {
+  background: transparent;
+  color: var(--muted);
+}
+#work .bar .live {
+  white-space: nowrap;
+}
+#work:has(#output) [role="status"] {
+  min-height: 1.55em;
+}
+@media (max-width: 535px) {
+  #work #load-json {
+    grid-column: 1/-1;
+  }
+  #work:has(#scope) .options {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  #work:has(#scope) .options :is(select, button) {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 365px) {
+  #work:has(#scope) .options {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  #work #reverse {
+    grid-column: 1/-1;
   }
 }

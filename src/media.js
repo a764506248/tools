@@ -1,15 +1,19 @@
-async function videoPackage(file, t) {
+async function videoPackage(file, t, signal) {
   const { FFmpeg } = await import("@ffmpeg/ffmpeg");
   const { zipSync } = await import("fflate");
+  signal.throwIfAborted();
   const ff = new FFmpeg();
   const pieces = await Promise.all(
     [1, 2].map((i) =>
-      fetch("/core-" + i + ".bin").then((r) => r.arrayBuffer()),
+      fetch("/core-" + i + ".bin", { signal }).then((r) => r.arrayBuffer()),
     ),
   );
+  signal.throwIfAborted();
   const wasmURL = URL.createObjectURL(
     new Blob(pieces, { type: "application/wasm" }),
   );
+  const stop = () => ff.terminate();
+  signal.addEventListener("abort", stop, { once: true });
   try {
     await ff.load({
       classWorkerURL: "/ffworker.js",
@@ -51,12 +55,13 @@ async function videoPackage(file, t) {
       name: "hls.zip",
     };
   } finally {
+    signal.removeEventListener("abort", stop);
     ff.terminate();
     URL.revokeObjectURL(wasmURL);
   }
 }
 export async function processMedia(id, s, o, files, t) {
-  if (id === "video-to-m3u8") return videoPackage(files[0], t);
+  if (id === "video-to-m3u8") return videoPackage(files[0], t, o.signal);
   if (id === "m3u8-player") {
     const url = new URL(s);
     if (!["http:", "https:"].includes(url.protocol)) throw Error("HTTP(S)");
@@ -68,6 +73,7 @@ export async function processMedia(id, s, o, files, t) {
       return { video };
     }
     const { default: Hls } = await import("hls.js");
+    o.signal.throwIfAborted();
     if (!Hls.isSupported()) throw Error("HLS");
     const player = new Hls();
     player.on(Hls.Events.ERROR, (_, event) => {
@@ -81,7 +87,15 @@ export async function processMedia(id, s, o, files, t) {
     ctx = canvas.getContext("2d");
   let format = "png";
   if (files.length > 16) throw Error("1–16");
-  const first = await createImageBitmap(files[0]);
+  async function bitmap(file) {
+    const image = await createImageBitmap(file);
+    if (o.signal.aborted) {
+      image.close();
+      o.signal.throwIfAborted();
+    }
+    return image;
+  }
+  const first = await bitmap(files[0]);
   if (id === "photo-collage-maker") {
     const cols = Math.min(files.length, +o.n || 2),
       rows = Math.ceil(files.length / cols);
@@ -91,7 +105,7 @@ export async function processMedia(id, s, o, files, t) {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     for (const [i, f] of files.entries()) {
-      const img = i === 0 ? first : await createImageBitmap(f);
+      const img = i === 0 ? first : await bitmap(f);
       const scale = Math.min(cell / img.width, cell / img.height);
       const w = img.width * scale,
         h = img.height * scale;

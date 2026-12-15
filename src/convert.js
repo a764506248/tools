@@ -227,6 +227,15 @@ export async function convert(id, s, o = {}, t = (en) => en) {
           w.terminate();
           reject(Error("Timeout"));
         }, 1500);
+        o.signal?.addEventListener(
+          "abort",
+          () => {
+            clearTimeout(timer);
+            w.terminate();
+            reject(o.signal.reason);
+          },
+          { once: true },
+        );
         w.onmessage = ({ data }) => {
           clearTimeout(timer);
           w.terminate();
@@ -376,7 +385,9 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         method: "HEAD",
         credentials: "omit",
         referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(10000),
+        signal: o.signal
+          ? AbortSignal.any([o.signal, AbortSignal.timeout(10000)])
+          : AbortSignal.timeout(10000),
       });
       return pretty({
         redirected: response.redirected,

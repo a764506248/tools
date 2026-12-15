@@ -155,7 +155,7 @@ export function fieldNotes(id) {
   if (id === urlId)
     return `<section class="notes">
  <h2>Which part of the URL should I encode?</h2>
- <p>Start with the text that belongs in one field. For a search link such as <code>https://example.org/search?q=</code>, enter only the search term. Choose <strong>URL component</strong>, click Encode and append the result after the equals sign. This keeps a literal ampersand inside the search term from starting another parameter.</p>
+ <p>Start with the text that belongs in one field. For a search link such as <code>https://example.org/search?q=</code>, enter only the search term. Select Encode and <strong>URL component</strong>. The output updates as you type. Append the result after the equals sign. This keeps a literal ampersand inside the search term from starting another parameter.</p>
  <h3>Compare a space, a plus sign and an ampersand</h3>
  <p>Try <code>A+B &amp; C</code> with each mode. The plus sign is part of the product name. The two spaces around the ampersand separate words.</p>
  <div class="table-wrap"><table><thead><tr><th>Mode</th><th>Encoded result</th><th>Use it for</th></tr></thead><tbody>
@@ -174,9 +174,9 @@ export function fieldNotes(id) {
   if (id === jsonId)
     return `<section class="notes">
  <h2>How to format and validate JSON</h2>
- <p>Paste an API response into Input or open a local JSON file. Choose Format, select two spaces, four spaces or tabs, and run the formatter. The source stays on the left so you can compare it with the output. Use Copy to paste the result into an editor, or download the formatted file.</p>
+ <p>Paste an API response into Input or open a local JSON file. Choose Format and select two spaces, four spaces or tabs. The result updates automatically. The source stays on the left so you can compare it with the output. Use Copy to paste the result into an editor, or download the formatted file.</p>
  <h3>Pretty print a compact JSON response</h3>
- <p>Try the built-in sample with two spaces. Each item starts on a separate line, so you can see which values belong to the array. Change the indentation to four spaces and run it again to make the nesting easier to follow.</p>
+ <p>Try the built-in sample with two spaces. Each item starts on a separate line, so you can see which values belong to the array. Change the indentation to four spaces to make the nesting easier to follow.</p>
  <pre>{
   "id": 9007199254740993,
   "items": [
@@ -188,7 +188,7 @@ export function fieldNotes(id) {
  <h3>Will formatting change a large integer?</h3>
  <p>Compare the last digit of the sample ID before and after formatting. A JavaScript number can round this value to <code>9007199254740992</code>. This formatter checks syntax and then copies the original tokens, adjusting only whitespace outside strings. It preserves the digits, number spelling, escape sequences, key order and even duplicate names. A downstream parser can still interpret those values differently.</p>
  <h3>Find a syntax error by line and column</h3>
- <p>Choose Validate and try <code>{"city":"Paris",}</code>. The comma tells the parser to expect another property, but the next character is a closing brace. Remove the comma and run again. When the reported location looks correct, check the character immediately before it. A missing quote or a missing comma can move the first visible error to the next line.</p>
+ <p>Choose Validate and try <code>{"city":"Paris",}</code>. The comma tells the parser to expect another property, but the next character is a closing brace. Remove the comma and watch the validation message update. When the reported location looks correct, check the character immediately before it. A missing quote or a missing comma can move the first visible error to the next line.</p>
  <p>JSON requires double quotes around names and strings. Comments and trailing commas are invalid. Syntax validation accepts a single number, boolean or string as a complete document. If an endpoint expects an array of objects, inspect the root type in the <a href="/tools/json-validator/">JSON validator</a>.</p>
  <h3>How do I get single-line JSON?</h3>
  <p>Select Minify to strip indentation and extra line breaks. Spaces inside quoted strings remain intact. If your entire response is wrapped in quotes and contains backslashes, use <a href="/tools/json-escape-unescape/">JSON unescape</a> once before formatting the inner document.</p>
@@ -248,7 +248,7 @@ export function guideDetail(slug) {
     {"id": 2},
   ]
 }</pre>
- <p>The closing bracket is legal in that position only after a complete item. Here the comma on the preceding line starts a third item. Delete that last comma, leave the comma between the two objects in place and run the check again. Select Format to confirm that the array has two rows.</p>
+ <p>The closing bracket is legal in that position only after a complete item. Here the comma on the preceding line starts a third item. Delete that last comma, leave the comma between the two objects in place and check the updated result. Select Format to confirm that the array has two rows.</p>
  <h2>Can I delete all commas before brackets?</h2>
  <p>A global text replacement could damage a quoted string. For example, <code>{"label":"ends with ,]"}</code> is valid as written. Fix the reported location, check again and repeat until the parser reaches the end. A document can have more than one error.</p>
  <h2>Check the response shape</h2>

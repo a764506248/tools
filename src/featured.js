@@ -13,7 +13,7 @@ export function featuredEditor(id, t, icon) {
       </div>
       <div>
         <div class="bar"><strong class="live">${preview}</strong>
-          <button id="download" class="primary" disabled>${icon("Download", 16)}${t("Download PNG", "下载 PNG", "PNG を保存")}</button>
+          <button id="download" disabled class="primary" disabled>${icon("Download", 16)}${t("Download PNG", "下载 PNG", "PNG を保存")}</button>
         </div>
         <div class="preview" id="preview">
           <canvas hidden role="img" aria-label="${t("QR code", "二维码", "QR コード")}"></canvas>
@@ -51,10 +51,10 @@ export function featuredEditor(id, t, icon) {
         ["tab", t("Tabs", "制表符", "タブ")],
       ]);
   const input = t("Input", "输入", "入力"),
-    output = t("Output", "输出", "出力");
-  return `<div class="options">${select("mode", t("Mode", "模式", "モード"), mode)}${params}<button class="primary" id="run">${mode[0][1]} →</button>${url ? `<button id="reverse">${t("Swap", "交换", "入れ替え")} ⇄</button>` : `<button id="load-json">${t("Open JSON file", "打开 JSON 文件", "JSON ファイルを開く")}</button><input type="file" id="json-file" hidden accept=".json,application/json,text/plain">`}</div>
+    output = t("Live output", "实时输出", "リアルタイム出力");
+  return `<div class="options">${select("mode", t("Mode", "模式", "モード"), mode)}${params}${url ? `<button id="reverse" disabled>${t("Swap", "交换", "入れ替え")} ⇄</button>` : `<button id="load-json">${t("Open JSON file", "打开 JSON 文件", "JSON ファイルを開く")}</button><input type="file" id="json-file" hidden accept=".json,application/json,text/plain">`}</div>
  <div class="panes"><div><div class="bar"><strong>${input}</strong><div class="row"><button id="sample">${icon("FileText", 15)}${t("Use sample", "填入示例", "サンプル")}</button><button id="clear">${icon("Trash", 15)}${t("Clear", "清空", "クリア")}</button></div></div>
  <textarea id="input" aria-label="${input}" spellcheck="false" autocomplete="off">${url ? "A+B &amp; C 上海" : '{"id":9007199254740993,"items":["tea","milk"],"active":true}'}</textarea></div>
- <div><div class="bar"><strong>${output}</strong><div class="row"><button id="copy">${icon("Copy", 15)}${t("Copy", "复制", "コピー")}</button><button id="download">${icon("Download", 15)}${t("Download", "下载", "保存")}</button></div></div>
+ <div><div class="bar"><strong class="live">${output}</strong><div class="row"><button id="copy" disabled>${icon("Copy", 15)}${t("Copy", "复制", "コピー")}</button><button id="download" disabled>${icon("Download", 15)}${t("Download", "下载", "保存")}</button></div></div>
  <textarea id="output" aria-label="${output}" readonly></textarea></div></div><div class="row"><span role="status"></span></div>`;
 }

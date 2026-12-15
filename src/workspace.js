@@ -33,6 +33,7 @@ export const sampleFor = (id) =>
     : "Hello, 世界!");
 export function setup(el, t, $) {
   const id = el.dataset.tool;
+  const manual = ["m3u8-player", "redirect-checker"].includes(id);
   const file = [
     "qr-code-decoder",
     "image-compressor",
@@ -110,27 +111,41 @@ export function setup(el, t, $) {
   const copy = t("Copy", "复制", "コピー"),
     download = t("Download", "下载", "保存"),
     clear = t("Clear", "清空", "クリア"),
-    run = t("Run", "运行", "実行");
+    run = uuid
+      ? t("Regenerate", "重新生成", "再生成")
+      : id === "m3u8-player"
+        ? t("Play", "播放", "再生")
+        : t("Check redirect", "检查跳转", "転送を確認");
+  if (manual || uuid)
+    options += `<button class="primary" id="run">${run} →</button>`;
   const input = t("Input", "输入", "入力"),
-    output = t("Output", "输出", "出力");
+    output = manual
+      ? t("Output", "输出", "出力")
+      : t("Live output", "实时输出", "リアルタイム出力");
   const fileText = t(
     "Drop a file, paste or browse",
     "拖放、粘贴或选择文件",
     "ドロップ、貼り付け、またはファイルを選択",
   );
   if (!el.hasChildNodes())
-    el.innerHTML = `<div class="options">${options}<button class="primary" id="run">${id === "m3u8-player" ? t("Play", "播放", "再生") : run} →</button></div><div class="panes">
+    el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
  ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${id === "video-to-m3u8" ? "video/*" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
  ${id === "json-diff" ? '<textarea id="extra" aria-label="JSON B"></textarea>' : ""}</div>
- <div><div class="bar"><strong>${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
+ <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
-  const status = $("[role=status]"),
+  const status = el.querySelector("[role=status]"),
     src = $("#input"),
     dest = $("#output"),
     preview = $("#preview"),
-    action = $("#run");
+    action = $("#run"),
+    reverse = $("#reverse"),
+    mode = $("#mode"),
+    extra = $("#extra"),
+    param = $("#n"),
+    picker = $("#json-file");
+  const resultButtons = el.querySelectorAll("#download,#copy,#reverse");
   const message = (s, err = false) => {
     status.textContent = s;
     status.classList.toggle("error", err);
@@ -138,33 +153,83 @@ export function setup(el, t, $) {
   let files = [],
     blobURL,
     player,
-    filename = id === "json-formatter" ? "formatted.json" : "output.txt",
+    timer,
+    job,
+    filename = "output.txt",
     revision = 0;
-  function reset() {
-    revision++;
-    player?.destroy();
-    player = null;
+
+  function clearResult() {
+    if (dest) dest.value = "";
+    if (preview) preview.replaceChildren();
     if (blobURL) URL.revokeObjectURL(blobURL);
     blobURL = null;
-    if (dest) dest.value = "";
-    if ($("#reverse")) $("#reverse").disabled = true;
-    if (preview) preview.replaceChildren();
+  }
+
+  // Invalidate even while debouncing or composing. Old jobs must never
+  // publish a result after another edit, file choice or Clear.
+  function reset() {
+    revision++;
+    clearTimeout(timer);
+    job?.abort();
+    job = null;
+    player?.destroy();
+    player = null;
+    clearResult();
+    for (const b of resultButtons) b.disabled = true;
+    if (action) action.disabled = false;
+    el.setAttribute("aria-busy", "false");
     message("");
+    if (picker) {
+      param.disabled = mode.value !== "format";
+      filename =
+        mode.value === "validate" ? "validation.txt" : mode.value + ".json";
+    }
   }
-  function sample() {
-    if (src) src.value = src.defaultValue || sampleFor(id);
-    if (id === "json-diff") $("#extra").value = '[{"name":"Ada","id":3}]';
+
+  function update(event) {
     reset();
-    if ($("#mode")?.value === "decode" && dual && src && !css)
-      convert(id, src.value, { scope: $("#scope")?.value }).then(
-        (s) => (src.value = s),
-      );
+    if (
+      event?.isComposing ||
+      manual ||
+      (file && !files.length) ||
+      (src && !src.value) ||
+      (id === "json-diff" && !extra.value) ||
+      (param && !param.validity.valid)
+    )
+      return;
+    const heavy =
+      file ||
+      id === "regex-tester" ||
+      src?.value.length > 50000 ||
+      extra?.value.length > 50000;
+    const delay = !event ? 0 : heavy ? 180 : id.startsWith("json-") ? 100 : 0;
+    if (delay) timer = setTimeout(execute, delay);
+    else execute();
   }
-  if (!src?.defaultValue) sample();
+
+  async function sample() {
+    reset();
+    const current = revision;
+    src.value = src.defaultValue || sampleFor(id);
+    if (id === "json-diff") extra.value = '[{"name":"Ada","id":3}]';
+    if (mode?.value === "decode" && dual && !css) {
+      try {
+        const encoded = await convert(id, src.value, {
+          scope: $("#scope")?.value,
+        });
+        if (current !== revision) return;
+        src.value = encoded;
+      } catch (e) {
+        if (current === revision) message(e.message, true);
+        return;
+      }
+    }
+    update();
+  }
   if ($("#sample")) $("#sample").onclick = sample;
   $("#clear").onclick = () => {
     if (src) src.value = "";
-    if ($("#extra")) $("#extra").value = "";
+    if (extra && id === "json-diff") extra.value = "";
     if (file) {
       files = [];
       $("#files").value = "";
@@ -172,15 +237,18 @@ export function setup(el, t, $) {
       $(".drop img")?.remove();
     }
     reset();
+    src?.focus();
   };
-  if (src) src.oninput = reset;
-  for (const control of el.querySelectorAll("select,#extra,#quality,#n"))
-    control.addEventListener("input", reset);
+  for (const control of el.querySelectorAll(
+    "#input,select,#extra,#quality,#n",
+  )) {
+    control.addEventListener("input", update);
+    control.addEventListener("compositionend", update);
+  }
   if (file) {
     const area = $(".drop");
     const read = (selected) => {
       files = [...selected];
-      reset();
       area.querySelector("span").textContent =
         files.map((f) => f.name).join(", ") || fileText;
       area.querySelector("img")?.remove();
@@ -190,9 +258,12 @@ export function setup(el, t, $) {
         img.src = URL.createObjectURL(files[0]);
         area.append(img);
       }
-      if (id === "qr-code-decoder" && files.length) execute();
+      update();
     };
-    $("#files").onchange = (e) => read(e.target.files);
+    $("#files").onchange = (e) => {
+      read(e.target.files);
+      e.target.value = "";
+    };
     area.ondragover = (e) => {
       e.preventDefault();
       area.classList.add("drag");
@@ -225,11 +296,7 @@ export function setup(el, t, $) {
     };
   if ($("#download"))
     $("#download").onclick = () => {
-      if (!blobURL && !dest?.value)
-        return message(
-          t("Run the tool first", "请先运行工具", "先に実行してください"),
-          true,
-        );
+      if (!blobURL && !dest?.value) return;
       const a = document.createElement("a");
       a.href =
         blobURL ||
@@ -239,24 +306,26 @@ export function setup(el, t, $) {
       if (!blobURL) setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };
   async function execute() {
-    if (action.disabled) return;
-    reset();
+    if (action) action.disabled = true;
     const current = revision;
-    action.disabled = true;
-    message(t("Working…", "处理中…", "処理中…"));
+    job = new AbortController();
+    el.setAttribute("aria-busy", "true");
+    const waiting = setTimeout(() => {
+      if (current === revision) message(t("Working…", "处理中…", "処理中…"));
+    }, 200);
     const s = src?.value || "",
       o = {
-        n: $("#n")?.value,
-        mode: $("#mode")?.value,
+        signal: job.signal,
+        n: param?.value,
+        mode: mode?.value,
         scope: $("#scope")?.value,
-        extra: $("#extra")?.value,
+        extra: extra?.value,
         quality: Number($("#quality")?.value) / 100,
       };
     try {
-      if ($("#n") && !$("#n").reportValidity()) throw Error("↗");
-      if (file && !files.length) throw Error(fileText);
       if (file || media) {
         const { processMedia } = await import("./media.js");
+        if (current !== revision) return;
         const res = await processMedia(id, s, o, files, t);
         if (current !== revision) {
           res.player?.destroy();
@@ -280,6 +349,7 @@ export function setup(el, t, $) {
           player = res.player;
           res.video.play().catch(() => {});
           res.video.onerror = () =>
+            current === revision &&
             message(
               t("Cannot load stream", "无法播放该视频流", "再生できません"),
               true,
@@ -296,66 +366,58 @@ export function setup(el, t, $) {
           : t("Done", "完成", "完了"),
       );
     } catch (e) {
-      if (current === revision && Number.isInteger(e.offset)) {
-        src.focus();
-        src.setSelectionRange(e.offset, e.offset + 1);
-      }
       if (current === revision)
         message(
           t("Check input", "请检查输入", "入力を確認") + " · " + e.message,
           true,
         );
     } finally {
-      action.disabled = false;
-      if ($("#reverse")) $("#reverse").disabled = !dest.value;
+      clearTimeout(waiting);
+      if (current === revision) {
+        job = null;
+        el.setAttribute("aria-busy", "false");
+        if (action) action.disabled = false;
+        for (const b of resultButtons) b.disabled = !(dest?.value || blobURL);
+      }
     }
   }
-  if ($("#scope") || $("#json-file")) {
-    const mode = $("#mode");
-    const sync = () => {
-      action.textContent = mode.selectedOptions[0].textContent + " →";
-      if ($("#n")) $("#n").disabled = mode.value !== "format";
-      if ($("#reverse")) $("#reverse").disabled = !dest.value;
-      if ($("#json-file"))
-        filename =
-          mode.value === "validate" ? "validation.txt" : mode.value + ".json";
+  if (reverse)
+    reverse.onclick = () => {
+      if (!dest.value) return;
+      src.value = dest.value;
+      mode.value = mode.value === "encode" ? "decode" : "encode";
+      update();
     };
-    el.addEventListener("input", sync);
-    mode.onchange = sync;
-    $("#sample").onclick = async () => {
-      sample();
-      await Promise.resolve();
-      await execute();
-      sync();
+  if (picker) {
+    $("#load-json").onclick = () => picker.click();
+    picker.onchange = async () => {
+      if (!picker.files.length) return;
+      const selected = picker.files[0];
+      picker.value = "";
+      reset();
+      const current = revision;
+      try {
+        const text = await selected.text();
+        if (current !== revision) return;
+        src.value = text;
+        update();
+      } catch (e) {
+        if (current === revision) message(e.message, true);
+      }
     };
-    if ($("#reverse"))
-      $("#reverse").onclick = () => {
-        if (!dest.value) return;
-        src.value = dest.value;
-        mode.value = mode.value === "encode" ? "decode" : "encode";
-        sync();
-        execute();
-      };
-    if ($("#json-file")) {
-      const picker = $("#json-file");
-      $("#load-json").onclick = () => picker.click();
-      picker.onchange = async () => {
-        if (!picker.files.length) return;
-        const file = picker.files[0];
-        picker.value = "";
-        try {
-          src.value = await file.text();
-          await execute();
-        } catch (e) {
-          message(e.message, true);
-        }
-      };
-    }
-    sync();
   }
-  action.onclick = execute;
+  if (action)
+    action.onclick = () => {
+      if (uuid) return update();
+      reset();
+      execute();
+    };
   el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) execute();
+    if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
+    e.preventDefault();
+    if (action) action.click();
+    else update();
   });
-  if (!file && !["m3u8-player", "redirect-checker"].includes(id)) execute();
+  if (src && !src.defaultValue) sample();
+  else update();
 }

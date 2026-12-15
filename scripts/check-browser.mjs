@@ -25,6 +25,12 @@ async function readCode(png) {
     .toBuffer({ resolveWithObject: true });
   return jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
 }
+async function waitOutput(expected) {
+  await p.waitForFunction(
+    (value) => document.querySelector("#output").value === value,
+    expected,
+  );
+}
 async function checkPublishing(id) {
   const upload = id === "image-hosting";
   const destination = "https://example.org/new?q=tea&sort=date#reviews";
@@ -132,7 +138,13 @@ try {
         console.log(id, "Live preview and downloaded PNG decoded");
         continue;
       }
-      await p.waitForSelector("#run");
+      const manual = ["redirect-checker", "m3u8-player"].includes(id);
+      await p.waitForSelector("#work[aria-busy]");
+      assert.equal(
+        await p.locator("#run").count(),
+        manual || id === "uuid-generator" ? 1 : 0,
+      );
+      if (manual) assert.equal(await p.innerText("#work [role=status]"), "");
       if (id === "video-to-m3u8" && !process.env.TEST_VIDEO) continue;
       if (await p.locator("#files").count()) {
         await p.setInputFiles(
@@ -143,7 +155,6 @@ try {
               ? process.env.TEST_VIDEO
               : image,
         );
-        if (id !== "qr-code-decoder") await p.click("#run");
       }
       if (id === "redirect-checker") {
         await p.fill("#input", url + "/about");
@@ -169,8 +180,8 @@ try {
       }
       await p.waitForFunction(
         () =>
-          !document.querySelector("#run").disabled &&
-          document.querySelector("[role=status]").textContent,
+          document.querySelector("#work").getAttribute("aria-busy") ===
+            "false" && document.querySelector("[role=status]").textContent,
         null,
         { timeout: 12000 },
       );
@@ -180,15 +191,20 @@ try {
         assert.equal(await p.inputValue("#output"), "https://example.org/test");
       if (id === "url-encoder-decoder") {
         await p.screenshot({ path: "/tmp/browser-tools-url.png" });
+        await p.fill("#input", "A+B & C 上海2333");
+        assert.equal(
+          await p.inputValue("#output"),
+          encodeURIComponent("A+B & C 上海2333"),
+        );
         await p.fill("#input", "a%20b");
         await p.selectOption("#mode", "decode");
-        await p.click("#run");
         assert.equal(await p.inputValue("#output"), "a b");
-      }
-      if (id === "url-encoder-decoder") {
+        await p.fill("#input", "a+b");
+        assert.equal(await p.inputValue("#output"), "a+b");
         await p.selectOption("#scope", "form");
+        assert.equal(await p.inputValue("#output"), "a b");
+
         await p.fill("#input", "C%2B%2B+guide");
-        await p.click("#run");
         assert.equal(await p.inputValue("#output"), "C++ guide");
         await p.click("#reverse");
         assert.equal(await p.inputValue("#output"), "C%2B%2B+guide");
@@ -204,13 +220,76 @@ try {
           document.querySelector("#input").value.endsWith(',"id":1}'),
         );
         assert.match(await p.inputValue("#output"), /9007199254740993/);
+        await p.selectOption("#n", "tab");
+        await p.waitForFunction(() =>
+          document.querySelector("#output").value.includes('\n\t"id"'),
+        );
         await p.selectOption("#mode", "minify");
-        await p.click("#run");
+        await waitOutput(data);
         assert.equal(await p.inputValue("#output"), data);
         await p.selectOption("#mode", "validate");
         await p.fill("#input", '{"id":1,}');
-        await p.click("#run");
+        await p.waitForSelector("#work .error");
         assert.match(await p.innerText("[role=status]"), /Line 1, column 9/);
+        assert.equal(await p.inputValue("#output"), "");
+        assert.equal(
+          await p.locator("#input").evaluate((x) => x.selectionStart),
+          9,
+        );
+        await p.fill("#input", '{"id":1}');
+        await waitOutput("Valid JSON");
+      }
+      if (id === "uuid-generator") {
+        await p.fill("#n", "3");
+        assert.equal((await p.inputValue("#output")).split("\n").length, 3);
+        const values = await p.inputValue("#output");
+        await p.click("#run");
+        assert.notEqual(await p.inputValue("#output"), values);
+      }
+      if (id === "image-compressor") {
+        await p.fill("#n", "160");
+        await p.selectOption("#mode", "png");
+        await p.waitForFunction(
+          () => document.querySelector("#preview img")?.naturalWidth === 160,
+        );
+        assert.match(await p.innerText("#preview"), /\.png/);
+      }
+      if (id === "regex-tester") {
+        await p.fill("#extra", "[0-9]");
+        await p.fill("#input", "last 9");
+        await p.waitForFunction(() =>
+          document.querySelector("#output").value.includes('"match": "9"'),
+        );
+      }
+      if (id === "json-diff") {
+        const example = await p.inputValue("#input");
+        await p.fill("#extra", example);
+        await waitOutput("[]");
+      }
+      if (id === "base64-encoder-decoder") {
+        await p.selectOption("#mode", "decode");
+        await p.click("#sample");
+        await waitOutput("Hello, 世界!");
+      }
+      if (!manual && (await p.locator("#input").count())) {
+        await p.fill("#input", "");
+        assert.equal(await p.inputValue("#output"), "");
+        assert.ok(
+          (await p.isDisabled("#copy")) && (await p.isDisabled("#download")),
+        );
+        await p.click("#sample");
+        await p.waitForFunction(
+          () => document.querySelector("#output").value.length > 0,
+        );
+        assert.ok(
+          (await p.isEnabled("#copy")) && (await p.isEnabled("#download")),
+        );
+        await p.click("#clear");
+        assert.equal(await p.inputValue("#output"), "");
+      }
+      if (await p.locator("#files").count()) {
+        await p.click("#clear");
+        assert.ok(await p.isDisabled("#download"));
       }
       console.log(id, status);
     } catch (e) {
