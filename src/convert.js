@@ -1,3 +1,4 @@
+import { layoutJSON, urlText } from "./format.js";
 const pretty = (v) => JSON.stringify(v, null, 2);
 const bytes = (s) => new TextEncoder().encode(s);
 const text = (data) => new TextDecoder("utf8", { fatal: true }).decode(data);
@@ -142,9 +143,21 @@ export async function convert(id, s, o = {}, t = (en) => en) {
   const json = () => JSON.parse(s);
   switch (id) {
     case "json-formatter":
-      return JSON.stringify(json(), null, n || 2);
+      if (o.mode === "validate") {
+        layoutJSON(s, "", t);
+        return t("Valid JSON", "JSON 语法有效", "有効な JSON");
+      }
+      return layoutJSON(
+        s,
+        o.mode === "minify"
+          ? ""
+          : o.n === "tab"
+            ? "\t"
+            : " ".repeat(Math.min(n || 2, 10)),
+        t,
+      );
     case "url-encoder-decoder":
-      return decode ? decodeURIComponent(s) : encodeURIComponent(s);
+      return urlText(s, decode, o.scope);
     case "url-parser": {
       const u = new URL(s);
       return pretty({
@@ -252,7 +265,7 @@ export async function convert(id, s, o = {}, t = (en) => en) {
       });
     }
     case "json-minifier":
-      return JSON.stringify(json());
+      return layoutJSON(s, "", t);
     case "json-key-sorter":
       return pretty(sorted(json()));
     case "json-to-typescript":

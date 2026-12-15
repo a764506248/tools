@@ -1,3 +1,5 @@
+import { targets } from "../src/topics.js";
+import sharp from "sharp";
 import fs from "node:fs";
 import * as icons from "lucide";
 import { build } from "esbuild";
@@ -41,7 +43,8 @@ for (const [i, lang] of locales.entries()) {
   tools.forEach((r, n) => {
     if (r.length !== 10 || !icons[r[2]]) throw Error(r);
     const path = "/tools/" + r[0] + "/";
-    for (const key of r[9].split(",")) keywords.set(key, path);
+    const terms = [...r[9].split(","), ...(targets[r[0]]?.terms || [])];
+    for (const key of terms) keywords.set(key, path);
     add(
       lang,
       path,
@@ -55,7 +58,7 @@ for (const [i, lang] of locales.entries()) {
       null,
       [
         ...r.slice(3, 6),
-        r[9],
+        terms.join(" "),
         ...guides.filter((g) => g[1] === r[0]).flatMap((g) => g.slice(2, 5)),
         ...(r[0] === "jwt-decoder" ? ["can the jwt token decoded"] : []),
       ].join(" "),
@@ -107,6 +110,12 @@ fs.writeFileSync(
 );
 fs.rmSync("dist", { recursive: true, force: true });
 fs.cpSync("public", "dist", { recursive: true });
+await sharp("public/toolbox.svg", { density: 120 })
+  .resize({ width: 840 })
+  .extend({ top: 39, bottom: 39, left: 180, right: 180, background: "#f8f8f3" })
+  .flatten({ background: "#f8f8f3" })
+  .png({ palette: true })
+  .toFile("dist/share.png");
 const symbols = new Set([
   ...tools.map((t) => t[2]),
   ..."Moon Sun Star LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(

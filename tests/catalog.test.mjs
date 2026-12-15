@@ -43,22 +43,58 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   const fetch = (path) => worker.fetch(new Request(new URL(path, origin)), env);
   const xml = await (await fetch("/sitemap.xml")).text();
   const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
-  assert.equal(new Set(urls).size, 195);
+  assert.equal(new Set(urls).size, 198);
+  const titles = new Set();
+  const edges = new Map();
   for (const url of urls) {
     const res = await fetch(url);
     assert.equal(res.status, 200, url);
     const html = await res.text();
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.equal(html.match(/hreflang=/g)?.length, 4);
+    const title = html.match(/<title>(.*?)<\/title>/)[1];
+    assert.ok(!titles.has(title), title);
+    titles.add(title);
+    assert.ok(html.includes('property="og:url" content="' + url + '"'));
+    assert.ok(
+      html.includes(
+        'hreflang="' +
+          html.match(/<html lang="(.*?)"/)[1] +
+          '" href="' +
+          url +
+          '"',
+      ),
+    );
+    if (
+      url.endsWith("/tools/url-encoder-decoder/") ||
+      url.endsWith("/tools/json-formatter/")
+    ) {
+      assert.ok(html.includes('id="input"'));
+      assert.ok(html.includes('id="output"'));
+    }
+    const outgoing = [];
+    edges.set(url, outgoing);
     assert.equal(html.match(/<h1>/g)?.length, 1);
     JSON.parse(
       html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
     );
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)"/g)) {
+      if (href !== "/sitemap.xml") outgoing.push(origin + href);
       if (href !== "/sitemap.xml")
         assert.ok(urls.includes(origin + href), href);
     }
   }
+  const reached = new Set([origin + "/"]);
+  for (const url of reached)
+    for (const target of edges.get(url)) reached.add(target);
+  assert.equal(reached.size, urls.length);
+  assert.ok(edges.get(origin + "/").includes(origin + "/tools/"));
+  assert.ok(
+    edges.get(origin + "/").includes(origin + "/tools/json-formatter/"),
+  );
+  assert.ok(
+    edges.get(origin + "/").includes(origin + "/tools/url-encoder-decoder/"),
+  );
   assert.equal((await fetch("/unknown/")).status, 404);
   assert.equal((await fetch("/zh")).status, 301);
   assert.equal(writes, 1);
@@ -115,5 +151,38 @@ test("Unicode round trips, query strings, JWT dates and invalid content", async 
   assert.equal(
     await convert("sha256-generator", "abc"),
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  );
+});
+test("URL modes preserve components, forms and full addresses", async () => {
+  const samples = [
+    ["component", "A+B & C", "A%2BB%20%26%20C"],
+    ["form", "A+B & C", "A%2BB+%26+C"],
+    [
+      "uri",
+      "https://example.org/tea shop?q=green",
+      "https://example.org/tea%20shop?q=green",
+    ],
+    ["strict", "!'()*", "%21%27%28%29%2A"],
+  ];
+  for (const [scope, raw, encoded] of samples) {
+    assert.equal(await convert("url-encoder-decoder", raw, { scope }), encoded);
+    assert.equal(
+      await convert("url-encoder-decoder", encoded, { scope, mode: "decode" }),
+      raw,
+    );
+  }
+});
+test("formatting and minifying preserve JSON tokens", async () => {
+  const sample = String.raw`{"id":9007199254740993,"id":1.200e-8,"name":"a } , \" b","items":[{},[],true,null],"1":"\u00ff"}`;
+  const out = await convert("json-formatter", sample, { n: "tab" });
+  assert.ok(out.includes('\n\t"id": 9007199254740993,'));
+  assert.equal(await convert("json-minifier", out), sample);
+  assert.equal(
+    await convert("json-formatter", out, { mode: "minify" }),
+    sample,
+  );
+  await assert.rejects(
+    convert("json-formatter", '{\n"key":,}'),
+    /Line 2, column 7/,
   );
 });

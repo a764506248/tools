@@ -48,8 +48,7 @@ function filter() {
   const dir = $("#directory"),
     h = $("#heading"),
     fav = location.hash === "#favorites";
-  const q = query.value.toLowerCase().trim(),
-    normal = !fav && category === "all" && !q;
+  const q = query.value.toLowerCase().trim();
   favorites.classList.toggle("active", fav);
   const cards = all(".tool");
   let total = 0;
@@ -67,27 +66,25 @@ function filter() {
       !q.split(/\s+/).every((w) => text.includes(w));
     if (!c.hidden) total++;
   }
-  const grids = all("#directory .cards");
-  if (normal) {
-    cards.slice(0, 4).forEach((c) => grids[0].append(c));
-    cards.slice(4).forEach((c) => grids[1].append(c));
-  } else cards.forEach((c) => grids[0].append(c));
-  h.firstElementChild.hidden = !normal;
-  h.lastElementChild.textContent = normal
-    ? dir.dataset.popular
-    : (fav
-        ? favorites.title
-        : q
-          ? dir.dataset.results
-          : $('[data-filter="' + category + '"]').textContent) +
-      " (" +
-      total +
-      ")";
-  $("#more").hidden = !normal;
+  h.lastElementChild.textContent =
+    (fav
+      ? favorites.title
+      : q
+        ? dir.dataset.results
+        : $('[data-filter="' + category + '"]').textContent) +
+    " (" +
+    total +
+    ")";
   $("#empty").hidden = total > 0;
   for (const b of all("[data-filter]"))
     b.setAttribute("aria-pressed", category === b.dataset.filter);
 }
+if (
+  !query &&
+  location.hash === "#favorites" &&
+  ["/", "/ja/", "/zh/"].includes(location.pathname)
+)
+  location.replace(favorites.href);
 if (query) {
   const view = (v) => {
     document.querySelector("main").classList.toggle("list", v === "list");

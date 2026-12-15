@@ -18,6 +18,7 @@ const image = {
 };
 try {
   await p.goto(url);
+  await p.click(".home-links a");
   await p.fill("#query", "jwt");
   assert.equal(await p.locator(".tool:visible").count(), 2);
   await p.click(".tool:visible .star >> nth=0");
@@ -87,6 +88,33 @@ try {
         await p.selectOption("#mode", "decode");
         await p.click("#run");
         assert.equal(await p.inputValue("#output"), "a b");
+      }
+      if (id === "url-encoder-decoder") {
+        await p.selectOption("#scope", "form");
+        await p.fill("#input", "C%2B%2B+guide");
+        await p.click("#run");
+        assert.equal(await p.inputValue("#output"), "C++ guide");
+        await p.click("#reverse");
+        assert.equal(await p.inputValue("#output"), "C%2B%2B+guide");
+      }
+      if (id === "json-formatter") {
+        const data = '{"id":9007199254740993,"id":1}';
+        await p.setInputFiles("#json-file", {
+          name: "test.json",
+          mimeType: "application/json",
+          buffer: Buffer.from(data),
+        });
+        await p.waitForFunction(() =>
+          document.querySelector("#input").value.endsWith(',"id":1}'),
+        );
+        assert.match(await p.inputValue("#output"), /9007199254740993/);
+        await p.selectOption("#mode", "minify");
+        await p.click("#run");
+        assert.equal(await p.inputValue("#output"), data);
+        await p.selectOption("#mode", "validate");
+        await p.fill("#input", '{"id":1,}');
+        await p.click("#run");
+        assert.match(await p.innerText("[role=status]"), /Line 1, column 9/);
       }
       console.log(id, status);
     } catch (e) {

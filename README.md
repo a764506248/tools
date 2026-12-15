@@ -29,9 +29,21 @@ SELECT COUNT(*) FROM xxf_keywords;
 
 ## 内容与搜索
 
-- 每个语言版本包括 40 个工具、21 篇指南及首页、指南目录、更新、关于共 65 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
+- 每个语言版本包括 40 个工具、21 篇指南及首页、工具目录、指南目录、更新、关于共 66 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
 - `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。只有四个种子词有提供的搜索量和 CPC，其他字段留空。
 - 绑定正式域名后，可在 Wrangler 的 `vars` 中设置 `SITE_ORIGIN` 为带协议的主域名。默认使用访问域名。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
+
+### 搜索表现复盘
+
+英文首页突出 URL Encoder 和 JSON Formatter。工具目录位于 `/tools/`。英文落地页的标题、专题内容、长尾词及相关推荐配置在 `src/topics.js`。其他语言沿用原有路由。
+
+在 Search Console 中固定同一资源、国家、设备和搜索类型，分别导出本期和上期的查询 CSV，放在已忽略的 `generated/` 目录，执行以下命令。支持单期输入。
+
+```sh
+npm run seo:gsc -- generated/current/Queries.csv generated/previous/Queries.csv
+```
+
+命令按关键词精确匹配，输出展示、点击、平均排名和预期落地页。未出现的词显示 null。使用查询筛选后的网页报告核对实际落地页。数据只在本地读取。
 
 ## 本地验证
 
@@ -46,3 +58,7 @@ npm run dev
 ## 功能边界
 
 输入内容不会保存到 D1。收藏、显示方式和主题保存在浏览器。JWT 阅读仅解析数据，不验证签名。跳转检查采用浏览器 HEAD 请求，仅显示允许跨域访问的最终响应。视频播放直接请求源站。MP4 转 HLS 使用按需加载的 FFmpeg WASM 重新封装，建议使用 H.264/AAC 视频。图片压缩每次处理一张，拼图支持最多 16 张。超大文件的处理能力取决于浏览器内存。
+
+## 使用 claude-seo 复查
+
+启动本地站点后，将 `CLAUDE_SEO_BIN` 指向已配置的 claude-seo 启动器，再运行 `npm run seo:check`。也可以用 `npm run seo:check -- https://your-domain.example` 检查已部署的主域名。脚本检查 14 个重点英文页面，将静态 HTML、响应头和检查结果保存在 `generated/seo/`。汇总见 `report.md`。页面检查不包含实际搜索排名。

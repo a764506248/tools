@@ -120,7 +120,8 @@ export function setup(el, t, $) {
     "拖放、粘贴或选择文件",
     "ドロップ、貼り付け、またはファイルを選択",
   );
-  el.innerHTML = `<div class="options">${options}<button class="primary" id="run">${id === "m3u8-player" ? t("Play", "播放", "再生") : run} →</button></div><div class="panes">
+  if (!el.hasChildNodes())
+    el.innerHTML = `<div class="options">${options}<button class="primary" id="run">${id === "m3u8-player" ? t("Play", "播放", "再生") : run} →</button></div><div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
  ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${id === "video-to-m3u8" ? "video/*" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
  ${id === "json-diff" ? '<textarea id="extra" aria-label="JSON B"></textarea>' : ""}</div>
@@ -139,7 +140,7 @@ export function setup(el, t, $) {
   let files = [],
     blobURL,
     player,
-    filename = "output.txt",
+    filename = id === "json-formatter" ? "formatted.json" : "output.txt",
     revision = 0;
   function reset() {
     revision++;
@@ -148,17 +149,20 @@ export function setup(el, t, $) {
     if (blobURL) URL.revokeObjectURL(blobURL);
     blobURL = null;
     if (dest) dest.value = "";
+    if ($("#reverse")) $("#reverse").disabled = true;
     if (preview) preview.replaceChildren();
     message("");
   }
   function sample() {
-    if (src) src.value = sampleFor(id);
+    if (src) src.value = src.defaultValue || sampleFor(id);
     if (id === "json-diff") $("#extra").value = '[{"name":"Ada","id":3}]';
     reset();
     if ($("#mode")?.value === "decode" && dual && src && !css)
-      convert(id, src.value).then((s) => (src.value = s));
+      convert(id, src.value, { scope: $("#scope")?.value }).then(
+        (s) => (src.value = s),
+      );
   }
-  sample();
+  if (!src?.defaultValue) sample();
   if ($("#sample")) $("#sample").onclick = sample;
   $("#clear").onclick = () => {
     if (src) src.value = "";
@@ -246,6 +250,7 @@ export function setup(el, t, $) {
       o = {
         n: $("#n")?.value,
         mode: $("#mode")?.value,
+        scope: $("#scope")?.value,
         extra: $("#extra")?.value,
         quality: Number($("#quality")?.value) / 100,
       };
@@ -293,6 +298,10 @@ export function setup(el, t, $) {
           : t("Done", "完成", "完了"),
       );
     } catch (e) {
+      if (current === revision && Number.isInteger(e.offset)) {
+        src.focus();
+        src.setSelectionRange(e.offset, e.offset + 1);
+      }
       if (current === revision)
         message(
           t("Check input", "请检查输入", "入力を確認") + " · " + e.message,
@@ -300,7 +309,51 @@ export function setup(el, t, $) {
         );
     } finally {
       action.disabled = false;
+      if ($("#reverse")) $("#reverse").disabled = !dest.value;
     }
+  }
+  if ($("#scope") || $("#json-file")) {
+    const mode = $("#mode");
+    const sync = () => {
+      action.textContent = mode.selectedOptions[0].textContent + " →";
+      if ($("#n")) $("#n").disabled = mode.value !== "format";
+      if ($("#reverse")) $("#reverse").disabled = !dest.value;
+      if ($("#json-file"))
+        filename =
+          mode.value === "validate" ? "validation.txt" : mode.value + ".json";
+    };
+    el.addEventListener("input", sync);
+    mode.onchange = sync;
+    $("#sample").onclick = async () => {
+      sample();
+      await Promise.resolve();
+      await execute();
+      sync();
+    };
+    if ($("#reverse"))
+      $("#reverse").onclick = () => {
+        if (!dest.value) return;
+        src.value = dest.value;
+        mode.value = mode.value === "encode" ? "decode" : "encode";
+        sync();
+        execute();
+      };
+    if ($("#json-file")) {
+      const picker = $("#json-file");
+      $("#load-json").onclick = () => picker.click();
+      picker.onchange = async () => {
+        if (!picker.files.length) return;
+        const file = picker.files[0];
+        picker.value = "";
+        try {
+          src.value = await file.text();
+          await execute();
+        } catch (e) {
+          message(e.message, true);
+        }
+      };
+    }
+    sync();
   }
   action.onclick = execute;
   el.addEventListener("keydown", (e) => {

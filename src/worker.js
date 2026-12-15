@@ -1,3 +1,11 @@
+import { urlId, jsonId, featuredEditor } from "./featured.js";
+import {
+  targets,
+  secondary,
+  fieldNotes,
+  checks,
+  guideDetail,
+} from "./topics.js";
 import catalog from "../generated/seed.json" with { type: "json" };
 
 async function ensureCatalog(db) {
@@ -23,7 +31,7 @@ const esc = (value) =>
     .replaceAll('"', "&quot;");
 const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
-const pages = ["/", "/guides/", "/about/", "/updates/"];
+const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/"];
 const colors = {
   json: "purple",
   frontend: "peach",
@@ -50,32 +58,89 @@ function render(origin, lang, path, rows) {
     video: l("Video", "视频", "動画"),
   };
   const nav = {
-    "/": l("Tools", "工具", "ツール"),
+    "/tools/": l("Tools", "工具", "ツール"),
     "/guides/": l("Guides", "指南", "ガイド"),
     "/updates/": l("Updates", "更新", "更新情報"),
     "/about/": l("About", "关于", "概要"),
   };
   const fav = l("Favorites", "收藏", "お気に入り"),
-    popular = l("Popular tools", "常用工具", "人気のツール"),
     search = l(
       "Search tools, tasks, or keywords…",
       "搜索工具、任务或关键词…",
       "ツール・用途・キーワードで検索…",
     );
+  const target = targets[item?.slug];
   const title = home
     ? l(
-        "Free Browser Tools for JSON, URLs, JWT & QR Codes",
-        "免费在线工具箱 · JSON、URL、JWT 和二维码",
-        "無料ブラウザツール集 · JSON、URL、JWT、QR コード",
+        "URL Encoder & JSON Formatter",
+        "URL 编码与 JSON 格式化",
+        "URL 変換と JSON 整形",
       )
     : item?.title || nav[path] || "404";
+  const descriptions = {
+    "/": l(
+      "Encode and decode URL parameters, format JSON and check syntax errors with free browser tools. Try working examples and keep your data on your device.",
+      "免费在线编码 URL 参数、格式化 JSON、定位语法错误，数据在本机处理。",
+      "URL パラメータを変換し、JSON の整形と構文確認をブラウザで行います。",
+    ),
+    "/tools/": l(
+      "Search all 40 online browser tools for JSON, URLs, data conversion, images and HLS video. Filter by category or save your favorites.",
+      "搜索 40 个在线工具，按分类筛选、收藏常用工具。",
+      "40 個のツールを検索し、分類やお気に入りで絞り込めます。",
+    ),
+    "/guides/": l(
+      "Browse examples for URL encoding, JSON validation, QR codes and HLS files. Follow each guide with a matching tool to check your own data.",
+      "通过实例学习 URL 编码、JSON 校验、二维码和视频处理。",
+      "URL 変換、JSON 検証、QR コードと動画の使用例を紹介します。",
+    ),
+    "/about/": l(
+      "Learn where XXF Tools processes text and files, how examples are checked, and which tools contact an external address.",
+      "了解本地数据处理、示例检查和外部请求。",
+      "データの処理、サンプルの確認、外部アクセスについて説明します。",
+    ),
+    "/updates/": l(
+      "See what changed in XXF Tools, including URL encoding modes, precision-preserving JSON formatting and file support.",
+      "查看 URL 编码方式和 JSON 格式化更新。",
+      "URL 変換と JSON 整形の更新情報です。",
+    ),
+  };
   const desc =
-    item?.description ||
-    l(
-      "Explore free browser tools for JSON, encoding, images, video and data conversion. No sign-up required.",
-      "免费使用 JSON、编码、图片、视频和数据转换工具，无需注册。",
-      "登録不要で使える JSON、エンコード、画像、動画、データ変換のブラウザツール集。",
-    );
+    lang === "en" && target
+      ? target.description
+      : descriptions[path] || item?.description || title;
+  const metaTitle =
+    (lang === "en"
+      ? home
+        ? "URL Encoder & JSON Formatter Online"
+        : target?.title ||
+          {
+            "/guides/fix-json-syntax/":
+              "How to Validate JSON and Fix Trailing Commas",
+            "/guides/url-encode-special-characters/":
+              "URL Encoding Guide – Spaces, Plus Signs and Ampersands",
+            "/tools/": "All Browser Tools – JSON, Encoding, Data & Media",
+            "/about/": "About Our Tools, Testing & Privacy",
+            "/updates/": "Tool Updates and Release Notes",
+            "/guides/": "Developer Guides and Worked Examples",
+          }[path]
+      : null) || title;
+  const titleTag =
+    metaTitle.length > 49 ? metaTitle : metaTitle + " | XXF Tools";
+  const guideSummary =
+    lang === "en"
+      ? {
+          "fix-json-syntax":
+            "Find and fix trailing commas in JSON arrays and objects. Follow a broken API response from the first parser error to a valid document.",
+          "url-encode-special-characters":
+            "Build a search link with a literal plus and ampersand. Check the decoded query and learn when spaces become plus signs or percent escapes.",
+        }[item?.slug]
+      : null;
+  const summary =
+    guideSummary ||
+    (desc.length > 160
+      ? desc.slice(0, 156).replace(/\s+\S*$/, "") + "…"
+      : desc);
+  const findTool = (slug) => tools.find((r) => r.slug === slug);
   const url = origin + root + path;
   const star = (r) =>
     `<button class="star" data-save="${r.slug}" title="${fav}" aria-pressed="false" aria-label="${fav} · ${esc(r.title)}">${icon("Star", 19)}</button>`;
@@ -91,7 +156,7 @@ function render(origin, lang, path, rows) {
   const links = Object.entries(nav)
     .map(
       ([p, n]) =>
-        `<a href="${root + p}" ${(p === "/" ? home || item?.kind === "tools" : path.startsWith(p)) ? 'aria-current="page"' : ""}>${n}</a>`,
+        `<a href="${root + p}" ${path.startsWith(p) ? 'aria-current="page"' : ""}>${n}</a>`,
     )
     .join("");
   const crumb = (p) =>
@@ -108,14 +173,38 @@ function render(origin, lang, path, rows) {
     "文本和文件在本机处理。视频播放器和跳转检查会直接请求你提供的网址。D1 只保存公开工具目录、指南及关键词，收藏和显示偏好保存在当前浏览器。",
     "テキストやファイルは端末で処理します。動画プレーヤーとリダイレクト確認は入力した URL に接続します。D1 には公開カタログ、ガイド、検索キーワードを保存します。お気に入りと表示設定はこのブラウザに保存します。",
   );
+  const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
   let body = "";
   if (home) {
     body = `<div class="hero"><div class="copy">
 <div class="eyebrow"><i></i>${l("Free · Browser-based · No sign-up", "免费 · 浏览器内处理 · 免注册", "無料 · ブラウザで動作 · 登録不要")}</div>
-<h1>${l("Browser tools,", "浏览器工具箱，", "ブラウザツールを")}<br>${l("made ", "", "もっと")}<span>${l("simple.", "简单好用。", "シンプルに。")}<svg viewBox="0 0 228 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14Q90 -1 222 7" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></span></h1>
-<p>${l("Format JSON, encode URLs, decode QR codes, and more.", "格式化 JSON、编码网址、识别二维码，随开随用。", "JSON 整形、URL 変換、QR コードの読み取りなど。")}</p>
-<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label></div>
-<img class="art" src="/toolbox.svg" width="540" height="355" alt=""></div>
+<h1>${l("URL Encoder &amp; ", "URL 编码与", "URL 変換と")}<br><span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}<svg viewBox="0 0 228 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15Q90 1 222 8" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span></h1>
+<p>${l("Encode URL parameters and format JSON in your browser. Your text stays on your device.", "在浏览器中编码网址参数、格式化和校验 JSON。文本留在你的设备上。", "ブラウザで URL パラメータの変換や JSON の整形と検証ができます。")}</p>
+<div class="home-links"><a class="primary" href="${root}/tools/">${l("Browse all", "浏览全部", "すべて見る")} ${tools.length} ${nav["/tools/"].toLowerCase()} ${icon("ArrowRight", 17)}</a></div></div>
+<img class="art" src="/toolbox.svg" width="540" height="355" alt="" fetchpriority="high"></div>
+<div class="spotlights">${[urlId, jsonId]
+      .map((id) => {
+        const r = findTool(id),
+          urlTool = id === urlId;
+        return `<a class="spot" href="${root + r.path}"><div>${tile(r)}<h2>${esc(r.title)}</h2>${icon("ArrowUpRight", 24)}</div>
+<p>${urlTool ? l("Encode a query value or decode a percent-encoded link.", "编码查询参数，或还原百分号编码的链接。", "クエリ値の変換や URL のデコードができます。") : l("Pretty print, validate or minify JSON without rounding IDs.", "格式化、校验或压缩 JSON，保留大整数的精度。", "整数の精度を保ちながら JSON を整形・検証・圧縮します。")}</p>
+<div class="demo"><code>${urlTool ? "A+B &amp; C" : '{"id":42}'}</code>${icon("ArrowRight", 17)}<code>${urlTool ? "A%2BB%20%26%20C" : '{<br>  "id": 42<br>}'}</code></div></a>`;
+      })
+      .join("")}</div>
+${section(l("More developer tools", "更多开发工具", "開発ツール"), guideList(secondary.map(findTool)))}
+${section(l("URL encoding and JSON guides", "URL 编码与 JSON 指南", "URL と JSON ガイド"), guideList(guides.filter((g) => [urlId, jsonId, "json-validator", "url-query-builder", "url-parser"].includes(g.related))))}
+${
+  lang === "en"
+    ? `<section class="notes"><h2>From a search link to a readable JSON filter</h2>
+<p>Some sites store a filter as a JSON object in the address bar. Try the link below in the <a href="/tools/url-parser/">URL parser</a>. Look for the value of <code>filter</code> in the query list.</p>
+<pre>https://example.org/shop?filter=%7B%22size%22%3A%22M%22%2C%22sale%22%3Atrue%7D</pre>
+<h3>Read the filter</h3><p>If you have only the part after <code>filter=</code>, paste it into the <a href="/tools/url-encoder-decoder/">URL decoder</a> and select Decode. The result should be <code>{"size":"M","sale":true}</code>. The URL parser already decodes the query, so use just one of these paths.</p>
+<h3>Check the data and rebuild the link</h3><p>Paste the object into the <a href="/tools/json-formatter/">JSON formatter</a> and select Format. Check that <code>true</code> has no quotes. Change the size to L, minify the JSON and encode just that value. Replace the original filter and parse the new link to confirm the size changed.</p>
+<p>Use the <a href="/tools/json-validator/">JSON validator</a> for a syntax check or the <a href="/tools/json-diff/">JSON comparison tool</a> to see which fields changed. When a link contains repeated keys, the <a href="/tools/url-query-builder/">query builder</a> accepts one pair per line.</p></section>`
+    : ""
+}`;
+  } else if (path === "/tools/") {
+    body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)
       .map(
         ([k, v], i) =>
@@ -123,23 +212,27 @@ function render(origin, lang, path, rows) {
       )
       .join("")}</div>
 <div class="views">${["LayoutGrid", "List"].map((id, i) => `<button aria-label="${i ? l("List", "列表", "リスト") : l("Grid", "网格", "グリッド")}" data-view="${i ? "list" : "grid"}" aria-pressed="${!i}">${icon(id, 18)}</button>`).join("")}</div></div>
-<div id="directory" data-popular="${popular}" data-results="${l("Search results", "搜索结果", "検索結果")}" data-all="${groups.all}">
-<h2 aria-live="polite" id="heading"><span class="fire">${icon("Flame", 25)}</span><span>${popular}</span></h2>
-${grid(tools.slice(0, 4))}<h2 id="more">${groups.all} <small>${tools.length}</small></h2>${grid(tools.slice(4))}
+<div id="directory"  data-results="${l("Search results", "搜索结果", "検索結果")}" data-all="${groups.all}">
+<h2 aria-live="polite" id="heading"><span>${groups.all} (${tools.length})</span></h2>
+${grid(tools)}
 <div hidden id="empty"><p>${l("No tools here yet. Try a different filter or use the star to save a tool.", "暂无工具。可切换筛选条件，或点击星标收藏工具。", "条件を変えるか、星を押してツールを保存してください。")}</p><button class="primary" id="reset">${l("Reset filters", "重置筛选", "絞り込みを解除")}</button></div></div>
-${section(nav["/guides/"], guideList(guides))}`;
+`;
   } else if (item?.kind === "tools") {
     const matches = guides.filter((g) => g.related === item.slug);
-    const related = tools
-      .filter((t) => t.category === item.category && t.slug !== item.slug)
-      .slice(0, 4);
-    body = `${crumb("/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
-<div id="work" data-tool="${item.slug}"></div><p class="note">${icon("Lock", 15)}${["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
+    const related = target
+      ? target.related.map(findTool)
+      : tools
+          .filter((t) => t.category === item.category && t.slug !== item.slug)
+          .slice(0, 4);
+    body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
+<div id="work" data-tool="${item.slug}">${featuredEditor(item.slug, l)}</div><p class="note">${icon("Lock", 15)}${["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
+${lang === "en" ? (target?.example ? section(target.example[0], examples({ example: target.example[1], description: target.example[2] })) : fieldNotes(item.slug)) : ""}
+${lang === "en" && checks[item.slug] ? section(checks[item.slug][0], examples({ example: checks[item.slug][1], description: checks[item.slug][2] })) : ""}
 ${matches.length ? section(nav["/guides/"], guideList(matches)) : ""}
 ${section(l("Related tools", "相关工具", "関連ツール"), grid(related))}`;
   } else if (item) {
     const tool = tools.find((t) => t.slug === item.related);
-    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${examples(item)}<a class="primary" href="${root + tool.path}">${esc(tool.title)} ${icon("ArrowRight")}</a></div>
+    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${examples(item)}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(tool.title)} ${icon("ArrowRight")}</a></div>
 ${section(
   nav["/guides/"],
   guideList(
@@ -154,8 +247,23 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${grid(tools.filter((r) => ["jwt-expiry-checker", "url-query-builder", "base64url"].includes(r.slug)))}` : `<a href="${root}/">← XXF Tools</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [urlId, jsonId, "url-query-builder", "base64url"].includes(r.slug))))}` : `<a href="${root}/">← XXF Tools</a>`}</div>`;
   }
+  const trail = item
+    ? {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          ["XXF Tools", origin + root + "/"],
+          [nav["/" + item.kind + "/"], origin + root + "/" + item.kind + "/"],
+          [title, url],
+        ].map(([name, item], i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name,
+          item,
+        })),
+      }
+    : null;
   const schema = {
     "@context": "https://schema.org",
     "@type": !item
@@ -164,6 +272,7 @@ ${section(
         ? "WebApplication"
         : "TechArticle",
     name: title,
+    ...(item?.kind === "guides" ? { headline: title } : {}),
     url,
     description: desc,
     inLanguage: tags[lang],
@@ -175,7 +284,7 @@ ${section(
         }
       : {}),
   };
-  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | XXF Tools</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">${Object.keys(
+  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${origin}/share.png"><link rel="canonical" href="${url}">${Object.keys(
     tags,
   )
     .map(
@@ -184,8 +293,8 @@ ${section(
     )
     .join(
       "",
-    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script><script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script><script type=module src="/app.js"></script></head>
-<body><header><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
+    )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script><script type="application/ld+json">${JSON.stringify(trail ? { "@context": "https://schema.org", "@graph": [schema, trail] } : schema).replaceAll("<", "\\u003c")}</script><script type=module src="/app.js"></script></head>
+<body><header><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
     languages,
   )
     .map(

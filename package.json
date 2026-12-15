@@ -9,12 +9,15 @@
     "db:remote": "wrangler d1 execute DB --remote --file=generated/catalog.sql",
     "dev": "npm run build && wrangler dev --port 8787",
     "deploy": "npm run build && wrangler deploy",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "seo:gsc": "node scripts/gsc.mjs",
+    "seo:check": "node scripts/seo.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2",
     "prettier": "^3.10.1",
+    "sharp": "^0.35.5",
     "wrangler": "^4.172.1"
   },
   "dependencies": {
@@ -27,6 +30,7 @@
     "fflate": "^0.8.3",
     "he": "^2.0.0",
     "hls.js": "https://registry.npmjs.org/hls.js/-/hls.js-1.6.15.tgz",
+    "jsonc-parser": "^3.3.1",
     "jsqr": "^1.4.0",
     "lucide": "^1.92.0",
     "papaparse": "^5.7.2",

@@ -1,0 +1,266 @@
+import { urlId, jsonId } from "./featured.js";
+export const targets = {
+  [urlId]: {
+    title: "URL Encoder & Decoder Online – Percent Encoding",
+    description:
+      "Encode a URL component, form value or full URL. Decode percent escapes, compare %20 and + for spaces, and test UTF-8 text in your browser.",
+    terms: [
+      "url encoder online",
+      "url decoder",
+      "url encoder decoder",
+      "percent encoding",
+      "encode url parameter",
+      "url encode spaces as %20",
+      "encode plus sign in url",
+      "utf-8 url encoder",
+      "rfc 3986 encoder",
+      "encode full url",
+    ],
+    related: [
+      "url-query-builder",
+      "url-parser",
+      "base64url",
+      "html-entity-encoder-decoder",
+    ],
+  },
+  [jsonId]: {
+    title: "JSON Formatter Online – Beautify & Validate JSON",
+    description:
+      "Pretty print JSON with spaces or tabs, spot syntax errors by line and column, and minify JSON without rounding large IDs. Open a local file or paste text.",
+    terms: [
+      "json formatter",
+      "online json formatter",
+      "json beautifier",
+      "format json online",
+      "pretty print json",
+      "pretty print json with tabs",
+      "json formatter and validator",
+      "format json file online",
+      "format json without losing precision",
+    ],
+    related: [
+      "json-validator",
+      "json-to-typescript",
+      "json-to-zod",
+      "json-to-json-schema",
+    ],
+  },
+  "json-validator": {
+    title: "JSON Validator – Check Syntax and Data Types",
+    description:
+      "Validate JSON syntax, check the root type and count top-level fields. Test arrays, objects and scalar values before using them in an application.",
+    terms: ["validate json", "validation json", "json syntax checker"],
+    example: [
+      "What does valid JSON tell you?",
+      '{"active":"false"}',
+      "This object passes a syntax check. The value is a string, though, so software expecting a boolean may reject it. Remove the quotes around false and compare the two versions. Both are valid JSON. Checking field types and required properties needs a schema.",
+    ],
+    related: [jsonId, "json-diff", "json-to-json-schema", "json-to-zod"],
+  },
+  "json-to-zod": {
+    title: "JSON to Zod – Generate a Schema from Sample Data",
+    description:
+      "Turn JSON objects, arrays and null values into a Zod schema. Compare inferred types with your input and see where optional fields need review.",
+    terms: ["json to zod", "generate zod from json"],
+    example: [
+      "When should a Zod field be optional?",
+      '{"id":42,"alias":null}',
+      'This sample produces z.null() for alias. Try replacing null with "Ada" to see z.string(). If both values are allowed, use z.string().nullable(). If callers may also omit the field, add .optional(). Test each case against the edited schema before using it.',
+    ],
+    related: [
+      "json-to-typescript",
+      "json-to-json-schema",
+      jsonId,
+      "json-validator",
+    ],
+  },
+  "json-to-json-schema": {
+    title: "JSON to JSON Schema – Draft 2020-12 Generator",
+    description:
+      "Generate JSON Schema from a JSON example, inspect properties and required keys, and review how mixed arrays or empty lists affect the draft.",
+    terms: ["json to json schema", "json schema from example"],
+    example: [
+      "What can an empty array tell you?",
+      '{"tags":[]}',
+      'The generated items schema is empty because the sample gives no evidence about element types. Add "tea" inside the brackets and generate again. The draft now describes strings. Review the required list too. A key present in a sample might still be optional in the API.',
+    ],
+    related: ["json-validator", "json-to-zod", "json-to-typescript", jsonId],
+  },
+  "json-to-typescript": {
+    title: "JSON to TypeScript – Infer Types from API Responses",
+    description:
+      "Convert nested JSON to a TypeScript type. Inspect arrays, nulls and unions, then compare a second API response to check for missing fields.",
+    terms: ["json to typescript", "json to typescript type"],
+    example: [
+      "What changes when the response contains two shapes?",
+      '[{"id":1,"name":"Ada"},{"id":2}]',
+      "Compare the generated union with the result for just the first record. The second shape lacks a name. If the field can be absent on any record, you can simplify the draft to { id: number, name?: string }. A type alone cannot check data at runtime.",
+    ],
+    related: ["json-to-zod", "json-to-json-schema", jsonId, "json-diff"],
+  },
+  "video-to-m3u8": {
+    title: "Video to M3U8 – Convert MP4 to an HLS Playlist",
+    description:
+      "Package a local MP4 into an M3U8 playlist and TS segments. Download one ZIP, inspect the relative paths and check playback in an HLS player.",
+    terms: ["video to m3u8", "convert mp4 to hls online"],
+    example: [
+      "What should be inside the download?",
+      "index.m3u8\npart0000.ts\npart0001.ts",
+      "Open the ZIP and check the first filename after an EXTINF line. It must resolve relative to the playlist when hosted. A short clip may have only one segment. The converter copies the original streams, so choose a compatible H.264/AAC file and keep the folder structure intact.",
+    ],
+    related: ["m3u8-player", "url-parser", urlId],
+  },
+  "duplicate-line-remover": {
+    title: "Duplicate Line Remover – Keep First Occurrences",
+    description:
+      "Remove duplicate lines online while preserving the original order. Compare case, spaces and blank lines in a list of keywords or URLs.",
+    terms: ["duplicate line remover", "remove duplicate urls"],
+    example: [
+      "Which lines count as duplicates?",
+      "Tea\nCoffee\nTea\ntea",
+      "The result is Tea, Coffee and tea on separate lines. Capitalization matters, and so does a trailing space. This helps when cleaning URL paths whose case might change their destination. Repeated empty lines collapse to one blank line at its first position.",
+    ],
+    related: ["word-counter", "regex-tester", "url-parser", urlId],
+  },
+  "redirect-checker": {
+    title: "Redirect Checker – Find the Final URL and HTTP Status",
+    description:
+      "Check the final URL of a public link with a browser HEAD request. See the response status and understand cross-origin and redirect chain limits.",
+    terms: ["redirect checker", "check url redirect destination"],
+    example: [
+      "How can I test a redirect?",
+      "/tools → /tools/",
+      "Copy the complete address of the tools directory, remove the trailing slash and run the check. This site redirects to the slash version. The result shows the final response status. Browsers usually hide intermediate hops and can block cross-origin requests, so a failed check alone does not prove a link is broken.",
+    ],
+    related: ["url-parser", urlId, "url-query-builder", "m3u8-player"],
+  },
+  "m3u8-player": {
+    title: "M3U8 Player Online – Play an HLS Stream in Your Browser",
+    description:
+      "Play a public M3U8 link in your browser, check HLS playback and learn how to diagnose unavailable segments and cross-origin errors.",
+    terms: ["m3u8 player", "hls player online"],
+    related: ["video-to-m3u8", "redirect-checker", "url-parser"],
+  },
+};
+export const secondary = [
+  "json-to-zod",
+  "json-to-json-schema",
+  "json-to-typescript",
+  "video-to-m3u8",
+  "duplicate-line-remover",
+  "redirect-checker",
+];
+
+export function fieldNotes(id) {
+  if (id === urlId)
+    return `<section class="notes">
+ <h2>Which part of the URL should I encode?</h2>
+ <p>Start with the text that belongs in one field. For a search link such as <code>https://example.org/search?q=</code>, enter only the search term. Choose <strong>URL component</strong>, click Encode and append the result after the equals sign. This keeps a literal ampersand inside the search term from starting another parameter.</p>
+ <h3>Compare a space, a plus sign and an ampersand</h3>
+ <p>Try <code>A+B &amp; C</code> with each mode. The plus sign is part of the product name. The two spaces around the ampersand separate words.</p>
+ <div class="table-wrap"><table><thead><tr><th>Mode</th><th>Encoded result</th><th>Use it for</th></tr></thead><tbody>
+ <tr><td>URL component</td><td><code>A%2BB%20%26%20C</code></td><td>One path segment or query value</td></tr>
+ <tr><td>Form value</td><td><code>A%2BB+%26+C</code></td><td>A field in a form-encoded query</td></tr>
+ <tr><td>Full URL</td><td><code>A+B%20&amp;%20C</code></td><td>An address with intentional separators</td></tr>
+ <tr><td>RFC 3986</td><td><code>A%2BB%20%26%20C</code></td><td>A component that also escapes <code>!'()*</code></td></tr>
+ </tbody></table></div>
+ <h3>Why does decoding sometimes leave a plus sign?</h3>
+ <p>A plus represents a space when the sender used form encoding. In a path, it can be a literal plus. Decode <code>C%2B%2B+guide</code> in Form value mode to get <code>C++ guide</code>. URL component mode produces <code>C+++guide</code>. To compare both directions, encode a sample and press Swap.</p>
+ <h3>What happens to a complete URL?</h3>
+ <p>Full URL mode uses <code>encodeURI</code>. It keeps separators such as the colon, slash, question mark and hash. For example, <code>https://example.org/tea shop?q=green</code> keeps its structure and gains <code>%20</code> between the words. If a full link needs to travel inside a callback parameter, encode that inner link as one component instead.</p>
+ <h3>How do I decode UTF-8 and fix a malformed escape?</h3>
+ <p>The character <code>上</code> takes three UTF-8 bytes, written as <code>%E4%B8%8A</code>. Copy all three groups. A cut-off sequence or a literal percent sign can trigger a URI error. When you see <code>%2520</code>, one pass gives <code>%20</code>. Check the source before decoding again because a literal percent may be intentional.</p>
+ <p>Use the <a href="/tools/url-query-builder/">query builder</a> to assemble multiple values or the <a href="/tools/url-parser/">URL parser</a> to inspect repeated keys. For the browser rules, see MDN on <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent">encodeURIComponent</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams">URLSearchParams</a>.</p></section>`;
+  if (id === jsonId)
+    return `<section class="notes">
+ <h2>How to format and validate JSON</h2>
+ <p>Paste an API response into Input or open a local JSON file. Choose Format, select two spaces, four spaces or tabs, and run the formatter. The source stays on the left so you can compare it with the output. Use Copy to paste the result into an editor, or download the formatted file.</p>
+ <h3>Pretty print a compact JSON response</h3>
+ <p>Try the built-in sample with two spaces. Each item starts on a separate line, so you can see which values belong to the array. Change the indentation to four spaces and run it again to make the nesting easier to follow.</p>
+ <pre>{
+  "id": 9007199254740993,
+  "items": [
+    "tea",
+    "milk"
+  ],
+  "active": true
+}</pre>
+ <h3>Will formatting change a large integer?</h3>
+ <p>Compare the last digit of the sample ID before and after formatting. A JavaScript number can round this value to <code>9007199254740992</code>. This formatter checks syntax and then copies the original tokens, adjusting only whitespace outside strings. It preserves the digits, number spelling, escape sequences, key order and even duplicate names. A downstream parser can still interpret those values differently.</p>
+ <h3>Find a syntax error by line and column</h3>
+ <p>Choose Validate and try <code>{"city":"Paris",}</code>. The comma tells the parser to expect another property, but the next character is a closing brace. Remove the comma and run again. When the reported location looks correct, check the character immediately before it. A missing quote or a missing comma can move the first visible error to the next line.</p>
+ <p>JSON requires double quotes around names and strings. Comments and trailing commas are invalid. Syntax validation accepts a single number, boolean or string as a complete document. If an endpoint expects an array of objects, inspect the root type in the <a href="/tools/json-validator/">JSON validator</a>.</p>
+ <h3>How do I get single-line JSON?</h3>
+ <p>Select Minify to strip indentation and extra line breaks. Spaces inside quoted strings remain intact. If your entire response is wrapped in quotes and contains backslashes, use <a href="/tools/json-escape-unescape/">JSON unescape</a> once before formatting the inner document.</p>
+ <p>For a more detailed comparison, run a <a href="/tools/json-diff/">JSON diff</a> on two responses. See <a href="https://www.rfc-editor.org/rfc/rfc8259.html">RFC 8259</a> for the syntax rules and interoperability limits.</p></section>`;
+  return "";
+}
+export const checks = {
+  "json-validator": [
+    "Check a nested response in two steps",
+    '[{"user":{"id":42,"name":"Ada"}},{"user":null}]',
+    "The expected result is an array of size two. That number counts the records at the root, even though the first user has two fields and the second is null. Remove the outer square brackets and check again. Two objects separated by a comma do not form a single JSON document. If your source is a log with one complete object per line, validate each line separately or collect the records inside an array with commas between entries.",
+  ],
+  "json-to-zod": [
+    "Test mixed arrays before copying the schema",
+    '{"prices":[12,15,"19"]}',
+    "Look for a union of numbers and strings inside the array. A numeric string can come from a CSV export, so decide whether your service really accepts both representations. If all prices must be numbers, correct the source record and regenerate the schema. After importing z from Zod, call schema.safeParse on one known good payload and a second with a deliberately wrong price. Check the failure path to confirm the rule applies to the array element you intended.",
+  ],
+  "json-to-json-schema": [
+    "Check the difference between number and integer",
+    '{"quantity":3,"unit":"box"}',
+    "The inferred schema uses number for quantity. That also permits 3.5, even when the sample shows a whole box. Use integer if partial quantities are invalid, and add a minimum if the value must be positive. Before publishing the schema, try a missing unit, a fractional quantity and a new property. Decide how each should behave. The draft leaves extra properties allowed. Add additionalProperties set to false only where the contract explicitly rejects unknown keys.",
+  ],
+  "json-to-typescript": [
+    "Check identifiers and timestamps",
+    '{"orderId":"00042","createdAt":"2026-08-02T12:00:00Z"}',
+    "Both fields should appear as strings. Keeping the order ID as text preserves its leading zeros. The timestamp also arrives as text, even if your app later turns it into a Date. Use the generated type for the data arriving over the network and a separate type for the transformed record. Try a response with an empty list as well. The generator cannot determine a member type from an empty list, so include a representative item before committing the type.",
+  ],
+  "video-to-m3u8": [
+    "Why are the segment lengths different?",
+    "#EXTINF:6.400,\npart0000.ts",
+    "The duration in the playlist describes the actual media in seconds. The six-second setting is a target. Cutting a copied video stream can require waiting for the next keyframe. If you need exact boundaries, prepare a source with suitable keyframes before packaging. To test a hosted copy, open the playlist in the M3U8 player and seek across the first boundary. If the video stops there, check that the second segment is present on the server and has the same capitalization as its entry.",
+  ],
+  "duplicate-line-remover": [
+    "Clean a list of links without changing destinations",
+    "https://example.org/a\nhttps://example.org/a/\nhttps://example.org/a",
+    "Two rows survive. The trailing slash belongs to the text, so the two spellings remain distinct. A site might redirect one to the other, but this tool makes no requests to check. Review the final destinations before combining variants. For a keyword list, look for invisible differences such as a trailing space or a tab copied from a spreadsheet. Remove those characters in your source only when they are irrelevant, then run the list through the tool again.",
+  ],
+  "redirect-checker": [
+    "Read the result for a redirect to a missing page",
+    "redirected = true   final status = 404",
+    "Here the browser followed a redirect and reached a destination that returned a missing-page response. Fix the target before changing the first link. If the address bar works but the check returns a network error, the target may disallow cross-origin reads. A 405 can mean the server rejects HEAD. To inspect individual hops in a site you manage, open the Network panel in your browser, preserve the log, navigate to the original URL and compare each Location header with the next request.",
+  ],
+  "m3u8-player": [
+    "Which URL should I paste?",
+    "https://example.org/live/index.m3u8",
+    "Use the address of the playlist itself. A web page containing a video can return HTML instead of the list of media segments. Start with the included sample, then try your own public stream. If the sample plays and the other stream does not, check how the playlist refers to its segments. A relative name points to a file under the playlist’s directory. A leading slash starts at the root of the host. A player also needs a compatible codec and permission to request every file. Check the first failing media request before changing the player. A stream can start successfully and still stop if later segments are missing or the session link expires.",
+  ],
+};
+export function guideDetail(slug) {
+  switch (slug) {
+    case "fix-json-syntax":
+      return `<section class="notes"><h2>Find the broken item in a longer response</h2>
+ <p>In the <a href="/tools/json-formatter/">JSON formatter</a>, select Validate and paste this response. Look at the reported line and column, then check the previous item.</p>
+ <pre>{
+  "items": [
+    {"id": 1},
+    {"id": 2},
+  ]
+}</pre>
+ <p>The closing bracket is legal in that position only after a complete item. Here the comma on the preceding line starts a third item. Delete that last comma, leave the comma between the two objects in place and run the check again. Select Format to confirm that the array has two rows.</p>
+ <h2>Can I delete all commas before brackets?</h2>
+ <p>A global text replacement could damage a quoted string. For example, <code>{"label":"ends with ,]"}</code> is valid as written. Fix the reported location, check again and repeat until the parser reaches the end. A document can have more than one error.</p>
+ <h2>Check the response shape</h2>
+ <p>Paste the corrected response into the <a href="/tools/json-validator/">JSON validator</a>. The root is an object with one property named items. If the receiving API expects an array, a syntax check alone cannot catch the difference. Compare the request with the documented schema before sending it.</p></section>`;
+    case "url-encode-special-characters":
+      return `<section class="notes"><h2>Build a search link with two parameters</h2>
+ <p>Imagine a catalog with a product named A+B &amp; C. You want the full product name in the query field, with a second parameter that selects English. Start in the <a href="/tools/url-encoder-decoder/">URL encoder</a> using URL component mode. Encode just the product name and put the result into the address below.</p>
+ <pre>https://example.org/search?q=A%2BB%20%26%20C&amp;lang=en</pre>
+ <p>Paste the address into the <a href="/tools/url-parser/">URL parser</a>. You should see two query entries. The ampersand inside the product name was escaped as <code>%26</code>. The one before lang separates the entries.</p>
+ <h2>What if a plus sign turns into a space?</h2>
+ <p>Try replacing <code>%2B</code> with a literal plus in the same address. The query parser follows form rules, so the name now starts with A, a space and B. Restore the encoded plus to keep it intact. If the sender builds a form, use the <a href="/tools/url-query-builder/">query builder</a> and enter the raw name only once. Encoding an already escaped value can turn each percent sign into <code>%25</code>.</p></section>`;
+    default:
+      return "";
+  }
+}
