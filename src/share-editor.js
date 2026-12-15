@@ -1,4 +1,4 @@
-import { dailyLimits } from "./sharing.js";
+import { dailyLimits, maxLinkBytes } from "./sharing.js";
 export function shareEditor(id, t, icon) {
   const image = id === "image-hosting";
   const kind = image ? "images" : "links";
@@ -25,8 +25,8 @@ export function shareEditor(id, t, icon) {
    <form id="publish">
     <div class="bar"><strong>${image ? t("Image file", "图片文件", "画像ファイル") : t("Destination URL", "目标网址", "転送先 URL")}</strong>
     <span class="allowance">${icon("Clock", 15)} <span id="quota">${dailyLimits[kind]} ${t("per day", " / 天", "件 / 日")}</span></span></div>
-    ${image ? `<label class="upload-zone" for="picture"><input id="picture" type="file" accept="image/png,image/jpeg,image/webp" aria-label="${file}"><img hidden alt="" id="thumb"><span class="upload-icon">${icon("ImageUp", 32)}</span><strong id="file-info">${file}</strong><small>JPG · PNG · WebP &nbsp; / &nbsp; 5 MB</small></label>` : `<label class="address">${icon("Link2", 21)}<input id="destination" maxlength="4096" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/…" aria-label="${t("Destination URL", "目标网址", "転送先 URL")}" required></label>`}
-    <div class="publish-actions"><p>${hint}</p><button class="primary" type="submit" disabled>${icon(image ? "Upload" : "Link2", 17)}${label}</button></div>
+    ${image ? `<label class="upload-zone" for="picture"><input id="picture" type="file" accept="image/png,image/jpeg,image/webp" aria-label="${file}"><img hidden alt="" id="thumb"><span class="upload-icon">${icon("ImageUp", 32)}</span><strong id="file-info">${file}</strong><small>JPG · PNG · WebP &nbsp; / &nbsp; 5 MB</small></label>` : `<label class="address">${icon("Link2", 21)}<input id="destination" aria-describedby="link-size" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/…" aria-label="${t("Destination URL", "目标网址", "転送先 URL")}" required></label>`}
+    <div class="publish-actions"><p>${image ? "" : `<span id="link-size"><span id="link-bytes">0</span> / ${maxLinkBytes.toLocaleString("en-US")} ${t("bytes", "字节", "バイト")}</span> · `}${hint}</p><button class="primary" type="submit" disabled>${icon(image ? "Upload" : "Link2", 17)}${label}</button></div>
    </form>
    <p role="status" id="feedback"></p>
    <div id="published" hidden>

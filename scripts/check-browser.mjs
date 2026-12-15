@@ -39,7 +39,17 @@ async function checkPublishing(id) {
   const upload = id === "image-hosting";
   const destination = "https://example.org/new?q=tea&sort=date#reviews";
   if (upload) await p.setInputFiles("#picture", image);
-  else await p.fill("#destination", destination);
+  else {
+    const address = destination.padEnd(20000, "a");
+    await p.fill("#destination", address + "x");
+    assert.equal((await p.inputValue("#destination")).length, 20001);
+    assert.equal(await p.isDisabled("#publish button"), true);
+    assert.match(await p.textContent("#feedback"), /20,000/);
+    await p.fill("#destination", address);
+    assert.equal(await p.textContent("#link-bytes"), "20,000");
+    assert.equal(await p.isEnabled("#publish button"), true);
+    await p.fill("#destination", destination);
+  }
   await p.click("#publish button");
   const a = p.locator("#published-url");
   await a.waitFor({ state: "visible" });

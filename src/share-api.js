@@ -1,4 +1,10 @@
-import { dailyLimits, maxImageBytes } from "./sharing.js";
+import { saveShare, shareDatabase } from "./share-store.js";
+import {
+  dailyLimits,
+  maxImageBytes,
+  maxLinkBytes,
+  linkBytes,
+} from "./sharing.js";
 
 const dayMs = 86400000,
   offset = 8 * 3600000;
@@ -65,19 +71,21 @@ async function readBody(req, max) {
 
 function destination(data, own) {
   try {
-    const { url } = JSON.parse(new TextDecoder().decode(data));
+    const { url } = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(data),
+    );
     if (
       typeof url !== "string" ||
       !/^https?:\/\//i.test(url) ||
       /[\x00-\x1f\\]/.test(url)
     )
       return;
+    if (linkBytes(url) > maxLinkBytes) return null;
     const u = new URL(url);
     const host = u.hostname.replace(/\.$/, "");
     if (
       u.username ||
       u.password ||
-      u.href.length > 4096 ||
       !host.includes(".") ||
       !/^[a-z\d.-]+$/.test(host) ||
       host.includes("..") ||
@@ -155,12 +163,7 @@ export function imageMime(data) {
   }
 }
 
-const counts = `SELECT MAX(
- (SELECT count(*) FROM share_usage WHERE day=?1 AND kind=?2 AND network=?3),
- (SELECT count(*) FROM share_usage WHERE day=?1 AND kind=?2 AND browser=?4)
-) AS used`;
-
-async function create(req, env, kind, origin, ip) {
+async function create(req, env, kind, origin, ip, ensureCatalog) {
   const image = kind === "images",
     limit = dailyLimits[kind];
   if (image && !env.IMAGES) return error(503, "storage");
@@ -169,19 +172,31 @@ async function create(req, env, kind, origin, ip) {
   const type = req.headers.get("content-type")?.split(";")[0].toLowerCase();
   if (image ? !Object.hasOwn(formats, type) : type !== "application/json")
     return error(415, "format");
-  const data = await readBody(req, image ? maxImageBytes : 16384);
+  // JSON permits six-byte escapes for each ASCII character.
+  const data = await readBody(
+    req,
+    image ? maxImageBytes : 6 * maxLinkBytes + 128,
+  );
   if (!data) return error(413, "size");
   const dest = image
     ? null
     : destination(data, [new URL(req.url).hostname, new URL(origin).hostname]);
+  if (!image && dest === null) return error(413, "size");
   if (image ? imageMime(data) !== type : !dest)
     return error(400, image ? "format" : "url");
   const db = env.DB;
   const now = Date.now(),
     day = quotaDay(now);
-  const secret = await db
-    .prepare("SELECT secret FROM share_key WHERE id=1")
-    .first("secret");
+  const getSecret = () =>
+    db.prepare("SELECT secret FROM share_key WHERE id=1").first("secret");
+  let secret;
+  try {
+    secret = await getSecret();
+  } catch (e) {
+    if (!e.message.includes("no such table: share_key")) throw e;
+    await ensureCatalog(db);
+    secret = await getSecret();
+  }
   if (!secret) throw Error("No quota key");
   const key = await crypto.subtle.importKey(
     "raw",
@@ -195,36 +210,18 @@ async function create(req, env, kind, origin, ip) {
       await crypto.subtle.sign("HMAC", key, encoder.encode(day + ":" + value)),
     );
   const keys = [day, kind, await mask("ip:" + ip), await mask("fp:" + fp)];
-  const code = random(image ? 15 : 7),
-    token = random(24);
-  // D1 serializes this batch. A rejected claim creates neither a record nor a charge.
-  const [claim, , usage] = await db.batch([
-    db
-      .prepare(
-        `INSERT INTO share_usage (code,day,kind,network,browser)
-      SELECT ?5,?1,?2,?3,?4 WHERE (${counts}) < ?6 RETURNING code`,
-      )
-      .bind(...keys, code, limit),
-    db
-      .prepare(
-        `INSERT INTO shares (code,kind,destination,mime,bytes,created,owner)
-      SELECT code,kind,?2,?3,?4,?5,?6 FROM share_usage WHERE code=?1 AND day=?7 AND kind=?8`,
-      )
-      .bind(
-        code,
-        dest,
-        image ? type : null,
-        image ? data.length : null,
-        now,
-        await digest(token),
-        day,
-        kind,
-      ),
-    db.prepare(counts).bind(...keys),
-  ]);
+  const token = random(24);
+  const saved = await saveShare(env, keys, limit, {
+    code: random(image ? 15 : 7),
+    dest,
+    mime: image ? type : null,
+    bytes: image ? data.length : encoder.encode(dest).length,
+    now,
+    owner: await digest(token),
+  });
   const reset = (day + 1) * dayMs - offset;
-  if (!claim.results.length)
-    return error(429, "daily", Math.ceil((reset - now) / 1000));
+  if (!saved) return error(429, "daily", Math.ceil((reset - now) / 1000));
+  const { code, remaining } = saved;
   if (image) {
     try {
       if (
@@ -248,7 +245,7 @@ async function create(req, env, kind, origin, ip) {
       url: origin + path,
       code,
       token,
-      remaining: limit - usage.results[0].used,
+      remaining,
       reset,
     },
     { status: 201, headers },
@@ -257,9 +254,10 @@ async function create(req, env, kind, origin, ip) {
 
 async function lookup(req, env, match) {
   const [, path, code, ext] = match;
-  const row = await env.DB.prepare(
-    "SELECT kind,destination,mime,bytes FROM shares WHERE code=? AND disabled=0",
-  )
+  const row = await shareDatabase(env, code)
+    .prepare(
+      "SELECT kind,destination,mime,bytes FROM shares WHERE code=? AND disabled=0",
+    )
     .bind(code)
     .first();
   if (!row) return error(404, "missing");
@@ -292,14 +290,16 @@ async function lookup(req, env, match) {
 async function remove(req, env, code) {
   const token = req.headers.get("X-Delete-Token");
   if (!/^[\w-]{32}$/.test(token || "")) return error(403, "token");
-  const item = await env.DB.prepare(
-    "UPDATE shares SET disabled=1 WHERE code=? AND owner=? RETURNING kind",
-  )
+  const db = shareDatabase(env, code);
+  const item = await db
+    .prepare(
+      "UPDATE shares SET disabled=1 WHERE code=? AND owner=? RETURNING kind",
+    )
     .bind(code, await digest(token))
     .first();
   if (!item) return error(404, "missing");
   if (item.kind === "images") await env.IMAGES.delete(code);
-  await env.DB.prepare("DELETE FROM shares WHERE code=?").bind(code).run();
+  await db.prepare("DELETE FROM shares WHERE code=?").bind(code).run();
   return new Response(null, { status: 204, headers });
 }
 
@@ -331,11 +331,10 @@ export async function handleSharing(req, env, origin, ensureCatalog) {
     if (!ip) return error(403, "network");
     if (env.BURST && !(await env.BURST.limit({ key: ip })).success)
       return error(429, "burst", 10);
-    await ensureCatalog(env.DB);
     if (del) return await remove(req, env, del[1]);
-    return await create(req, env, write[1], origin, ip);
+    return await create(req, env, write[1], origin, ip, ensureCatalog);
   } catch (e) {
-    if (read && e.message.includes("no such table: shares"))
+    if ((read || del) && e.message.includes("no such table: shares"))
       return error(404, "missing");
     return error(503, "unavailable");
   }

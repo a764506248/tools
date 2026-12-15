@@ -12,7 +12,7 @@ const image = sharp({
 });
 const png = await image.png().toBuffer();
 
-async function fixture() {
+function database() {
   const db = new DatabaseSync(":memory:");
   const DB = {
     prepare(sql) {
@@ -29,9 +29,14 @@ async function fixture() {
           return col ? row?.[col] : row;
         },
         all() {
-          return { results: db.prepare(sql).all(...args) };
+          return {
+            results: db.prepare(sql).all(...args),
+            meta: { size_after: DB.size },
+          };
         },
         run() {
+          if (DB.failure && sql.startsWith("INSERT INTO shares"))
+            throw DB.failure;
           return db.prepare(sql).run(...args);
         },
       };
@@ -48,6 +53,22 @@ async function fixture() {
       }
     },
   };
+  return { DB, db };
+}
+
+function enableShards(env) {
+  env.LINK_DB_LIMIT_BYTES = "475000000";
+  const shards = [env.DB];
+  for (let i = 2; i <= 5; i++) {
+    const { DB } = database();
+    env["LINKS_" + i] = DB;
+    shards.push(DB);
+  }
+  return shards;
+}
+
+async function fixture() {
+  const { db, DB } = database();
   const files = new Map();
   const env = {
     DB,
@@ -217,4 +238,106 @@ test("reject unsafe submissions and release image quota on R2 failure", async ()
   assert.equal((await post()).status, 429);
   assert.equal(db.prepare("SELECT count(*) n FROM share_usage").get().n, 0);
   assert.equal(db.prepare("SELECT count(*) n FROM shares").get().n, 0);
+});
+
+test("20,000 byte URL limit applies before and after encoding and excludes JSON overhead", async () => {
+  const { env, db, call, post } = await fixture();
+  enableShards(env);
+  const send = (url) => post("links", undefined, "a", JSON.stringify({ url }));
+  const raw = "https://example.org/茶";
+  const exact = raw + "a".repeat(20000 - new URL(raw).href.length);
+  const item = await (await send(exact)).json();
+  assert.equal(item.remaining, 49);
+  assert.equal(
+    (await call(item.url)).headers.get("Location"),
+    new URL(exact).href,
+  );
+  assert.equal(db.prepare("SELECT bytes FROM shares").get().bytes, 20000);
+  for (const long of [
+    exact + "x",
+    "https://example.org/".padEnd(20001, "z"),
+    "https://example.org/" + "a/../".repeat(4000),
+  ]) {
+    const rejected = await send(long);
+    assert.equal(rejected.status, 413);
+    assert.equal((await rejected.json()).error, "size");
+  }
+  assert.equal((await (await send(url)).json()).remaining, 48);
+});
+
+test("five D1 stores fill in order, preserve prior links and route owner deletes", async () => {
+  const { env, call, post, remove } = await fixture();
+  const links = [await (await post()).json()];
+  const shards = enableShards(env);
+  for (const [i, db] of shards.entries()) {
+    const item = await (await post()).json();
+    assert.equal(item.remaining, 48 - i);
+    assert.equal(item.code.length, i ? 11 : 10);
+    if (i) assert.equal(item.code[0], String(i + 1));
+    assert.equal(
+      db
+        .prepare("SELECT destination FROM shares WHERE code=?")
+        .bind(item.code)
+        .first("destination"),
+      url,
+    );
+    links.push(item);
+    db.size = Number(env.LINK_DB_LIMIT_BYTES);
+  }
+  assert.equal((await post()).status, 503);
+  for (const item of links) {
+    assert.equal((await call(item.url)).headers.get("location"), url);
+    assert.equal((await call(item.url, { method: "HEAD" })).status, 302);
+    assert.equal((await remove(item.code, "x".repeat(32))).status, 404);
+    assert.equal((await remove(item.code, item.token)).status, 204);
+    assert.equal((await call(item.url)).status, 404);
+  }
+  shards[4].size = 0;
+  assert.equal((await (await post()).json()).remaining, 43);
+});
+
+test("only database capacity errors select another store, failed writes release the reservation", async () => {
+  const { env, post } = await fixture();
+  const shards = enableShards(env);
+  env.DB.failure = Error("D1_ERROR: Exceeded maximum DB size.");
+  shards[1].failure = Error("SQLITE_FULL");
+  const saved = await (await post()).json();
+  assert.equal(saved.code[0], "3");
+  assert.equal(saved.remaining, 49);
+  for (const message of [
+    "D1_ERROR: timeout",
+    "Your account has exceeded D1's maximum account storage limit",
+  ]) {
+    env.DB.failure = Error(message);
+    assert.equal((await post()).status, 503);
+  }
+  env.DB.failure = null;
+  assert.equal((await (await post()).json()).remaining, 48);
+});
+
+test("IP and browser totals stay separate and atomic across deployment and rollover", async () => {
+  const { env, post, call } = await fixture();
+  const legacy = await (await post()).json();
+  await post("links", "192.0.2.5", "b");
+  const shards = enableShards(env);
+  const next = await (await post("links", "192.0.2.4", "b")).json();
+  assert.equal(next.remaining, 48);
+  shards[0].size = 500000000;
+  const results = await Promise.all(
+    Array.from({ length: 55 }, () => post("links", "192.0.2.4", "b")),
+  );
+  assert.equal(results.filter((r) => r.status === 201).length, 48);
+  assert.equal(results.filter((r) => r.status === 429).length, 7);
+  shards[1].size = 500000000;
+  assert.equal((await post("links", "192.0.2.7", "b")).status, 429);
+  assert.equal((await post("links", "192.0.2.4", "c")).status, 429);
+  assert.equal((await post("links", "192.0.2.7", "c")).status, 201);
+  await worker.scheduled({ scheduledTime: Date.now() + 86400000 }, env);
+  for (const db of [env.DB, env.LINKS_5])
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM share_usage").first("n"),
+      0,
+    );
+  assert.equal((await call(legacy.url)).status, 302);
+  assert.equal((await call(next.url)).status, 302);
 });

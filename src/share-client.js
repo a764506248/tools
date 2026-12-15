@@ -1,4 +1,4 @@
-import { maxImageBytes } from "./sharing.js";
+import { maxImageBytes, maxLinkBytes, linkBytes } from "./sharing.js";
 
 // No canvas, audio or installed font probes. Submit only a digest on explicit publication.
 async function browserDigest() {
@@ -50,11 +50,17 @@ export function setup(el, t, $) {
       "请求过快，请 10 秒后重试。",
       "10 秒後に再試行してください。",
     ),
-    size: t(
-      "Choose an image up to 5 MB.",
-      "请选用不超过 5 MB 的图片。",
-      "5 MB 以下の画像を選択してください。",
-    ),
+    size: !image
+      ? t(
+          "The original and encoded URL must each fit within 20,000 bytes.",
+          "原网址和编码后的网址都不能超过 20,000 字节。",
+          "元の URL とエンコード後の URL はどちらも 20,000 バイト以内にしてください。",
+        )
+      : t(
+          "Choose an image up to 5 MB.",
+          "请选用不超过 5 MB 的图片。",
+          "5 MB 以下の画像を選択してください。",
+        ),
     format: t(
       "Choose a valid JPG, PNG or WebP file, up to 40 megapixels.",
       "请使用有效的 JPG、PNG 或 WebP 图片，像素总数不超过 4000 万。",
@@ -81,7 +87,7 @@ export function setup(el, t, $) {
     status.classList.toggle("error", error);
   }
   function controls() {
-    submit.disabled = busy || (image && !file);
+    submit.disabled = busy || (image ? !file : tooLong());
     (fileInput || $("#destination")).disabled = busy;
     $("#remove-share").disabled = busy;
   }
@@ -226,10 +232,24 @@ export function setup(el, t, $) {
     document.addEventListener("paste", (e) => {
       if (e.clipboardData.files.length) choose(e.clipboardData.files[0]);
     });
-  } else $("#destination").oninput = changed;
+  } else {
+    $("#destination").oninput = () => {
+      changed();
+      controls();
+    };
+  }
+  function tooLong() {
+    const input = $("#destination");
+    const bytes = linkBytes(input.value.trim());
+    $("#link-bytes").textContent = bytes.toLocaleString("en-US");
+    const over = bytes > maxLinkBytes;
+    input.setAttribute("aria-invalid", String(over));
+    if (over) message(messages.size, true);
+    return over;
+  }
   form.onsubmit = async (e) => {
     e.preventDefault();
-    if (busy || (image && !file)) return;
+    if (busy || (image ? !file : tooLong())) return;
     busy = true;
     controls();
     changed();

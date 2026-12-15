@@ -3,6 +3,7 @@ import { homeEditor } from "./home-json.js";
 import { formatterSamples } from "./formatter-samples.js";
 import { shareTools } from "./sharing.js";
 import { shareEditor } from "./share-editor.js";
+import { cleanUsage } from "./share-store.js";
 import { handleSharing, quotaDay } from "./share-api.js";
 import { handbook } from "./handbook.js";
 import { urlId, jsonId, featuredEditor } from "./featured.js";
@@ -633,10 +634,7 @@ ${section(
 
 export default {
   async scheduled(event, env) {
-    await ensureCatalog(env.DB);
-    await env.DB.prepare("DELETE FROM share_usage WHERE day < ?")
-      .bind(quotaDay(event.scheduledTime))
-      .run();
+    await cleanUsage(env, quotaDay(event.scheduledTime));
   },
   async fetch(req, env) {
     const url = new URL(req.url);
