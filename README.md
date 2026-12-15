@@ -1,6 +1,6 @@
 # tools
 
-XXF Tools 是一个基于 Cloudflare Workers、静态资源和 D1 的三语工具站。工具目录、指南和 SEO 元数据由 Worker 直接渲染，编辑器和媒体处理在浏览器内运行。
+Browser Tools 是一个基于 Cloudflare Workers、静态资源和 D1 的三语工具站。工具目录、指南和 SEO 元数据由 Worker 直接渲染，编辑器和媒体处理在浏览器内运行。
 
 ## 通过 GitHub 部署
 

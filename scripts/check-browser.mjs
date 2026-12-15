@@ -83,7 +83,7 @@ try {
       if (id === "qr-code-decoder")
         assert.equal(await p.inputValue("#output"), "https://example.org/test");
       if (id === "url-encoder-decoder") {
-        await p.screenshot({ path: "/tmp/xxf-url.png" });
+        await p.screenshot({ path: "/tmp/browser-tools-url.png" });
         await p.fill("#input", "a%20b");
         await p.selectOption("#mode", "decode");
         await p.click("#run");

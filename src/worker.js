@@ -40,9 +40,10 @@ const colors = {
   data: "yellow",
   video: "pink",
 };
-const logo = '<img src="/mark.svg" width="36" height="36" alt="">XXF Tools';
 function render(origin, lang, path, rows) {
   const l = (a, b, c) => ({ en: a, zh: b, ja: c })[lang];
+  const brand = l("Browser Tools", "在线工具", "ウェブツール");
+  const logo = `<img src="/mark.svg" width="36" height="36" alt="">${brand}`;
   const root = prefix(lang);
   const tools = rows.filter((r) => r.kind === "tools"),
     guides = rows.filter((r) => r.kind === "guides");
@@ -94,12 +95,12 @@ function render(origin, lang, path, rows) {
       "URL 変換、JSON 検証、QR コードと動画の使用例を紹介します。",
     ),
     "/about/": l(
-      "Learn where XXF Tools processes text and files, how examples are checked, and which tools contact an external address.",
+      "Learn how these tools process text and files, how we check the examples and when your browser contacts an external address.",
       "了解本地数据处理、示例检查和外部请求。",
       "データの処理、サンプルの確認、外部アクセスについて説明します。",
     ),
     "/updates/": l(
-      "See what changed in XXF Tools, including URL encoding modes, precision-preserving JSON formatting and file support.",
+      "Explore the latest changes to URL encoding, JSON formatting and local file support.",
       "查看 URL 编码方式和 JSON 格式化更新。",
       "URL 変換と JSON 整形の更新情報です。",
     ),
@@ -124,8 +125,11 @@ function render(origin, lang, path, rows) {
             "/guides/": "Developer Guides and Worked Examples",
           }[path]
       : null) || title;
+  const brandedTitle = `${metaTitle} | ${brand}`;
   const titleTag =
-    metaTitle.length > 49 ? metaTitle : metaTitle + " | XXF Tools";
+    brandedTitle.length <= 60 && !metaTitle.includes(brand)
+      ? brandedTitle
+      : metaTitle;
   const guideSummary =
     lang === "en"
       ? {
@@ -247,13 +251,13 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [urlId, jsonId, "url-query-builder", "base64url"].includes(r.slug))))}` : `<a href="${root}/">← XXF Tools</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [urlId, jsonId, "url-query-builder", "base64url"].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
         "@type": "BreadcrumbList",
         itemListElement: [
-          ["XXF Tools", origin + root + "/"],
+          [brand, origin + root + "/"],
           [nav["/" + item.kind + "/"], origin + root + "/" + item.kind + "/"],
           [title, url],
         ].map(([name, item], i) => ({

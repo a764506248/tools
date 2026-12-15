@@ -50,6 +50,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const res = await fetch(url);
     assert.equal(res.status, 200, url);
     const html = await res.text();
+    assert.doesNotMatch(html, /xxf/i, url);
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.equal(html.match(/hreflang=/g)?.length, 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
