@@ -1,3 +1,4 @@
+import { shareTools } from "./sharing.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const storage = {
@@ -139,8 +140,9 @@ if (query) {
 }
 const work = $("#work");
 if (work) {
-  const editor =
-    work.dataset.tool === "qr-code-generator"
+  const editor = shareTools.includes(work.dataset.tool)
+    ? import("./share-client.js")
+    : work.dataset.tool === "qr-code-generator"
       ? import("./qr-generator.js")
       : import("./workspace.js");
   editor.then((m) => m.setup(work, t, $));

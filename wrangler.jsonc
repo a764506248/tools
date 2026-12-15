@@ -4,6 +4,15 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "IMAGES" }],
+  "ratelimits": [
+    {
+      "name": "BURST",
+      "namespace_id": "4562487",
+      "simple": { "limit": 12, "period": 10 },
+    },
+  ],
+  "triggers": { "crons": ["5 16 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

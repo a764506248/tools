@@ -25,6 +25,37 @@ async function readCode(png) {
     .toBuffer({ resolveWithObject: true });
   return jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
 }
+async function checkPublishing(id) {
+  const upload = id === "image-hosting";
+  const destination = "https://example.org/new?q=tea&sort=date#reviews";
+  if (upload) await p.setInputFiles("#picture", image);
+  else await p.fill("#destination", destination);
+  await p.click("#publish button");
+  const a = p.locator("#published-url");
+  await a.waitFor({ state: "visible" });
+  const publicUrl = await a.getAttribute("href");
+  const response = await fetch(publicUrl, { redirect: "manual" });
+  if (upload) {
+    assert.equal(response.status, 200);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), image.buffer);
+  } else {
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), destination);
+    await p.waitForSelector("#share-qr:visible");
+    assert.equal(
+      await readCode(await p.locator("#share-qr").screenshot()),
+      publicUrl,
+    );
+  }
+  await p.reload();
+  await p.click("#history summary");
+  await p.click("#history button:first-child");
+  assert.equal(await a.getAttribute("href"), publicUrl);
+  p.once("dialog", (dialog) => dialog.accept());
+  await p.click("#remove-share");
+  await p.waitForSelector("#published", { state: "hidden" });
+  assert.equal((await fetch(publicUrl, { redirect: "manual" })).status, 404);
+}
 async function checkLiveQR() {
   const canvas = p.locator("#preview canvas");
   const input = p.locator("#input");
@@ -80,7 +111,7 @@ try {
   await p.click("#favorites");
   assert.equal(await p.locator(".tool:visible").count(), 1);
   await p.click("[data-filter=image]");
-  assert.equal(await p.locator(".tool:visible").count(), 4);
+  assert.equal(await p.locator(".tool:visible").count(), 5);
   await p.click("summary");
   await p.click(".language [lang=zh-Hans]");
   assert.equal(await p.locator("html").getAttribute("lang"), "zh-Hans");
@@ -91,6 +122,11 @@ try {
     const id = line.split("|")[0];
     try {
       await p.goto(url + "/tools/" + id + "/");
+      if (["url-shortener", "image-hosting"].includes(id)) {
+        await checkPublishing(id);
+        console.log(id, "Published, retrieved, reopened and removed");
+        continue;
+      }
       if (id === "qr-code-generator") {
         await checkLiveQR();
         console.log(id, "Live preview and downloaded PNG decoded");

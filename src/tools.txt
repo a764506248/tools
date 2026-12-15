@@ -38,3 +38,5 @@ photo-collage-maker|image|LayoutPanelTop|Photo Collage Maker|图片拼接|写真
 m3u8-player|video|CirclePlay|M3U8 Video Player|M3U8 视频播放器|M3U8 動画再生|Play a public HLS playlist directly from its host.|从视频源站直接播放公开的 HLS 播放列表。|配信元から公開 HLS プレイリストを再生します。|play m3u8 link online
 video-to-m3u8|video|Film|Video to M3U8|视频转 M3U8|動画から M3U8|Package a local MP4 as an HLS playlist and segments.|将本地 MP4 封装成 HLS 播放列表和分片。|MP4 を HLS プレイリストとセグメントに分けます。|mp4 to m3u8 converter
 redirect-checker|frontend|Signpost|Redirect Checker|跳转检查|リダイレクト確認|Check the final URL when the destination allows browser access.|在目标允许跨域访问时检查最终网址。|ブラウザからのアクセスが許可された場合に最終 URL を確認します。|check final redirect url
+url-shortener|encoding|Link2|URL Shortener|短链接生成器|短縮 URL 作成|Create a short link and a QR code for a public web address.|把长网址变成可分享的短链接，同时生成二维码。|長い公開 URL から短縮リンクと QR コードを作成します。|short url,free link shortener,shorten url with qr code,短网址,短链
+image-hosting|image|ImageUp|Image Hosting|图片上传与图床|画像アップロード|Upload a JPG, PNG or WebP and get a public image URL or Markdown link.|上传 JPG、PNG 或 WebP 图片，生成公开直链和 Markdown 引用。|JPG、PNG、WebP をアップロードし、公開 URL と Markdown を取得します。|upload image to url,free image hosting,direct image link,图床,图片直链

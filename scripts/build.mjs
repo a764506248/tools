@@ -1,3 +1,4 @@
+import { sharingSchema } from "../src/sharing.js";
 import { readHandbook } from "../src/handbook.js";
 import { targets } from "../src/topics.js";
 import sharp from "sharp";
@@ -106,6 +107,7 @@ for (const [k, path] of keywords)
       [k, path, ...(metrics[k] || [null, null])].map(quote).join(",") +
       ");",
   );
+sql.push(...sharingSchema.map((q) => q + ";"));
 fs.writeFileSync("generated/catalog.sql", sql.join("\n"));
 fs.writeFileSync(
   "generated/keywords.csv",
@@ -205,6 +207,7 @@ const { createHash } = await import("node:crypto");
 const version = createHash("sha256").update(sql.join("\n")).digest("hex");
 const seed = [
   ...sql.slice(0, 2),
+  ...sharingSchema,
   "CREATE TABLE IF NOT EXISTS xxf_metadata (id INTEGER PRIMARY KEY, version TEXT NOT NULL)",
 ];
 for (const table of ["xxf_pages", "xxf_keywords"]) {

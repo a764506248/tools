@@ -1,3 +1,6 @@
+import { shareTools } from "./sharing.js";
+import { shareEditor } from "./share-editor.js";
+import { handleSharing, quotaDay } from "./share-api.js";
 import { handbook } from "./handbook.js";
 import { urlId, jsonId, featuredEditor } from "./featured.js";
 import {
@@ -87,9 +90,9 @@ function render(origin, lang, path, rows) {
       "URL パラメータを変換し、JSON の整形と構文確認をブラウザで行います。",
     ),
     "/tools/": l(
-      "Search all 40 online browser tools for JSON, URLs, data conversion, images and HLS video. Filter by category or save your favorites.",
-      "搜索 40 个在线工具，按分类筛选、收藏常用工具。",
-      "40 個のツールを検索し、分類やお気に入りで絞り込めます。",
+      "Search all 42 online browser tools for JSON, URLs, data conversion, images and HLS video. Filter by category or save your favorites.",
+      "搜索 42 个在线工具，按分类筛选、收藏常用工具。",
+      "42 個のツールを検索し、分類やお気に入りで絞り込めます。",
     ),
     "/guides/": l(
       "Browse examples for URL encoding, JSON validation, QR codes and HLS files. Follow each guide with a matching tool to check your own data.",
@@ -117,6 +120,9 @@ function render(origin, lang, path, rows) {
         ? "URL Encoder & JSON Formatter Online"
         : target?.title ||
           {
+            "url-shortener": "URL Shortener – Create a Short Link and QR Code",
+            "image-hosting":
+              "Free Image Hosting – Upload Images for Direct Links",
             "jwt-decoder":
               "JWT Reader – Decode Headers, Payloads and UTC Dates",
             "qr-code-decoder":
@@ -283,22 +289,27 @@ function render(origin, lang, path, rows) {
     "此工具会从浏览器直接请求你填写的地址。",
     "入力したアドレスにブラウザから接続します。",
   );
+  const shareNote = l(
+    "Public service. Daily limits apply separately to your IP and browser fingerprint, resetting at midnight UTC+8.",
+    "公开分享服务。IP 和浏览器指纹分别限额，任一用完即暂停创建，每天北京时间零点重置。",
+    "公開サービスです。IP とブラウザ指紋のどちらかが上限になると UTC+8 の午前0時まで作成できません。",
+  );
   const privacy = l(
-    "Text and files are processed on your device. The video player and redirect checker contact the address you enter. Only the public catalog, guides and search phrases are stored in D1. Favorites and display preferences stay in this browser.",
-    "文本和文件在本机处理。视频播放器和跳转检查会直接请求你提供的网址。D1 只保存公开工具目录、指南及关键词，收藏和显示偏好保存在当前浏览器。",
-    "テキストやファイルは端末で処理します。動画プレーヤーとリダイレクト確認は入力した URL に接続します。D1 には公開カタログ、ガイド、検索キーワードを保存します。お気に入りと表示設定はこのブラウザに保存します。",
+    "Most tools run on your device. The video player and redirect checker contact the address you enter. Short links save destinations in D1. Image hosting stores original files in R2 and metadata in D1 without an automatic expiry. Links and images are public to anyone who has their address. When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.",
+    "多数工具在本地运行。视频播放和跳转检查会请求目标地址。短链接会把目标网址保存到 D1，图床会将原图长期保存至 R2，文件信息存入 D1，持有链接的人都能访问。发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。",
+    "多くの処理は端末内で行います。動画と転送確認は指定先に接続します。短縮先は D1、公開画像は R2、画像情報は D1 に期限なしで保存します。公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。",
   );
   const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
   let body = "";
   if (home) {
     body = `<div class="hero">
 <div class="orbit" aria-hidden="true">${["qr-code-generator", "json-formatter", "url-encoder-decoder", "color-converter"].map((id) => tile(findTool(id))).join("")}</div>
-<div class="eyebrow">${icon("Zap", 15)}${l("40 free tools · No sign-up", "40 款免费工具 · 无需注册", "無料のツール 40 選 · 登録不要")}</div>
+<div class="eyebrow">${icon("Zap", 15)}${l("42 free tools · No sign-up", "42 款免费工具 · 无需注册", "無料のツール 42 選 · 登録不要")}</div>
 <h1>${l("URL Encoder &amp; ", "URL 编码与 ", "URL 変換と ")}<span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}</span></h1>
 <p>${l("Encode links, inspect data and convert files right in your browser.", "编码网址、检查数据、转换文件，打开浏览器就能用。", "URL の変換、データの確認、ファイル変換をブラウザで。")}</p>
 <form class="search" role="search" action="${root}/tools/">${icon("Search", 21)}<input type="search" id="home-search" name="q" placeholder="${search}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd><button aria-label="${l("Search", "搜索", "検索")}">${icon("ArrowRight", 20)}</button></form>
 </div>
-<div class="home-links"><h2>${l("Featured tools", "精选工具", "おすすめツール")}</h2><a href="${root}/tools/">${l("All 40 tools", "全部 40 款工具", "全 40 ツール")} ${icon("ArrowRight", 16)}</a></div>
+<div class="home-links"><h2>${l("Featured tools", "精选工具", "おすすめツール")}</h2><a href="${root}/tools/">${l("All 42 tools", "全部 42 款工具", "全 42 ツール")} ${icon("ArrowRight", 16)}</a></div>
 <div class="spotlights">${[urlId, jsonId]
       .map((id) => {
         const r = findTool(id),
@@ -308,7 +319,7 @@ function render(origin, lang, path, rows) {
 <div class="demo"><code>${urlTool ? "A+B &amp; C" : '{"id":42}'}</code>${icon("ArrowRight", 17)}<code>${urlTool ? "A%2BB%20%26%20C" : '{<br>  "id": 42<br>}'}</code></div></a>`;
       })
       .join("")}</div>
-${section(l("More developer tools", "更多开发工具", "開発ツール"), guideList(secondary.map(findTool)))}
+${section(l("More developer tools", "更多开发工具", "開発ツール"), guideList([...shareTools, ...secondary].map(findTool)))}
 ${section(l("URL encoding and JSON guides", "URL 编码与 JSON 指南", "URL と JSON ガイド"), guideList(guides.filter((g) => [urlId, jsonId, "json-validator", "url-query-builder", "url-parser"].includes(g.related))))}
 ${
   lang === "en"
@@ -335,6 +346,7 @@ ${grid(tools)}
 <div hidden id="empty"><p>${l("No tools here yet. Try a different filter or use the star to save a tool.", "暂无工具。可切换筛选条件，或点击星标收藏工具。", "条件を変えるか、星を押してツールを保存してください。")}</p><button class="primary" id="reset">${l("Reset filters", "重置筛选", "絞り込みを解除")}</button></div></div>
 `;
   } else if (item?.kind === "tools") {
+    const sharing = shareTools.includes(item.slug);
     const matches = guides.filter((g) => g.related === item.slug);
     const next = findTool(item.related);
     const related = [
@@ -368,7 +380,7 @@ ${grid(tools)}
               )
             : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
-<div id="work" data-tool="${item.slug}">${featuredEditor(item.slug, l, icon)}</div><p class="note">${icon("Lock", 15)}${["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
+<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
 ${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
 ${matches.length ? section(nav["/guides/"], guideList(matches)) : ""}`;
   } else if (item) {
@@ -388,7 +400,7 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [urlId, jsonId, "url-query-builder", "base64url"].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...shareTools, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
@@ -449,11 +461,19 @@ ${section(
 }
 
 export default {
+  async scheduled(event, env) {
+    await ensureCatalog(env.DB);
+    await env.DB.prepare("DELETE FROM share_usage WHERE day < ?")
+      .bind(quotaDay(event.scheduledTime))
+      .run();
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     const origin = env.SITE_ORIGIN
       ? new URL(env.SITE_ORIGIN).origin
       : url.origin;
+    if (/^\/(?:api|s|i)\//.test(url.pathname))
+      return handleSharing(req, env, origin, ensureCatalog);
     if (!["GET", "HEAD"].includes(req.method))
       return new Response(null, { status: 405 });
     const respond = (text, type, status = 200) =>

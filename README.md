@@ -1,6 +1,6 @@
 # tools
 
-Browser Tools 是一个基于 Cloudflare Workers、静态资源和 D1 的三语工具站。工具目录、指南和 SEO 元数据由 Worker 直接渲染，编辑器和媒体处理在浏览器内运行。
+Browser Tools 是一个基于 Cloudflare Workers、静态资源、R2 和 D1 的三语工具站。工具目录、指南和 SEO 元数据由 Worker 直接渲染，编辑器和媒体处理在浏览器内运行。
 
 ## 通过 GitHub 部署
 
@@ -15,10 +15,13 @@ Browser Tools 是一个基于 Cloudflare Workers、静态资源和 D1 的三语�
 | 部署命令 | `npx wrangler deploy` |
 | Node.js | 24，已提供 `.node-version` |
 | D1 绑定 | `DB`，目标 ID 在 `wrangler.jsonc` |
+| R2 绑定 | `IMAGES`，账户须已启用 R2，构建令牌须有创建或绑定桶的权限 |
+| Workers Rate Limiting | `BURST`，每 IP 每 10 秒 12 次写操作，命名空间 4562487 |
+| 定时清理 | 每天 UTC 16:05 清理过期限额记录 |
 
 部署账户需要有权访问 `c326f705-a5f8-4279-9ef7-0cae2239c1b8` 对应的 D1 数据库。仓库不需要保存 API 令牌。若项目名已被使用，请同时调整控制台与配置文件中的名称。
 
-首次页面请求会通过绑定执行一批建表和写入语句。只使用 `xxf_pages`、`xxf_keywords` 和 `xxf_metadata` 三张表。仓库内容是数据源，构建时生成版本摘要，版本变化时再次写入同名记录。删除或改名需单独清理旧记录。预览分支请绑定独立测试库，避免影响正式数据。
+首次页面请求会通过绑定执行一批建表和写入语句。目录使用 `xxf_pages`、`xxf_keywords` 和 `xxf_metadata`，公开服务另用 `shares`、`share_usage` 和 `share_key`。仓库内容是数据源，构建时生成版本摘要，版本变化时再次写入同名记录。删除或改名需单独清理旧记录。预览分支请绑定独立测试库，避免影响正式数据。
 
 部署后访问首页、`/zh/`、`/ja/`、`/robots.txt` 和 `/sitemap.xml`。在 D1 控制台执行以下查询可核对数据。
 
@@ -27,9 +30,23 @@ SELECT locale, kind, COUNT(*) FROM xxf_pages GROUP BY locale, kind;
 SELECT COUNT(*) FROM xxf_keywords;
 ```
 
+## 短链接与图床
+
+- `/tools/url-shortener/` 创建公开短链和二维码。仅接受带公开域名的 HTTP 或 HTTPS 网址，不允许带用户名和密码、裸 IP、常见本地域名或本站短链接嵌套。接口只解析并保存目标网址，不代表对目标网站内容作了审核。访问 `/s/{code}` 返回 302。
+- `/tools/image-hosting/` 通过文件选择、粘贴或拖放预览，点击上传才会公开。每张上限 5 MiB（5,242,880 字节），最多 4000 万像素。Worker 检查 JPG、PNG、WebP 文件头、类型和尺寸，原文件存入 R2，保留原始元数据。访问 `/i/{code}.{ext}` 返回原图，图片最多缓存 5 分钟。上传内容与短链均不设自动过期时间。仅分享有权公开的内容。
+- 已在 Wrangler 配置中使用 [R2 自动配置](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning)。首次部署后在 Cloudflare 后台检查 IMAGES 绑定，并在后续部署保持同一个桶。若已有专用桶，可在 r2_buckets 条目中指定 bucket_name。桶本身保持私有，通过 Worker 提供公开图片。不要为此桶设置自动删除规则。建议在正式域名和绑定确认后再分发链接，并安排存储用量提醒与内容举报处理。
+- 显式发布时浏览器提交由浏览器版本、语言、时区、屏幕和设备特征计算的 SHA-256 摘要。Worker 从 [CF-Connecting-IP](https://developers.cloudflare.com/fundamentals/reference/http-request-headers/#cf-connecting-ip) 获取 IP，两者分开按日做 HMAC 后保存。D1 首次建表时生成随机密钥，重新部署不会覆盖。应用的限额表不保存明文 IP 或原始特征。相似设备可能共用一个指纹，共用出口的不同浏览器会共用 IP 额度。
+- 每个 IP 和每个指纹分别限制每日 50 个短链、20 张图，任一达到上限就返回 HTTP 429 与 Retry-After。每日北京时间零点切换，访问与删除不占创建额度，删除也不返还额度。使用 [D1 事务批处理](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch) 串行登记配额和发布记录，R2 返回上传失败时回滚本次记录。另配 [Workers 短时限流](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)，按节点近似控制写请求，不作为每日计数来源。指纹可变，无法完全防止分布式滥用。
+- 本机最近记录分别保留最新 100 个短链和 100 张图片的管理密钥，密钥仅用于删除。清除站点数据、超过保留条数或换浏览器时无法从该浏览器管理旧链接。D1 只保存密钥摘要。公开资源不进入站点地图。
+- 如收到违规内容举报，在 D1 查询并核对 `shares` 中的 code 后，可执行以下语句单独停用。替换参数为路径中不含扩展名的实际短码。停用后如需永久删除图片，还要在 R2 中移除同名对象。不要清空整个数据库或存储桶。
+
+```sql
+UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
+```
+
 ## 内容与搜索
 
-- 每个语言版本包括 40 个工具、21 篇指南及首页、工具目录、指南目录、更新、关于共 66 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
+- 每个语言版本包括 42 个工具、21 篇指南及首页、工具目录、指南目录、更新、关于共 68 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
 - `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。只有四个种子词有提供的搜索量和 CPC，其他字段留空。
 - 绑定正式域名后，可在 Wrangler 的 `vars` 中设置 `SITE_ORIGIN` 为带协议的主域名。默认使用访问域名。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
 
@@ -61,8 +78,8 @@ npm run dev
 
 ## 功能边界
 
-输入内容不会保存到 D1。收藏、显示方式和主题保存在浏览器。JWT 阅读仅解析数据，不验证签名。跳转检查采用浏览器 HEAD 请求，仅显示允许跨域访问的最终响应。视频播放直接请求源站。MP4 转 HLS 使用按需加载的 FFmpeg WASM 重新封装，建议使用 H.264/AAC 视频。图片压缩每次处理一张，拼图支持最多 16 张。超大文件的处理能力取决于浏览器内存。
+除用户主动发布短链接或上传图片之外，工具不向 D1 写入输入内容。收藏、显示方式和主题保存在浏览器。JWT 阅读仅解析数据，不验证签名。跳转检查采用浏览器 HEAD 请求，仅显示允许跨域访问的最终响应。视频播放直接请求源站。MP4 转 HLS 使用按需加载的 FFmpeg WASM 重新封装，建议使用 H.264/AAC 视频。图片压缩每次处理一张，拼图支持最多 16 张。超大文件的处理能力取决于浏览器内存。
 
 ## 使用 claude-seo 复查
 
-启动本地站点后，将 `CLAUDE_SEO_BIN` 指向已配置的 claude-seo 启动器，再运行 `npm run seo:check`。也可以用 `npm run seo:check -- https://your-domain.example` 检查已部署的主域名。脚本检查全部 40 个英文工具页以及首页、工具目录和两篇指南，将静态 HTML、响应头和检查结果保存在 `generated/seo/`。汇总见 `report.md`。页面检查不包含实际搜索排名。
+启动本地站点后，将 `CLAUDE_SEO_BIN` 指向已配置的 claude-seo 启动器，再运行 `npm run seo:check`。也可以用 `npm run seo:check -- https://your-domain.example` 检查已部署的主域名。脚本检查全部 42 个英文工具页以及首页、工具目录和两篇指南，将静态 HTML、响应头和检查结果保存在 `generated/seo/`。汇总见 `report.md`。页面检查不包含实际搜索排名。

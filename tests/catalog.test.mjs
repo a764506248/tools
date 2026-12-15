@@ -43,7 +43,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   const fetch = (path) => worker.fetch(new Request(new URL(path, origin)), env);
   const xml = await (await fetch("/sitemap.xml")).text();
   const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
-  assert.equal(new Set(urls).size, 198);
+  assert.equal(new Set(urls).size, 204);
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -146,8 +146,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.ok(urls.includes(origin + href), href);
     }
   }
-  assert.equal(intros.size, 120);
-  assert.equal(questions.size, 240);
+  assert.equal(intros.size, 126);
+  assert.equal(questions.size, 252);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -176,7 +176,7 @@ test("text converters accept samples", async () => {
     const [id, category] = row.split("|");
     if (
       ["image", "video"].includes(category) ||
-      ["regex-tester", "redirect-checker"].includes(id)
+      ["regex-tester", "redirect-checker", "url-shortener"].includes(id)
     )
       continue;
     const result = await convert(id, sampleFor(id), {
