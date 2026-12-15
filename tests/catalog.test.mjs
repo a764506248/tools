@@ -85,6 +85,24 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.equal(html.match(/hreflang=/g)?.length, 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
+    if (url === origin + "/tools/json-formatter/") {
+      assert.equal(title, "JSON Formatter &amp; Validator Online");
+      assert.ok(html.includes("<h1>JSON Formatter &amp; Validator</h1>"));
+      const description = html.match(
+        /<meta name="description" content="([^"]+)"/,
+      )[1];
+      const keywords = html.match(/<meta name="keywords" content="([^"]+)"/)[1];
+      assert.ok(
+        description.length <= 160 && description.includes("line and column"),
+      );
+      assert.ok(keywords.length <= 100 && keywords.includes("JSON Beautifier"));
+      for (const field of ['property="og', 'name="twitter']) {
+        assert.ok(html.includes(`${field}:title" content="${title}"`));
+        assert.ok(
+          html.includes(`${field}:description" content="${description}"`),
+        );
+      }
+    }
     assert.ok(!titles.has(title), title);
     titles.add(title);
     assert.ok(html.includes('property="og:url" content="' + url + '"'));

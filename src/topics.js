@@ -24,9 +24,13 @@ export const targets = {
     ],
   },
   [jsonId]: {
-    title: "JSON Formatter Online – Beautify & Validate JSON",
+    heading: "JSON Formatter & Validator",
+    title: "JSON Formatter & Validator Online",
+    appendBrand: false,
     description:
-      "Pretty print JSON with spaces or tabs, spot syntax errors by line and column, and minify JSON without rounding large IDs. Open a local file or paste text.",
+      "Beautify and validate JSON online. Find syntax errors by line and column, minify JSON and preserve large integers.",
+    metaKeywords:
+      "JSON Formatter, JSON Validator, Pretty Print JSON, Debug JSON, JSON Beautifier, Validate JSON",
     terms: [
       "json formatter",
       "json-formatter",
@@ -37,6 +41,11 @@ export const targets = {
       "pretty print json",
       "pretty print json with tabs",
       "json formatter and validator",
+      "json formatter & validator",
+      "json pretty printer",
+      "beautify json",
+      "debug json",
+      "json format",
       "format json file online",
       "format json without losing precision",
     ],
@@ -51,7 +60,12 @@ export const targets = {
     title: "JSON Validator – Check Syntax and Data Types",
     description:
       "Validate JSON syntax, check the root type and count top-level fields. Test arrays, objects and scalar values before using them in an application.",
-    terms: ["validate json", "validation json", "json syntax checker"],
+    terms: [
+      "validate json",
+      "validation json",
+      "json syntax checker",
+      "json validator",
+    ],
     example: [
       "What does valid JSON tell you?",
       '{"active":"false"}',

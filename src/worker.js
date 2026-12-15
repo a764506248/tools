@@ -77,13 +77,14 @@ function render(origin, lang, path, rows) {
     );
   const entry = item?.kind === "tools" ? JSON.parse(item.example) : null;
   const target = targets[item?.slug];
+  const englishTarget = lang === "en" ? target : null;
   const title = home
     ? l(
         "JSON Formatter & URL Encoder",
         "JSON 格式化与 URL 编码",
         "JSON 整形と URL 変換",
       )
-    : item?.title || nav[path] || "404";
+    : englishTarget?.heading || item?.title || nav[path] || "404";
   const descriptions = {
     "/": l(
       "Format JSON, check syntax errors and encode or decode URL parameters with free browser tools. Try working examples and keep your data on your device.",
@@ -112,9 +113,10 @@ function render(origin, lang, path, rows) {
     ),
   };
   const desc =
-    lang === "en" && target
-      ? target.description
-      : descriptions[path] || item?.description || title;
+    englishTarget?.description ||
+    descriptions[path] ||
+    item?.description ||
+    title;
   const metaTitle =
     (lang === "en"
       ? home
@@ -156,9 +158,14 @@ function render(origin, lang, path, rows) {
       : null) || title;
   const brandedTitle = `${metaTitle} | ${brand}`;
   const titleTag =
-    brandedTitle.length <= 60 && !metaTitle.includes(brand)
+    englishTarget?.appendBrand !== false &&
+    brandedTitle.length <= 60 &&
+    !metaTitle.includes(brand)
       ? brandedTitle
       : metaTitle;
+  const keywordsTag = englishTarget?.metaKeywords
+    ? `<meta name="keywords" content="${esc(englishTarget.metaKeywords)}">`
+    : "";
   const guideSummary =
     lang === "en"
       ? {
@@ -495,7 +502,7 @@ ${section(
         }
       : {}),
   };
-  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${origin}/share.png"><link rel="canonical" href="${url}">${Object.keys(
+  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${origin}/share.png"><link rel="canonical" href="${url}">${Object.keys(
     tags,
   )
     .map(
