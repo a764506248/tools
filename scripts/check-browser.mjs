@@ -33,14 +33,7 @@ async function waitOutput(expected) {
     expected,
   );
 }
-async function checkPublishing(id, home = false) {
-  const shortcut = '[data-share="' + id + '"]';
-  const draft = '{"draft":true}';
-  if (home) {
-    await p.fill("#input", draft);
-    await p.click(shortcut);
-    await p.waitForSelector("#quick-share[open]");
-  }
+async function checkPublishing(id) {
   const upload = id === "image-hosting";
   const destination = "https://example.org/new?q=tea&sort=date#reviews";
   if (upload) await p.setInputFiles("#picture", image);
@@ -62,26 +55,13 @@ async function checkPublishing(id, home = false) {
       publicUrl,
     );
   }
-  if (home) {
-    await p.keyboard.press("Escape");
-    assert.equal(await p.inputValue("#input"), draft);
-    await p.click(
-      upload ? '[data-share="url-shortener"]' : '[data-share="image-hosting"]',
-    );
-    assert.equal(await p.locator("#published").isVisible(), false);
-    await p.click(".share-heading button");
-    await p.click(shortcut);
-    assert.equal(await a.getAttribute("href"), publicUrl);
-  }
   await p.reload();
-  if (home) await p.click(shortcut);
   await p.click("#history summary");
   await p.click("#history button:first-child");
   assert.equal(await a.getAttribute("href"), publicUrl);
   p.once("dialog", (dialog) => dialog.accept());
   await p.click("#remove-share");
   await p.waitForSelector("#published", { state: "hidden" });
-  if (home) await p.click(".share-heading button");
   assert.equal((await fetch(publicUrl, { redirect: "manual" })).status, 404);
 }
 async function checkLiveQR() {
@@ -193,9 +173,12 @@ async function checkHomeJSON() {
 try {
   await p.goto(url);
   await checkHomeJSON();
-  for (const id of ["url-shortener", "image-hosting"]) {
-    await checkPublishing(id, true);
-    console.log("Homepage", id, "published, retrieved, reopened and removed");
+  const cards = p.locator(".landing .guides").first().locator("a");
+  for (const [index, id] of ["url-shortener", "image-hosting"].entries()) {
+    await cards.nth(index).click();
+    await p.waitForURL(url + "/tools/" + id + "/");
+    await p.waitForSelector("#publish");
+    await p.goBack();
   }
   await p.fill("#home-search", "qr code");
   await p.press("#home-search", "Enter");

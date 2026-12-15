@@ -136,12 +136,18 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const title = html.match(/<title>(.*?)<\/title>/)[1];
     if (url === origin + prefix + "/") {
       assert.match(title, /JSON/);
-      for (const id of ["url-shortener", "image-hosting"]) {
-        assert.ok(
-          html.includes(`href="${prefix}/tools/${id}/" data-share="${id}"`),
-        );
-        assert.ok(footer.includes(`href="${prefix}/tools/${id}/"`));
-      }
+      assert.doesNotMatch(html, /data-share=|id="quick-share"/);
+      const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
+      const hrefs = [...shortcuts.matchAll(/<a href="([^"]+)"/g)].map(
+        (m) => m[1],
+      );
+      const services = ["url-shortener", "image-hosting"].map(
+        (id) => prefix + "/tools/" + id + "/",
+      );
+      assert.deepEqual(hrefs.slice(0, 2), services);
+      assert.equal(new Set(hrefs).size, hrefs.length);
+      for (const path of services)
+        assert.ok(footer.includes('href="' + path + '"'));
       assert.match(html, /class="json-desk"/);
       assert.match(html, /<textarea id="input"/);
       assert.match(html, /<pre id="output"/);

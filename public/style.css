@@ -2266,7 +2266,7 @@ textarea::placeholder {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .desk-head .search {
-    width: 262px;
+    width: 225px;
   }
   .desk-tools {
     gap: 8px;
@@ -2293,11 +2293,14 @@ textarea::placeholder {
   .desk-head {
     margin-top: 25px;
   }
+  .desk-head .search {
+    width: 200px;
+  }
 }
 @media (max-width: 760px) {
   .desk-head {
     display: block;
-    margin: 22px 0 9px;
+    margin: 22px 0 16px;
   }
   .desk-head h1 {
     font-size: clamp(23px, 6.6vw, 32px);
@@ -2410,101 +2413,5 @@ textarea::placeholder {
   .desk-import button,
   .indent select {
     font-size: 12px;
-  }
-}
-
-/* Home shortcuts share the publishing forms with the tool pages. */
-.desk-actions {
-  flex: none;
-}
-.quick-tools {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  position: relative;
-  margin-top: 7px;
-}
-.quick-tools a {
-  justify-content: center;
-}
-.quick-tools a,
-#quick-body > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
-  padding: 4px 0;
-}
-.quick-tools a:hover,
-#quick-body > a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.quick-tools:before {
-  content: "";
-  position: absolute;
-  top: calc(50% - 7px);
-  left: 50%;
-  height: 14px;
-  border-left: 1px solid var(--line);
-}
-#quick-share {
-  width: min(740px, 94%);
-  max-height: 90dvh;
-  overscroll-behavior: contain;
-  padding: 0 22px 20px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: 0 20px 90px #081f5550;
-}
-#quick-share::backdrop {
-  background: #04183469;
-}
-.share-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--panel);
-  padding: 18px 6px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.share-heading h2 {
-  margin: 0;
-  font-size: 22px;
-}
-.share-heading button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--sub);
-}
-.share-heading button:hover {
-  color: var(--accent);
-}
-@media (max-width: 760px) {
-  .quick-tools {
-    margin-top: 4px;
-  }
-  .quick-tools a {
-    min-height: 36px;
-  }
-
-  #quick-share {
-    padding: 0 14px 16px;
-  }
-  .share-heading {
-    padding: 12px 0;
-  }
-  .share-heading h2 {
-    font-size: 19px;
   }
 }

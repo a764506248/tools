@@ -372,15 +372,14 @@ function render(origin, lang, path, rows) {
   let body = "";
   if (home) {
     const shortcuts = [
+      ...shareTools,
       urlId,
       "json-diff",
       "json-to-csv",
       "json-to-typescript",
-      ...shareTools,
       "qr-code-generator",
       "jwt-decoder",
     ];
-    const quickTools = shareTools.map(findTool);
     const guideIds = [
       "json-formatter-online-nested-arrays",
       "json-formatter-and-validator-errors",
@@ -394,12 +393,10 @@ function render(origin, lang, path, rows) {
     body = `<div class="desk-head">
       <div><h1>${esc(title)}</h1>
       <p>${l("Paste JSON or drop a file to format, validate or minify it instantly.", "粘贴 JSON 或拖入文件，实时格式化、校验或压缩。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮できます。")}</p></div>
-      <div class="desk-actions"><form class="search" role="search" action="${root}/tools/">
+      <form class="search" role="search" action="${root}/tools/">
         <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
         <input type="search" id="home-search" name="q" placeholder="${l("Search 42 tools…", "搜索 42 款工具…", "42 のツールを検索…")}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
       </form>
-      <div class="quick-tools">${quickTools.map(({ slug, path, icon: symbol }) => `<a href="${root + path}" data-share="${slug}" aria-haspopup="dialog" aria-controls="quick-share">${icon(symbol, 16)}${slug === "url-shortener" ? l("URL Shortener", "生成短链", "短縮 URL") : l("Image Hosting", "图床上传", "画像アップロード")}</a>`).join("")}</div>
-      </div>
     </div>
     ${homeEditor(l, icon)}
     ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", l("All 42 tools", "全部 42 款工具", "全 42 ツール"))}
@@ -422,14 +419,7 @@ function render(origin, lang, path, rows) {
         .map(findTool)
         .map((r) => `<a href="${root + r.path}">${esc(r.title)}</a>`)
         .join("")}</p>
-    </section>
-    <dialog id="quick-share" aria-labelledby="quick-title">
-      <div class="share-heading"><h2 id="quick-title"></h2>
-        <button type="button" aria-label="${l("Close", "关闭", "閉じる")}">${icon("X", 20)}</button>
-      </div>
-      <div id="quick-body"></div>
-    </dialog>
-    ${quickTools.map(({ slug, title }) => `<template id="quick-${slug}" data-title="${esc(title)}">${shareEditor(slug, l, icon)}</template>`).join("")}`;
+    </section>`;
   } else if (path === "/tools/") {
     body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)

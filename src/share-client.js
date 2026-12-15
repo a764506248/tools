@@ -21,7 +21,7 @@ async function browserDigest() {
   ).join("");
 }
 
-export function setup(el, t, $, pasteTarget = document) {
+export function setup(el, t, $) {
   const kind = $(".share-editor").dataset.kind,
     image = kind === "images";
   const form = $("#publish"),
@@ -223,8 +223,7 @@ export function setup(el, t, $, pasteTarget = document) {
       zone.classList.remove("drag");
       choose(e.dataTransfer.files[0]);
     };
-    pasteTarget.addEventListener("paste", (e) => {
-      if (!el.isConnected) return;
+    document.addEventListener("paste", (e) => {
       if (e.clipboardData.files.length) choose(e.clipboardData.files[0]);
     });
   } else $("#destination").oninput = changed;
