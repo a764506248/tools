@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
 import { formatterGuides } from "../src/formatter-guides.js";
@@ -43,8 +44,55 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     },
   };
   const fetch = (path) => worker.fetch(new Request(new URL(path, origin)), env);
-  const xml = await (await fetch("/sitemap.xml")).text();
-  const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
+  const parser = new XMLParser();
+  const readMap = async (path) => {
+    const res = await fetch(path);
+    assert.equal(res.status, 200, path);
+    assert.match(res.headers.get("content-type"), /^application\/xml/);
+    const xml = await res.text();
+    assert.equal(XMLValidator.validate(xml), true, path);
+    return parser.parse(xml);
+  };
+  const robots = await (await fetch("/robots.txt")).text();
+  assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml"));
+  const index = await readMap("/sitemap.xml");
+  const maps = index.sitemapindex.sitemap.map((m) => m.loc);
+  assert.equal(maps.length, 9);
+  assert.equal(new Set(maps).size, 9);
+  const urls = [];
+  for (const lang of ["en", "zh", "ja"]) {
+    const root = origin + (lang === "en" ? "" : "/" + lang);
+    for (const [kind, n] of Object.entries({
+      pages: 5,
+      tools: 42,
+      guides: 31,
+    })) {
+      const map = origin + `/sitemap-${lang}-${kind}.xml`;
+      assert.ok(maps.includes(map), map);
+      const child = await readMap(map);
+      const locations = child.urlset.url.map((r) => r.loc);
+      assert.equal(locations.length, n, map);
+      if (kind === "pages")
+        assert.deepEqual(
+          locations,
+          ["/", "/tools/", "/guides/", "/about/", "/updates/"].map(
+            (path) => root + path,
+          ),
+        );
+      else
+        for (const loc of locations) {
+          assert.ok(loc.startsWith(root + "/" + kind + "/"), loc);
+          assert.match(
+            loc.slice(root.length),
+            /^\/(tools|guides)\/[a-z0-9-]+\/$/,
+          );
+        }
+      urls.push(...locations);
+    }
+  }
+  assert.equal((await fetch("/sitemap-fr-tools.xml")).status, 404);
+  assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
+  assert.equal(urls.length, 234);
   assert.equal(new Set(urls).size, 234);
   const titles = new Set();
   const edges = new Map();

@@ -37,6 +37,28 @@ const esc = (value) =>
 const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
 const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/"];
+// Keep every file at the root so each sitemap can cover its localized URLs.
+const sitemaps = Object.keys(tags).flatMap((lang) =>
+  ["pages", "tools", "guides"].map((kind) => ({
+    lang,
+    kind,
+    path: `/sitemap-${lang}-${kind}.xml`,
+  })),
+);
+function sitemapXml(origin, paths, index = false) {
+  const root = index ? "sitemapindex" : "urlset";
+  const entry = index ? "sitemap" : "url";
+  const rows = paths.map(
+    (path) => `  <${entry}><loc>${esc(origin + path)}</loc></${entry}>`,
+  );
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+    ...rows,
+    `</${root}>`,
+    "",
+  ].join("\n");
+}
 const colors = {
   json: "purple",
   frontend: "peach",
@@ -556,21 +578,35 @@ export default {
         "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
         "text/plain",
       );
-    await ensureCatalog(env.DB);
-    if (url.pathname === "/sitemap.xml") {
-      const { results } = await env.DB.prepare(
-        "SELECT path FROM xxf_pages WHERE locale='en'",
-      ).all();
+    if (url.pathname === "/sitemap.xml")
       return respond(
-        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-          Object.keys(tags)
-            .flatMap((k) =>
-              [...pages, ...results.map((r) => r.path)].map(
-                (p) => "<url><loc>" + origin + prefix(k) + p + "</loc></url>",
-              ),
-            )
-            .join("") +
-          "</urlset>",
+        sitemapXml(
+          origin,
+          sitemaps.map((m) => m.path),
+          true,
+        ),
+        "application/xml",
+      );
+    const map = sitemaps.find((m) => m.path === url.pathname);
+    if (map) {
+      const { lang, kind } = map;
+      let paths = pages;
+      if (kind !== "pages") {
+        await ensureCatalog(env.DB);
+        const { results } = await env.DB.prepare(
+          "SELECT path FROM xxf_pages WHERE locale=? AND kind=? ORDER BY position, path",
+        )
+          .bind(lang, kind)
+          .all();
+        if (!results.length)
+          return respond("Catalog not initialized", "text/plain", 503);
+        paths = results.map((r) => r.path);
+      }
+      return respond(
+        sitemapXml(
+          origin,
+          paths.map((p) => prefix(lang) + p),
+        ),
         "application/xml",
       );
     }
@@ -582,6 +618,7 @@ export default {
         .replace(/^\/en\//, "/");
       return Response.redirect(url, 301);
     }
+    await ensureCatalog(env.DB);
     const lang = url.pathname.match(/^\/(ja|zh)\//)?.[1] || "en";
     const path = url.pathname.slice(prefix(lang).length);
     const { results } = await env.DB.prepare(

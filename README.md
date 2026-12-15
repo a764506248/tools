@@ -8,7 +8,7 @@ Browser Tools 是一个基于 Cloudflare Workers、静态资源、R2 和 D1 的�
 
 | 设置 | 值 |
 | --- | --- |
-| Worker 名称 | `xxf-browser-tools` |
+| Worker 名称 | `tools` |
 | 生产分支 | `main` |
 | 根目录 | 仓库根目录 |
 | 构建命令 | `npm run build` |
@@ -49,6 +49,18 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 - 每个语言版本包括 42 个工具、31 篇指南及首页、工具目录、指南目录、更新、关于共 78 页，三语共 234 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
 - `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。9 个种子词附有用户提供的预估搜索量和 CPC。5 个 JSON 词额外导出参考站的流量估算（reference_traffic），缺失的指标留空。这些估算与本站 GSC 点击量分开统计。
 - 绑定正式域名后，可在 Wrangler 的 `vars` 中设置 `SITE_ORIGIN` 为带协议的主域名。默认使用访问域名。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
+
+### 站点地图
+
+`/sitemap.xml` 是唯一的总索引，页脚和 robots.txt 都引用它。索引直接列出 9 个子地图，文件位于域名根目录，格式为 `/sitemap-{语言}-{类型}.xml`。语言为 en、zh、ja。英文页面保留原有的无前缀路径。
+
+| 子地图示例 | 内容 | 每种语言的网址数 |
+| --- | --- | ---: |
+| `/sitemap-en-pages.xml` | 首页、工具和指南目录、关于、更新 | 5 |
+| `/sitemap-en-tools.xml` | 工具详情 | 42 |
+| `/sitemap-en-guides.xml` | 指南正文 | 31 |
+
+子地图按语言和类型从对应目录生成。用户短链、图片直链、接口以及带参数的搜索结果不参与生成。切换域名后检查 robots.txt、索引、子地图和页面 canonical 的主机名是否一致。
 
 ### 搜索表现复盘
 
