@@ -99,8 +99,80 @@ async function checkLiveQR() {
   assert.equal(await canvas.isVisible(), false);
   assert.equal(await p.isDisabled("#download"), true);
 }
+async function checkHomeJSON() {
+  const output = (expected) =>
+    p.waitForFunction(
+      (value) => document.querySelector("#output").textContent === value,
+      expected,
+    );
+  await p.waitForSelector("#work[data-ready]");
+  await p.click("#input");
+  const source = '{"id":9007199254740993,"text":"<b>test</b>"}';
+  await p.keyboard.insertText(source);
+  assert.equal(await p.inputValue("#input"), source);
+  await output('{\n  "id": 9007199254740993,\n  "text": "<b>test</b>"\n}');
+  assert.equal(await p.locator("#output b").count(), 0);
+  await p.selectOption("#n", "tab");
+  await output('{\n\t"id": 9007199254740993,\n\t"text": "<b>test</b>"\n}');
+  await p.click("[data-mode=minify]");
+  await output(source);
+  const file = p.waitForEvent("download");
+  await p.click("#download");
+  assert.equal(fs.readFileSync(await (await file).path(), "utf8"), source);
+  await p.click("[data-mode=validate]");
+  await output("Valid JSON");
+  await p.fill("#input", "[1, // note\n]");
+  await p.waitForSelector("#repair");
+  assert.equal(await p.isDisabled("#copy"), true);
+  assert.match(await p.textContent("#json-state"), /Line 1, column/);
+  await p.click("#repair");
+  await output("Valid JSON");
+  assert.deepEqual(JSON.parse(await p.inputValue("#input")), [1]);
+  await p.click("#clear");
+  await output("");
+  assert.equal(await p.isDisabled("#download"), true);
+  await p.click("[data-mode=format]");
+  await p.setInputFiles("#json-file", {
+    name: "input.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("[4]"),
+  });
+  await output("[\n\t4\n]");
+  await p.locator("#input").evaluate((el) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(
+      new File(["[5]"], "input.json", { type: "application/json" }),
+    );
+    el.dispatchEvent(
+      new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  });
+  await output("[\n\t5\n]");
+  const target = "https://example.org/json-test";
+  let requests = 0;
+  await p.route(target, (route) => {
+    ++requests;
+    return route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "application/json",
+      body: "[6]",
+    });
+  });
+  await p.click("#load-url");
+  await p.fill("#json-url", "http://example.org/json-test");
+  await p.click("#fetch-url");
+  assert.match(await p.textContent("#url-error"), /HTTPS/);
+  await p.fill("#json-url", target);
+  assert.equal(requests, 0);
+  await p.click("#fetch-url");
+  await output("[\n\t6\n]");
+  assert.equal(requests, 1);
+  await p.unroute(target);
+  console.log("Homepage JSON editor passed");
+}
 try {
   await p.goto(url);
+  await checkHomeJSON();
   await p.fill("#home-search", "qr code");
   await p.press("#home-search", "Enter");
   await p.waitForSelector("#query");

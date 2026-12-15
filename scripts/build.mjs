@@ -198,7 +198,7 @@ await sharp("public/toolbox.svg", { density: 120 })
   .toFile("dist/share.png");
 const symbols = new Set([
   ...tools.map((t) => t[2]),
-  ..."MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
+  ..."CircleCheck IndentIncrease Wrench MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
     " ",
   ),
 ]);

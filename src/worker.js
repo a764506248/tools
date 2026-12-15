@@ -1,16 +1,11 @@
+import { homeEditor } from "./home-json.js";
 import { formatterSamples } from "./formatter-samples.js";
 import { shareTools } from "./sharing.js";
 import { shareEditor } from "./share-editor.js";
 import { handleSharing, quotaDay } from "./share-api.js";
 import { handbook } from "./handbook.js";
 import { urlId, jsonId, featuredEditor } from "./featured.js";
-import {
-  targets,
-  secondary,
-  fieldNotes,
-  checks,
-  guideDetail,
-} from "./topics.js";
+import { targets, fieldNotes, checks, guideDetail } from "./topics.js";
 import catalog from "../generated/seed.json" with { type: "json" };
 
 async function ensureCatalog(db) {
@@ -101,17 +96,13 @@ function render(origin, lang, path, rows) {
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
   const title = home
-    ? l(
-        "JSON Formatter & URL Encoder",
-        "JSON 格式化与 URL 编码",
-        "JSON 整形と URL 変換",
-      )
+    ? l("JSON Formatter & Validator", "JSON 格式化与校验", "JSON 整形・検証")
     : englishTarget?.heading || item?.title || nav[path] || "404";
   const descriptions = {
     "/": l(
-      "Format JSON, check syntax errors and encode or decode URL parameters with free browser tools. Try working examples and keep your data on your device.",
-      "免费在线编码 URL 参数、格式化 JSON、定位语法错误，数据在本机处理。",
-      "URL パラメータを変換し、JSON の整形と構文確認をブラウザで行います。",
+      "Paste JSON, drop a file or load a URL to format, validate and minify JSON in your browser. Find syntax errors and remove comments or trailing commas.",
+      "在线格式化、校验和压缩 JSON。粘贴文本、拖入本地文件或导入 HTTPS 网址，按行列定位语法错误，一键移除注释和末尾逗号。",
+      "JSON をブラウザで整形、検証、圧縮。テキスト、ファイル、HTTPS の URL に対応し、エラーの行と列を表示します。コメントや末尾のカンマも削除できます。",
     ),
     "/tools/": l(
       "Search all 42 online browser tools for JSON, URLs, data conversion, images and HLS video. Filter by category or save your favorites.",
@@ -142,7 +133,7 @@ function render(origin, lang, path, rows) {
   const metaTitle =
     (lang === "en"
       ? home
-        ? "JSON Formatter Online & URL Encoder"
+        ? "JSON Formatter Online – Format, Validate & Minify"
         : target?.title ||
           {
             "url-shortener": "URL Shortener – Create a Short Link and QR Code",
@@ -368,42 +359,62 @@ function render(origin, lang, path, rows) {
     "公開サービスです。IP とブラウザ指紋のどちらかが上限になると UTC+8 の午前0時まで作成できません。",
   );
   const privacy = l(
-    "Most tools run on your device. The video player and redirect checker contact the address you enter. Short links save destinations in D1. Image hosting stores original files in R2 and metadata in D1 without an automatic expiry. Links and images are public to anyone who has their address. When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.",
-    "多数工具在本地运行。视频播放和跳转检查会请求目标地址。短链接会把目标网址保存到 D1，图床会将原图长期保存至 R2，文件信息存入 D1，持有链接的人都能访问。发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。",
-    "多くの処理は端末内で行います。動画と転送確認は指定先に接続します。短縮先は D1、公開画像は R2、画像情報は D1 に期限なしで保存します。公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。",
+    "Most tools run on your device. The video player, redirect checker and home page URL importer contact the address you enter when you run them. Pasted JSON and local files stay in the browser. Short links save destinations in D1. Image hosting stores original files in R2 and metadata in D1 without an automatic expiry. Links and images are public to anyone who has their address. When you publish, your browser sends a digest based on browser version, language, time zone, display and device capabilities. The daily quotas use keyed hashes of this digest and your network address, cleared after the daily reset. Recent links and deletion keys stay in this browser alongside favorites and settings.",
+    "多数工具在本地运行。视频播放、跳转检查和首页网址导入会在你主动操作后请求目标地址。粘贴的 JSON 和本地 JSON 文件只在浏览器中处理。短链接会把目标网址保存到 D1，图床会将原图长期保存至 R2，文件信息存入 D1，持有链接的人都能访问。发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。",
+    "多くの処理は端末内で行います。動画の再生、転送確認、トップページの URL 読み込みは実行時に指定先へ接続します。貼り付けた JSON とローカルの JSON ファイルはブラウザ内で処理します。短縮先は D1、公開画像は R2、画像情報は D1 に期限なしで保存します。公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。",
   );
   const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
   let body = "";
   if (home) {
-    body = `<div class="hero">
-<div class="orbit" aria-hidden="true">${["qr-code-generator", "json-formatter", "url-encoder-decoder", "color-converter"].map((id) => tile(findTool(id))).join("")}</div>
-<div class="eyebrow">${icon("Zap", 15)}${l("42 free tools · No sign-up", "42 款免费工具 · 无需注册", "無料のツール 42 選 · 登録不要")}</div>
-<h1><span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}</span>${l(" &amp; URL Encoder", " 与 URL 编码", "と URL 変換")}</h1>
-<p>${l("Format JSON, check for errors and encode links right in your browser.", "格式化 JSON、定位语法错误、编码网址，打开浏览器就能用。", "JSON の整形と構文チェック、URL の変換をブラウザで。")}</p>
-<form class="search" role="search" action="${root}/tools/">${icon("Search", 21)}<input type="search" id="home-search" name="q" placeholder="${search}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd><button aria-label="${l("Search", "搜索", "検索")}">${icon("ArrowRight", 20)}</button></form>
-</div>
-<div class="home-links"><h2>${l("Featured tools", "精选工具", "おすすめツール")}</h2><a href="${root}/tools/">${l("All 42 tools", "全部 42 款工具", "全 42 ツール")} ${icon("ArrowRight", 16)}</a></div>
-<div class="spotlights">${[jsonId, urlId]
-      .map((id) => {
-        const r = findTool(id),
-          urlTool = id === urlId;
-        return `<a class="spot" href="${root + r.path}"><div>${tile(r)}<h2>${esc(r.title)}</h2>${icon("ArrowUpRight", 24)}</div>
-<p>${urlTool ? l("Encode a query value or decode a percent-encoded link.", "编码查询参数，或还原百分号编码的链接。", "クエリ値の変換や URL のデコードができます。") : l("Pretty print, validate or minify JSON without rounding IDs.", "格式化、校验或压缩 JSON，保留大整数的精度。", "整数の精度を保ちながら JSON を整形・検証・圧縮します。")}</p>
-<div class="demo"><code>${urlTool ? "A+B &amp; C" : '{"id":42}'}</code>${icon("ArrowRight", 17)}<code>${urlTool ? "A%2BB%20%26%20C" : '{<br>  "id": 42<br>}'}</code></div></a>`;
-      })
-      .join("")}</div>
-${section(l("More developer tools", "更多开发工具", "開発ツール"), guideList([...shareTools, ...secondary].map(findTool)))}
-${section(l("JSON and URL encoding guides", "JSON 与 URL 编码指南", "JSON と URL のガイド"), guideList([...guides.filter(isFormatterGuide).slice(0, 2), ...guides.filter((g) => !isFormatterGuide(g) && [urlId, jsonId, "json-validator", "url-query-builder", "url-parser"].includes(g.related))]))}
-${
-  lang === "en"
-    ? `<section class="notes"><h2>From a search link to a readable JSON filter</h2>
-<p>Some sites store a filter as a JSON object in the address bar. Try the link below in the <a href="/tools/url-parser/">URL parser</a>. Look for the value of <code>filter</code> in the query list.</p>
-<pre>https://example.org/shop?filter=%7B%22size%22%3A%22M%22%2C%22sale%22%3Atrue%7D</pre>
-<h3>Read the filter</h3><p>If you have only the part after <code>filter=</code>, paste it into the <a href="/tools/url-encoder-decoder/">URL decoder</a> and select Decode. The result should be <code>{"size":"M","sale":true}</code>. The URL parser already decodes the query, so use just one of these paths.</p>
-<h3>Check the data and rebuild the link</h3><p>To <a href="/tools/json-formatter/">format JSON</a>, paste the decoded filter into Input and select Format. Check that <code>true</code> has no quotes. Change the size to L, minify the JSON and encode just that value. Replace the original filter and parse the new link to confirm the size changed.</p>
-<p>Use the <a href="/tools/json-validator/">JSON validator</a> for a syntax check or the <a href="/tools/json-diff/">JSON comparison tool</a> to see which fields changed. When a link contains repeated keys, the <a href="/tools/url-query-builder/">query builder</a> accepts one pair per line.</p></section>`
-    : ""
-}`;
+    const shortcuts = [
+      urlId,
+      "json-diff",
+      "json-to-csv",
+      "json-to-typescript",
+      ...shareTools,
+      "qr-code-generator",
+      "jwt-decoder",
+    ];
+    const guideIds = [
+      "json-formatter-online-nested-arrays",
+      "json-formatter-and-validator-errors",
+      "json-formatter-chrome-devtools",
+      "json-formatter-vscode",
+      "format-escaped-json-string",
+      "format-json-large-integers",
+    ];
+    const rowTitle = (text, href, label) =>
+      `<div class="home-links"><h2>${text}</h2><a href="${root + href}">${label} ${icon("ArrowRight", 16)}</a></div>`;
+    body = `<div class="desk-head">
+      <div><h1>${esc(title)}</h1>
+      <p>${l("Paste JSON or drop a file to format, validate or minify it instantly.", "粘贴 JSON 或拖入文件，实时格式化、校验或压缩。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮できます。")}</p></div>
+      <form class="search" role="search" action="${root}/tools/">
+        <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
+        <input type="search" id="home-search" name="q" placeholder="${l("Search 42 tools…", "搜索 42 款工具…", "42 のツールを検索…")}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
+      </form>
+    </div>
+    ${homeEditor(l, icon)}
+    ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", l("All 42 tools", "全部 42 款工具", "全 42 ツール"))}
+    ${guideList(shortcuts.map(findTool))}
+    ${rowTitle(formatterLabel, "/guides/", l("All guides", "全部指南", "すべてのガイド"))}
+    ${guideList(guideIds.map((id) => guides.find((g) => g.slug === id)).filter(Boolean))}
+    <section class="notes home-notes">
+      <h2>${l("How to format JSON online", "怎样在线格式化 JSON", "オンラインで JSON を整形するには")}</h2>
+      <p>${l("Paste a response body into Input. The JSON formatter adds line breaks as you type. Choose two spaces for a compact view or four to trace nested fields. In the sample, the two skills belong to one array. Switch to Minify to copy the same data as a single line.", "把接口响应正文粘贴到输入框，格式化结果会随输入更新。选择两个空格让结构更紧凑，或选择四个空格看清嵌套关系。示例中的两项技能属于同一个数组。切换到「压缩」，就可以复制成一行。", "入力欄に応答本文を貼り付けると、編集に合わせて整形されます。コンパクトに見るなら 2 文字、階層を追うなら 4 文字のインデントを選びます。例の二つのスキルは同じ配列に入っています。「圧縮」で 1 行にできます。")}</p>
+      <h3>${l("Can I fix invalid JSON?", "JSON 报错时怎么修复？", "無効な JSON は修正できますか？")}</h3>
+      <p>${l('Try <code>{"count":2,}</code>. The comma promises another field, but the closing brace ends the object. When removing comments and trailing commas alone produces valid JSON, a repair button appears. Review the input before applying it. For other errors, check the reported line and column, including the character just before the error.', '试试 <code>{"count":2,}</code>。逗号后应当还有字段，这里却直接结束了对象。如果移除注释和末尾逗号就能恢复有效 JSON，页面会提供修复按钮。确认后再点击。其他错误请按提示的行列号检查，也要留意报错位置之前的字符。', '<code>{"count":2,}</code> を試してください。カンマの後に項目がなく、オブジェクトが終了しています。コメントと末尾のカンマを消すだけで有効な JSON になる場合は修正ボタンが表示されます。ほかのエラーは、表示された行と列の直前も確認してください。')}</p>
+      <h3>${l("Where does my JSON go?", "JSON 数据会上传吗？", "入力データは送信されますか？")}</h3>
+      <p>${l("Text and local files are processed in this tab. Load URL makes a request from your browser to the HTTPS address you confirm. If the server blocks cross-origin requests, save the response and open the file instead.", "粘贴的文本和本地文件都在当前标签页处理。只有确认从网址导入时，浏览器才会请求指定的 HTTPS 地址。若对方不允许跨域读取，可以把响应保存为文件后再打开。", "貼り付けたテキストやファイルはこのタブで処理します。URL の読み込みを実行するとブラウザから指定した HTTPS アドレスに接続します。アクセスできない場合は応答を保存してファイルを開いてください。")}</p>
+      <p class="desk-related">${[
+        jsonId,
+        "json-validator",
+        "json-to-zod",
+        "json-to-json-schema",
+      ]
+        .map(findTool)
+        .map((r) => `<a href="${root + r.path}">${esc(r.title)}</a>`)
+        .join("")}</p>
+    </section>`;
   } else if (path === "/tools/") {
     body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)
@@ -494,11 +505,12 @@ ${section(
     : null;
   const schema = {
     "@context": "https://schema.org",
-    "@type": !item
-      ? "CollectionPage"
-      : item.kind === "tools"
+    "@type":
+      home || item?.kind === "tools"
         ? "WebApplication"
-        : "TechArticle",
+        : item
+          ? "TechArticle"
+          : "CollectionPage",
     name: title,
     ...(item?.kind === "guides" ? { headline: title } : {}),
     ...(item && isFormatterGuide(item)
@@ -516,7 +528,7 @@ ${section(
     url,
     description: desc,
     inLanguage: tags[lang],
-    ...(item?.kind === "tools"
+    ...(home || item?.kind === "tools"
       ? {
           applicationCategory: "UtilitiesApplication",
           operatingSystem: "Any",

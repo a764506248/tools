@@ -2,6 +2,8 @@
 
 Browser Tools 是一个基于 Cloudflare Workers、静态资源、R2 和 D1 的三语工具站。工具目录、指南和 SEO 元数据由 Worker 直接渲染，编辑器和媒体处理在浏览器内运行。
 
+英文、中文和日文首页均可直接格式化、校验和压缩 JSON。粘贴文本和拖入文件都在本地处理。仅在用户确认从网址导入时，浏览器才会直接请求指定的 HTTPS 地址，目标站点需允许跨域读取。文件和网址导入上限为 5 MB。修复功能需手动确认，仅移除注释和末尾逗号。
+
 ## 通过 GitHub 部署
 
 在 [Cloudflare Workers & Pages](https://dash.cloudflare.com/) 中选择创建应用，连接 GitHub 并导入 `a764506248/tools`。使用 Workers 的 Git 集成。配置见 [Workers Builds 文档](https://developers.cloudflare.com/workers/ci-cd/builds/)。

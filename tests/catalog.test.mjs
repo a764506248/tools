@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
+import { cleanJSON } from "../src/home-json.js";
 import { formatterGuides } from "../src/formatter-guides.js";
 import { formatterSamples } from "../src/formatter-samples.js";
 import { convert } from "../src/convert.js";
@@ -133,6 +134,16 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.equal(html.match(/hreflang=/g)?.length, 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
+    if (url === origin + prefix + "/") {
+      assert.match(title, /JSON/);
+      assert.match(html, /class="json-desk"/);
+      assert.match(html, /<textarea id="input"/);
+      assert.match(html, /<pre id="output"/);
+      assert.equal(html.match(/"@type":"WebApplication"/g)?.length, 1);
+      assert.ok(
+        html.includes('href="' + prefix + '/guides/json-formatter-vscode/"'),
+      );
+    }
     if (url === origin + "/tools/json-formatter/") {
       assert.equal(title, "JSON Formatter &amp; Validator Online");
       assert.ok(html.includes("<h1>JSON Formatter &amp; Validator</h1>"));
@@ -488,4 +499,27 @@ test("formatter guides have distinct examples, local backlinks and query targets
     large,
   );
   catalog.close();
+});
+
+test("homepage JSON repair removes only comments and trailing commas", () => {
+  const data =
+    '{"url":"https://a.test/*text*/","n":9007199254740993,"n":[1e+12,],// note';
+  const result = cleanJSON(data + "\n}");
+  assert.equal(
+    result,
+    '{"url":"https://a.test/*text*/","n":9007199254740993,"n":[1e+12] \n}',
+  );
+  assert.equal(cleanJSON("[1, /* ok */ ]"), "[1   ]");
+  for (const bad of [
+    "[1,,]",
+    "[,]",
+    "{ /* empty */ ,}",
+    "1/* break */2",
+    '{"k":1 /*',
+    '{"k":}',
+    "[1,2]",
+    "invalid",
+  ]) {
+    assert.equal(cleanJSON(bad), null, bad);
+  }
 });

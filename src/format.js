@@ -2,7 +2,12 @@ import { visit, printParseErrorCode } from "jsonc-parser";
 
 // Validate strictly, then keep the original lexemes (including 64-bit IDs,
 // lexical escapes, object member order and duplicate names).
-export function layoutJSON(source, indent, t = (en) => en) {
+export function layoutJSON(
+  source,
+  indent,
+  t = (en) => en,
+  describeError = printParseErrorCode,
+) {
   try {
     JSON.parse(source);
   } catch (err) {
@@ -27,7 +32,7 @@ export function layoutJSON(source, indent, t = (en) => en) {
         " " +
         (col + 1) +
         " · " +
-        printParseErrorCode(code),
+        describeError(code),
     );
     e.offset = offset;
     throw e;

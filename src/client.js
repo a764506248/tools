@@ -157,10 +157,12 @@ if (query) {
 }
 const work = $("#work");
 if (work) {
-  const editor = shareTools.includes(work.dataset.tool)
-    ? import("./share-client.js")
-    : work.dataset.tool === "qr-code-generator"
-      ? import("./qr-generator.js")
-      : import("./workspace.js");
+  const editor = work.classList.contains("json-desk")
+    ? import("./home-json.js")
+    : shareTools.includes(work.dataset.tool)
+      ? import("./share-client.js")
+      : work.dataset.tool === "qr-code-generator"
+        ? import("./qr-generator.js")
+        : import("./workspace.js");
   editor.then((m) => m.setup(work, t, $));
 }
