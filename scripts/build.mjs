@@ -1,0 +1,198 @@
+import fs from "node:fs";
+import * as icons from "lucide";
+import { build } from "esbuild";
+const read = (file) =>
+  fs
+    .readFileSync(file, "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .map((row) => row.split("|"));
+const tools = read("src/tools.txt"),
+  guides = read("src/guides.txt");
+const locales = ["en", "zh", "ja"];
+fs.mkdirSync("generated", { recursive: true });
+const sql = [
+  `CREATE TABLE IF NOT EXISTS xxf_pages(
+ locale TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL, slug TEXT NOT NULL,
+ title TEXT NOT NULL, description TEXT NOT NULL, category TEXT, icon TEXT,
+ example TEXT, related TEXT, keywords TEXT NOT NULL, position INTEGER NOT NULL,
+ PRIMARY KEY(locale,path)
+);`,
+  `CREATE TABLE IF NOT EXISTS xxf_keywords(
+ keyword TEXT PRIMARY KEY, destination TEXT NOT NULL, volume INTEGER, cpc_usd REAL
+);`,
+];
+const quote = (x) =>
+  x == null ? "NULL" : "'" + String(x).replaceAll("'", "''") + "'";
+const metrics = {
+  "url encoder": [9700, 1.04],
+  "jwt reader": [390, 0],
+  "extract url from qr code": [250, 0],
+  "can the jwt token decoded": [110, 0],
+};
+const keywords = new Map();
+const add = (...values) =>
+  sql.push(
+    "INSERT OR REPLACE INTO xxf_pages VALUES (" +
+      values.map(quote).join(",") +
+      ");",
+  );
+for (const [i, lang] of locales.entries()) {
+  tools.forEach((r, n) => {
+    if (r.length !== 10 || !icons[r[2]]) throw Error(r);
+    const path = "/tools/" + r[0] + "/";
+    for (const key of r[9].split(",")) keywords.set(key, path);
+    add(
+      lang,
+      path,
+      "tools",
+      r[0],
+      r[i + 3],
+      r[i + 6],
+      r[1],
+      r[2],
+      null,
+      null,
+      [
+        ...r.slice(3, 6),
+        r[9],
+        ...guides.filter((g) => g[1] === r[0]).flatMap((g) => g.slice(2, 5)),
+        ...(r[0] === "jwt-decoder" ? ["can the jwt token decoded"] : []),
+      ].join(" "),
+      n,
+    );
+  });
+  guides.forEach((r, n) => {
+    const tool = tools.find((t) => t[0] === r[1]);
+    if (!tool || r.length !== 9) throw Error(r);
+    const path = "/guides/" + r[0] + "/";
+    if (r[0] === "can-a-jwt-be-decoded")
+      keywords.set("can the jwt token decoded", path);
+    keywords.set(r[2].toLowerCase(), path);
+    add(
+      lang,
+      path,
+      "guides",
+      r[0],
+      r[i + 2],
+      r[6 + i],
+      tool[1],
+      tool[2],
+      r[5],
+      r[1],
+      r.slice(2, 5).join(" "),
+      n,
+    );
+  });
+}
+for (const [k, path] of keywords)
+  sql.push(
+    "INSERT OR REPLACE INTO xxf_keywords VALUES (" +
+      [k, path, ...(metrics[k] || [null, null])].map(quote).join(",") +
+      ");",
+  );
+fs.writeFileSync("generated/catalog.sql", sql.join("\n"));
+fs.writeFileSync(
+  "generated/keywords.csv",
+  [
+    "keyword,path,volume,cpc_usd",
+    ...Array.from(keywords, ([k, path]) =>
+      [
+        '"' + k.replaceAll('"', '""') + '"',
+        path,
+        ...(metrics[k] || [null, null]),
+      ].join(","),
+    ),
+  ].join("\n"),
+);
+fs.rmSync("dist", { recursive: true, force: true });
+fs.cpSync("public", "dist", { recursive: true });
+const symbols = new Set([
+  ...tools.map((t) => t[2]),
+  ..."Moon Sun Star LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
+    " ",
+  ),
+]);
+fs.writeFileSync(
+  "dist/icons.svg",
+  '<svg xmlns="http://www.w3.org/2000/svg">' +
+    Array.from(
+      symbols,
+      (id) =>
+        '<symbol id="' +
+        id +
+        '" viewBox="0 0 24 24">' +
+        icons[id]
+          .map(
+            ([tag, attr]) =>
+              "<" +
+              tag +
+              " " +
+              Object.entries(attr)
+                .map(([k, v]) => k + '="' + v + '"')
+                .join(" ") +
+              "/>",
+          )
+          .join("") +
+        "</symbol>",
+    ).join("") +
+    "</svg>",
+);
+fs.copyFileSync(
+  "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  "dist/inter.woff2",
+);
+fs.copyFileSync(
+  "node_modules/@fontsource-variable/inter/LICENSE",
+  "dist/inter-license.txt",
+);
+fs.copyFileSync("node_modules/lucide/LICENSE", "dist/lucide-license.txt");
+const core = "node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.";
+fs.copyFileSync(core + "js", "dist/core.js");
+const wasm = fs.readFileSync(core + "wasm");
+if (!WebAssembly.validate(wasm)) throw Error("Invalid ffmpeg binary");
+const half = Math.ceil(wasm.length / 2);
+fs.writeFileSync("dist/core-1.bin", wasm.subarray(0, half));
+fs.writeFileSync("dist/core-2.bin", wasm.subarray(half));
+await build({
+  entryPoints: {
+    app: "src/client.js",
+    ffworker: "node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js",
+    regex: "src/regex.js",
+  },
+  outdir: "dist",
+  platform: "browser",
+  minify: true,
+  bundle: true,
+  splitting: true,
+  format: "esm",
+  target: "es2022",
+});
+console.log(
+  tools.length +
+    " tools, " +
+    guides.length +
+    " guides, " +
+    keywords.size +
+    " keywords, " +
+    locales.length +
+    " locales",
+);
+
+// Stay within D1 request limits by grouping catalog rows into multi-value inserts.
+const { createHash } = await import("node:crypto");
+const version = createHash("sha256").update(sql.join("\n")).digest("hex");
+const seed = [
+  ...sql.slice(0, 2),
+  "CREATE TABLE IF NOT EXISTS xxf_metadata (id INTEGER PRIMARY KEY, version TEXT NOT NULL)",
+];
+for (const table of ["xxf_pages", "xxf_keywords"]) {
+  const start = "INSERT OR REPLACE INTO " + table + " VALUES ";
+  const rows = sql
+    .filter((s) => s.startsWith(start))
+    .map((s) => s.slice(start.length, -1));
+  for (let i = 0; i < rows.length; i += 24)
+    seed.push(start + rows.slice(i, i + 24).join(","));
+}
+seed.push("INSERT OR REPLACE INTO xxf_metadata VALUES(1,'" + version + "')");
+fs.writeFileSync("generated/seed.json", JSON.stringify({ version, seed }));

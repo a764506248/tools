@@ -1,0 +1,48 @@
+# tools
+
+XXF Tools 是一个基于 Cloudflare Workers、静态资源和 D1 的三语工具站。工具目录、指南和 SEO 元数据由 Worker 直接渲染，编辑器和媒体处理在浏览器内运行。
+
+## 通过 GitHub 部署
+
+在 [Cloudflare Workers & Pages](https://dash.cloudflare.com/) 中选择创建应用，连接 GitHub 并导入 `a764506248/tools`。使用 Workers 的 Git 集成。配置见 [Workers Builds 文档](https://developers.cloudflare.com/workers/ci-cd/builds/)。
+
+| 设置 | 值 |
+| --- | --- |
+| Worker 名称 | `xxf-browser-tools` |
+| 生产分支 | `main` |
+| 根目录 | 仓库根目录 |
+| 构建命令 | `npm run build` |
+| 部署命令 | `npx wrangler deploy` |
+| Node.js | 24，已提供 `.node-version` |
+| D1 绑定 | `DB`，目标 ID 在 `wrangler.jsonc` |
+
+部署账户需要有权访问 `c326f705-a5f8-4279-9ef7-0cae2239c1b8` 对应的 D1 数据库。仓库不需要保存 API 令牌。若项目名已被使用，请同时调整控制台与配置文件中的名称。
+
+首次页面请求会通过绑定执行一批建表和写入语句。只使用 `xxf_pages`、`xxf_keywords` 和 `xxf_metadata` 三张表。仓库内容是数据源，构建时生成版本摘要，版本变化时再次写入同名记录。删除或改名需单独清理旧记录。预览分支请绑定独立测试库，避免影响正式数据。
+
+部署后访问首页、`/zh/`、`/ja/`、`/robots.txt` 和 `/sitemap.xml`。在 D1 控制台执行以下查询可核对数据。
+
+```sql
+SELECT locale, kind, COUNT(*) FROM xxf_pages GROUP BY locale, kind;
+SELECT COUNT(*) FROM xxf_keywords;
+```
+
+## 内容与搜索
+
+- 每个语言版本包括 40 个工具、21 篇指南及首页、指南目录、更新、关于共 65 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
+- `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。只有四个种子词有提供的搜索量和 CPC，其他字段留空。
+- 绑定正式域名后，可在 Wrangler 的 `vars` 中设置 `SITE_ORIGIN` 为带协议的主域名。默认使用访问域名。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
+
+## 本地验证
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+访问 http://localhost:8787 。本地 D1 与线上隔离。另开终端可以运行 `node scripts/check-browser.mjs`，需要本机有 Chrome。通过 `TEST_VIDEO` 指定测试 MP4 路径，`TEST_HLS` 指定包含 local.m3u8 和 local0.ts 等分片的测试目录，可额外检查封装和播放。用 `npx wrangler deploy --dry-run` 检查部署包。
+
+## 功能边界
+
+输入内容不会保存到 D1。收藏、显示方式和主题保存在浏览器。JWT 阅读仅解析数据，不验证签名。跳转检查采用浏览器 HEAD 请求，仅显示允许跨域访问的最终响应。视频播放直接请求源站。MP4 转 HLS 使用按需加载的 FFmpeg WASM 重新封装，建议使用 H.264/AAC 视频。图片压缩每次处理一张，拼图支持最多 16 张。超大文件的处理能力取决于浏览器内存。

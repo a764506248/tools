@@ -1,0 +1,36 @@
+{
+  "name": "xxf-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "db:local": "wrangler d1 execute DB --local --file=generated/catalog.sql",
+    "db:remote": "wrangler d1 execute DB --remote --file=generated/catalog.sql",
+    "dev": "npm run build && wrangler dev --port 8787",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2",
+    "prettier": "^3.10.1",
+    "wrangler": "^4.172.1"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@fontsource-variable/inter": "^5.3.2",
+    "color": "^5.0.3",
+    "css-tree": "^3.2.1",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
+    "he": "^2.0.0",
+    "hls.js": "https://registry.npmjs.org/hls.js/-/hls.js-1.6.15.tgz",
+    "jsqr": "^1.4.0",
+    "lucide": "^1.92.0",
+    "papaparse": "^5.7.2",
+    "qrcode": "^1.5.4",
+    "yaml": "^2.9.1"
+  }
+}
