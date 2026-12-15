@@ -2104,3 +2104,49 @@ textarea::placeholder {
     grid-column: 1/-1;
   }
 }
+.lesson {
+  margin-top: 24px;
+  grid-template-columns: minmax(0, 1fr) clamp(255px, 26vw, 322px);
+}
+.lesson h1 {
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.17;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+.lesson .byline,
+.lesson .references {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lesson .byline {
+  margin-bottom: 16px;
+}
+.lesson .byline a:hover,
+.lesson .references a:hover {
+  text-decoration: underline;
+}
+.lesson .references {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.lesson .references a {
+  color: var(--accent);
+}
+.lesson .manual section {
+  margin: 32px 0;
+}
+.lesson p code {
+  color: var(--ink);
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 4px;
+  font-size: 0.91em;
+}
+.lesson .reader-links section:first-child {
+  display: block;
+}

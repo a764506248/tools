@@ -1,3 +1,4 @@
+import { formatterGuides } from "../src/formatter-guides.js";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 
@@ -13,6 +14,8 @@ const pages = [
     .trim()
     .split("\n")
     .map((row) => "/tools/" + row.split("|")[0] + "/"),
+  "/guides/",
+  ...formatterGuides.map((g) => "/guides/" + g.slug + "/"),
   "/guides/fix-json-syntax/",
   "/guides/url-encode-special-characters/",
 ];

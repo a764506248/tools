@@ -1,3 +1,5 @@
+import { formatterSamples } from "../src/formatter-samples.js";
+import { convert } from "../src/convert.js";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -111,6 +113,9 @@ try {
   );
   await p.goto(url);
   await p.click(".home-links a");
+  await p.waitForFunction(
+    () => typeof document.querySelector("#query")?.oninput === "function",
+  );
   await p.fill("#query", "jwt");
   assert.equal(await p.locator(".tool:visible").count(), 2);
   await p.click(".tool:visible .star >> nth=0");
@@ -295,6 +300,18 @@ try {
     } catch (e) {
       errors.push(id + " " + e.message.slice(0, 150));
     }
+  }
+  for (const [slug, sample] of Object.entries(formatterSamples)) {
+    await p.goto(url + "/guides/" + slug + "/");
+    await p.click(".lesson .next-tool");
+    await p.waitForSelector("#work[aria-busy]");
+    assert.equal(await p.inputValue("#input"), sample, slug);
+    if (slug === "json-formatter-and-validator-errors")
+      assert.match(
+        await p.innerText("#work [role=status]"),
+        /column 8 .*ColonExpected/,
+      );
+    else await waitOutput(await convert("json-formatter", sample, { n: 2 }));
   }
   assert.deepEqual(errors, []);
 } finally {

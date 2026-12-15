@@ -1,5 +1,7 @@
 import { sharingSchema } from "../src/sharing.js";
 import { readHandbook } from "../src/handbook.js";
+import { formatterGuides } from "../src/formatter-guides.js";
+import { formatterSamples } from "../src/formatter-samples.js";
 import { targets } from "../src/topics.js";
 import sharp from "sharp";
 import fs from "node:fs";
@@ -25,6 +27,16 @@ for (const [id, { localized }] of book) {
     throw Error("Missing English case: " + id);
 }
 const locales = ["en", "zh", "ja"];
+const guideSlugs = new Set(guides.map(([slug]) => slug));
+for (const { slug, localized } of formatterGuides) {
+  if (
+    guideSlugs.has(slug) ||
+    !formatterSamples[slug] ||
+    localized.length !== locales.length
+  )
+    throw Error("Invalid formatter guide: " + slug);
+  guideSlugs.add(slug);
+}
 fs.mkdirSync("generated", { recursive: true });
 const sql = [
   `CREATE TABLE IF NOT EXISTS xxf_pages(
@@ -78,6 +90,51 @@ for (const [i, lang] of locales.entries()) {
       n,
     );
   });
+  formatterGuides.forEach(
+    (
+      { slug, localized, terms, sources, related, code, companion, captions },
+      n,
+    ) => {
+      const { title, description, ...body } = localized[i];
+      if (
+        related.some((id) => !guideSlugs.has(id) || id === slug) ||
+        !tools.some((t) => t[0] === companion) ||
+        !captions[i] ||
+        !title ||
+        !description ||
+        description.length > 160
+      )
+        throw Error("Invalid guide references or metadata: " + slug);
+      const path = "/guides/" + slug + "/";
+      for (const key of terms) {
+        if (keywords.has(key) && keywords.get(key) !== path)
+          throw Error("Conflicting keyword: " + key);
+        keywords.set(key, path);
+      }
+      add(
+        lang,
+        path,
+        "guides",
+        slug,
+        title,
+        description,
+        "json",
+        "Braces",
+        JSON.stringify({
+          ...body,
+          companion,
+          caption: captions[i],
+          code,
+          related,
+          sources,
+          sample: formatterSamples[slug],
+        }),
+        "json-formatter",
+        terms.join(" "),
+        guides.length + n,
+      );
+    },
+  );
   guides.forEach((r, n) => {
     const tool = tools.find((t) => t[0] === r[1]);
     if (!tool || r.length !== 9) throw Error(r);
@@ -194,7 +251,7 @@ await build({
 console.log(
   tools.length +
     " tools, " +
-    guides.length +
+    (guides.length + formatterGuides.length) +
     " guides, " +
     keywords.size +
     " keywords, " +

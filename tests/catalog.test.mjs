@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
+import { formatterGuides } from "../src/formatter-guides.js";
+import { formatterSamples } from "../src/formatter-samples.js";
 import { convert } from "../src/convert.js";
 import { sampleFor } from "../src/workspace.js";
 import { readFileSync } from "node:fs";
@@ -43,7 +45,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   const fetch = (path) => worker.fetch(new Request(new URL(path, origin)), env);
   const xml = await (await fetch("/sitemap.xml")).text();
   const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
-  assert.equal(new Set(urls).size, 204);
+  assert.equal(new Set(urls).size, 234);
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -133,6 +135,24 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
       if (locale === "en")
         assert.ok(manual.match(/<section/g).length >= 3, url);
+    }
+    const article = formatterGuides.find((g) =>
+      url.endsWith("/guides/" + g.slug + "/"),
+    );
+    if (article) {
+      const { slug } = article;
+      assert.ok(
+        html.includes(
+          'href="' + prefix + "/tools/json-formatter/#example=" + slug + '"',
+        ),
+        url,
+      );
+      assert.ok(html.includes('"@type":"TechArticle"'), url);
+      for (const id of article.related)
+        assert.ok(
+          html.includes('href="' + prefix + "/guides/" + id + '/"'),
+          url,
+        );
     }
     const outgoing = [];
     edges.set(url, outgoing);
@@ -323,4 +343,62 @@ test("worked examples match the browser converters", async () => {
       )),
     examples.get("url-encoder-decoder"),
   );
+});
+
+test("formatter guides have distinct examples, local backlinks and query targets", async () => {
+  const seed = JSON.parse(readFileSync("generated/seed.json", "utf8"));
+  const catalog = new DatabaseSync(":memory:");
+  for (const statement of seed.seed) catalog.exec(statement);
+  const page = catalog.prepare(
+    "SELECT * FROM xxf_pages WHERE locale=? AND path=?",
+  );
+  const target = catalog.prepare(
+    "SELECT destination FROM xxf_keywords WHERE keyword=?",
+  );
+  assert.equal(formatterGuides.length, 10);
+  assert.equal(new Set(Object.values(formatterSamples)).size, 10);
+  const descriptions = new Set(),
+    paragraphs = new Set();
+  for (const { slug, terms } of formatterGuides) {
+    const path = "/guides/" + slug + "/";
+    for (const key of terms) assert.equal(target.get(key).destination, path);
+    for (const locale of ["en", "zh", "ja"]) {
+      const record = page.get(locale, path);
+      assert.equal(record.related, "json-formatter");
+      descriptions.add(record.description);
+      const article = JSON.parse(record.example);
+      for (const p of [article.lead, article.action, article.conclusion]) {
+        assert.ok(p);
+        paragraphs.add(p);
+      }
+      assert.equal(article.sample, formatterSamples[slug]);
+    }
+  }
+  assert.equal(descriptions.size, 30);
+  assert.equal(paragraphs.size, 90);
+  for (const key of [
+    "json-formatter",
+    "json formatter online",
+    "json formatter and validator",
+  ])
+    assert.equal(target.get(key).destination, "/tools/json-formatter/");
+  await assert.rejects(
+    convert(
+      "json-formatter",
+      formatterSamples["json-formatter-and-validator-errors"],
+    ),
+    /Line 1, column 8 .*ColonExpected/,
+  );
+  const unescaped = await convert(
+    "json-escape-unescape",
+    formatterSamples["format-escaped-json-string"],
+    { mode: "decode" },
+  );
+  assert.equal(JSON.parse(unescaped).note, "first\nsecond");
+  const large = formatterSamples["format-json-large-integers"];
+  assert.equal(
+    await convert("json-formatter", large, { mode: "minify" }),
+    large,
+  );
+  catalog.close();
 });

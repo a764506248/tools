@@ -29,6 +29,8 @@ export const targets = {
       "Pretty print JSON with spaces or tabs, spot syntax errors by line and column, and minify JSON without rounding large IDs. Open a local file or paste text.",
     terms: [
       "json formatter",
+      "json-formatter",
+      "json formatter online",
       "online json formatter",
       "json beautifier",
       "format json online",

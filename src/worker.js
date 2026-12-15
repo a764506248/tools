@@ -1,3 +1,4 @@
+import { formatterSamples } from "./formatter-samples.js";
 import { shareTools } from "./sharing.js";
 import { shareEditor } from "./share-editor.js";
 import { handleSharing, quotaDay } from "./share-api.js";
@@ -78,14 +79,14 @@ function render(origin, lang, path, rows) {
   const target = targets[item?.slug];
   const title = home
     ? l(
-        "URL Encoder & JSON Formatter",
-        "URL 编码与 JSON 格式化",
-        "URL 変換と JSON 整形",
+        "JSON Formatter & URL Encoder",
+        "JSON 格式化与 URL 编码",
+        "JSON 整形と URL 変換",
       )
     : item?.title || nav[path] || "404";
   const descriptions = {
     "/": l(
-      "Encode and decode URL parameters, format JSON and check syntax errors with free browser tools. Try working examples and keep your data on your device.",
+      "Format JSON, check syntax errors and encode or decode URL parameters with free browser tools. Try working examples and keep your data on your device.",
       "免费在线编码 URL 参数、格式化 JSON、定位语法错误，数据在本机处理。",
       "URL パラメータを変換し、JSON の整形と構文確認をブラウザで行います。",
     ),
@@ -95,9 +96,9 @@ function render(origin, lang, path, rows) {
       "42 個のツールを検索し、分類やお気に入りで絞り込めます。",
     ),
     "/guides/": l(
-      "Browse examples for URL encoding, JSON validation, QR codes and HLS files. Follow each guide with a matching tool to check your own data.",
-      "通过实例学习 URL 编码、JSON 校验、二维码和视频处理。",
-      "URL 変換、JSON 検証、QR コードと動画の使用例を紹介します。",
+      "Learn to format JSON in Chrome, VS Code, Python and JavaScript with examples you can run. Explore URL encoding, QR codes and HLS guides.",
+      "在 Chrome、VS Code、Python 和 JavaScript 中格式化 JSON，动手排查真实数据中常见的格式问题。另有 URL 编码、二维码和视频指南。",
+      "Chrome、VS Code、Python、JavaScript の JSON 整形をサンプルで試せます。URL 変換、QR コードと動画の使い方も紹介します。",
     ),
     "/about/": l(
       "Learn how these tools process text and files, how we check the examples and when your browser contacts an external address.",
@@ -107,7 +108,7 @@ function render(origin, lang, path, rows) {
     "/updates/": l(
       "Explore the latest changes to URL encoding, JSON formatting and local file support.",
       "查看 URL 编码方式和 JSON 格式化更新。",
-      "URL 変換と JSON 整形の更新情報です。",
+      "JSON 整形と URL 変換の更新情報です。",
     ),
   };
   const desc =
@@ -117,7 +118,7 @@ function render(origin, lang, path, rows) {
   const metaTitle =
     (lang === "en"
       ? home
-        ? "URL Encoder & JSON Formatter Online"
+        ? "JSON Formatter Online & URL Encoder"
         : target?.title ||
           {
             "url-shortener": "URL Shortener – Create a Short Link and QR Code",
@@ -150,7 +151,7 @@ function render(origin, lang, path, rows) {
             "/tools/": "All Browser Tools – JSON, Encoding, Data & Media",
             "/about/": "About Our Tools, Testing & Privacy",
             "/updates/": "Tool Updates and Release Notes",
-            "/guides/": "Developer Guides and Worked Examples",
+            "/guides/": "JSON Formatter Guides and Developer Examples",
           }[path]
       : null) || title;
   const brandedTitle = `${metaTitle} | ${brand}`;
@@ -228,7 +229,7 @@ function render(origin, lang, path, rows) {
           <p>${l("Format JSON, encode URLs and convert files in your browser. No account required.", "在浏览器中格式化 JSON、编码网址、转换文件，免注册即可使用。", "JSON 整形、URL 変換、ファイル変換を登録不要でブラウザから利用できます。")}</p>
         </div>
         ${footerGroup(l("Popular tools", "常用工具", "人気のツール"), [
-          ...[urlId, jsonId, "json-validator", "qr-code-decoder"].map((id) => {
+          ...[jsonId, urlId, "json-validator", "qr-code-decoder"].map((id) => {
             const tool = findTool(id);
             return [tool.path, tool.title];
           }),
@@ -284,6 +285,49 @@ function render(origin, lang, path, rows) {
     `<div class="crumb"><a href="${root + p}">${nav[p]}</a>${icon("ChevronRight", 15)}${groups[item.category]}</div>`;
   const examples = (g) =>
     `<div class="example"><strong>${l("Example", "示例", "使用例")}</strong><pre>${esc(g.example)}</pre><p>${esc(g.description)}</p></div>`;
+  const isFormatterGuide = (g) => Object.hasOwn(formatterSamples, g.slug);
+  const formatterLabel = l(
+    "JSON Formatter guides",
+    "JSON 格式化专题",
+    "JSON 整形ガイド",
+  );
+  const directory = () =>
+    section(formatterLabel, guideList(guides.filter(isFormatterGuide))) +
+    section(
+      l("More guides", "更多指南", "その他のガイド"),
+      guideList(guides.filter((g) => !isFormatterGuide(g))),
+    );
+  function formatterArticle() {
+    const data = JSON.parse(item.example);
+    const formatter = findTool(jsonId);
+    const inline = (text) => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+    const figure = (label, text) =>
+      `<figure><figcaption>${icon("Code", 17)}${esc(label)}</figcaption><pre><code>${esc(text)}</code></pre></figure>`;
+    const next = data.related
+      .map((slug) => guides.find((g) => g.slug === slug))
+      .filter(Boolean);
+    const toolsForGuide = [formatter, findTool(data.companion)];
+    return `${crumb("/guides/")}
+    <div class="reading lesson">
+      <article class="manual">
+        <h1>${esc(title)}</h1>
+        <div class="byline"><a href="${root}/about/">${brand}</a> · <time datetime="2026-12-15">2026-12-15</time></div>
+        <p>${inline(data.lead)}</p>
+        ${figure(l("Sample input", "输入示例", "入力例"), data.sample)}
+        <a class="next-tool" href="${root + formatter.path}#example=${item.slug}">${l("Try this example in JSON Formatter", "在 JSON 格式化工具中试这个示例", "この例を JSON 整形で試す")} ${icon("ArrowRight", 16)}</a>
+        <section><h2>${esc(data.step)}</h2><p>${inline(data.action)}</p>
+        ${figure(data.caption, data.code)}</section>
+        <section><h2>${esc(data.check)}</h2><p>${inline(data.conclusion)}</p></section>
+        <div class="references">${l("References", "参考资料", "参考資料")}
+          ${data.sources.map(([name, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(name)} ${icon("ArrowUpRight", 14)}</a>`).join("")}
+        </div>
+      </article>
+      <aside><div class="reader-links">
+        ${section(nav["/tools/"], guideList(toolsForGuide))}
+        ${section(l("Related guides", "相关阅读", "関連ガイド"), guideList(next))}
+      </div></aside>
+    </div>`;
+  }
   const network = l(
     "This tool contacts the address you specify directly from your browser.",
     "此工具会从浏览器直接请求你填写的地址。",
@@ -305,12 +349,12 @@ function render(origin, lang, path, rows) {
     body = `<div class="hero">
 <div class="orbit" aria-hidden="true">${["qr-code-generator", "json-formatter", "url-encoder-decoder", "color-converter"].map((id) => tile(findTool(id))).join("")}</div>
 <div class="eyebrow">${icon("Zap", 15)}${l("42 free tools · No sign-up", "42 款免费工具 · 无需注册", "無料のツール 42 選 · 登録不要")}</div>
-<h1>${l("URL Encoder &amp; ", "URL 编码与 ", "URL 変換と ")}<span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}</span></h1>
-<p>${l("Encode links, inspect data and convert files right in your browser.", "编码网址、检查数据、转换文件，打开浏览器就能用。", "URL の変換、データの確認、ファイル変換をブラウザで。")}</p>
+<h1><span>${l("JSON Formatter", "JSON 格式化", "JSON 整形")}</span>${l(" &amp; URL Encoder", " 与 URL 编码", "と URL 変換")}</h1>
+<p>${l("Format JSON, check for errors and encode links right in your browser.", "格式化 JSON、定位语法错误、编码网址，打开浏览器就能用。", "JSON の整形と構文チェック、URL の変換をブラウザで。")}</p>
 <form class="search" role="search" action="${root}/tools/">${icon("Search", 21)}<input type="search" id="home-search" name="q" placeholder="${search}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd><button aria-label="${l("Search", "搜索", "検索")}">${icon("ArrowRight", 20)}</button></form>
 </div>
 <div class="home-links"><h2>${l("Featured tools", "精选工具", "おすすめツール")}</h2><a href="${root}/tools/">${l("All 42 tools", "全部 42 款工具", "全 42 ツール")} ${icon("ArrowRight", 16)}</a></div>
-<div class="spotlights">${[urlId, jsonId]
+<div class="spotlights">${[jsonId, urlId]
       .map((id) => {
         const r = findTool(id),
           urlTool = id === urlId;
@@ -320,7 +364,7 @@ function render(origin, lang, path, rows) {
       })
       .join("")}</div>
 ${section(l("More developer tools", "更多开发工具", "開発ツール"), guideList([...shareTools, ...secondary].map(findTool)))}
-${section(l("URL encoding and JSON guides", "URL 编码与 JSON 指南", "URL と JSON ガイド"), guideList(guides.filter((g) => [urlId, jsonId, "json-validator", "url-query-builder", "url-parser"].includes(g.related))))}
+${section(l("JSON and URL encoding guides", "JSON 与 URL 编码指南", "JSON と URL のガイド"), guideList([...guides.filter(isFormatterGuide).slice(0, 2), ...guides.filter((g) => !isFormatterGuide(g) && [urlId, jsonId, "json-validator", "url-query-builder", "url-parser"].includes(g.related))]))}
 ${
   lang === "en"
     ? `<section class="notes"><h2>From a search link to a readable JSON filter</h2>
@@ -382,7 +426,9 @@ ${grid(tools)}
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
 <div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>
 ${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
-${matches.length ? section(nav["/guides/"], guideList(matches)) : ""}`;
+${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}`;
+  } else if (item && isFormatterGuide(item)) {
+    body = formatterArticle();
   } else if (item) {
     const tool = tools.find((t) => t.slug === item.related);
     body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${examples(item)}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(tool.title)} ${icon("ArrowRight")}</a></div>
@@ -400,7 +446,7 @@ ${section(
   ),
 )}`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? guideList(guides) : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...shareTools, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${desc}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...shareTools, urlId, jsonId].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
@@ -426,6 +472,18 @@ ${section(
         : "TechArticle",
     name: title,
     ...(item?.kind === "guides" ? { headline: title } : {}),
+    ...(item && isFormatterGuide(item)
+      ? {
+          datePublished: "2026-12-15",
+          author: {
+            "@type": "Organization",
+            name: brand,
+            url: origin + root + "/about/",
+          },
+          mainEntityOfPage: url,
+          image: origin + "/share.png",
+        }
+      : {}),
     url,
     description: desc,
     inLanguage: tags[lang],
@@ -520,7 +578,7 @@ export default {
     const lang = url.pathname.match(/^\/(ja|zh)\//)?.[1] || "en";
     const path = url.pathname.slice(prefix(lang).length);
     const { results } = await env.DB.prepare(
-      "SELECT locale,path,kind,slug,title,description,category,icon, CASE WHEN kind='guides' OR path=? THEN example END AS example,related,keywords,position FROM xxf_pages WHERE locale=? ORDER BY position",
+      "SELECT locale,path,kind,slug,title,description,category,icon, CASE WHEN path=? THEN example END AS example,related,keywords,position FROM xxf_pages WHERE locale=? ORDER BY position",
     )
       .bind(path, lang)
       .all();

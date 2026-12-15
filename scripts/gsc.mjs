@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { formatterGuides } from "../src/formatter-guides.js";
 import { secondary, targets } from "../src/topics.js";
 import Papa from "papaparse";
 
@@ -61,9 +62,17 @@ const watch = [
   "json-validator",
   "m3u8-player",
 ];
-const stats = watch.map((slug) => {
+const queries = watch.map((slug) => {
   const key =
     slug === "url-encoder-decoder" ? "url encoder" : targets[slug].terms[0];
+  return [key, "/tools/" + slug + "/"];
+});
+for (const term of targets["json-formatter"].terms.slice(1))
+  queries.push([term, "/tools/json-formatter/"]);
+for (const guide of formatterGuides)
+  for (const term of guide.terms)
+    queries.push([term, "/guides/" + guide.slug + "/"]);
+const stats = queries.map(([key, landingPage]) => {
   const data = now.get(key),
     prior = before.get(key);
   return {
@@ -73,7 +82,7 @@ const stats = watch.map((slug) => {
     clicks: data?.clicks ?? null,
     position: data?.position ?? null,
     previousPosition: prior?.position ?? null,
-    landingPage: "/tools/" + slug + "/",
+    landingPage,
   };
 });
 console.table(stats);

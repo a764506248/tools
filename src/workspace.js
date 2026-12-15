@@ -1,3 +1,4 @@
+import { formatterSamples } from "./formatter-samples.js";
 import { convert } from "./convert.js";
 const jwt =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
@@ -418,6 +419,11 @@ export function setup(el, t, $) {
     if (action) action.click();
     else update();
   });
+  if (picker) {
+    const slug = location.hash.match(/^#example=([a-z0-9-]+)$/)?.[1];
+    if (Object.hasOwn(formatterSamples, slug) && src.value === src.defaultValue)
+      src.value = src.defaultValue = formatterSamples[slug];
+  }
   if (src && !src.defaultValue) sample();
   else update();
 }
