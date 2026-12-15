@@ -67,8 +67,9 @@ const queries = watch.map((slug) => {
     slug === "url-encoder-decoder" ? "url encoder" : targets[slug].terms[0];
   return [key, "/tools/" + slug + "/"];
 });
-for (const term of targets["json-formatter"].terms.slice(1))
-  queries.push([term, "/tools/json-formatter/"]);
+for (const slug of ["json-formatter", "json-validator"])
+  for (const term of targets[slug].terms.slice(1))
+    queries.push([term, "/tools/" + slug + "/"]);
 for (const guide of formatterGuides)
   for (const term of guide.terms)
     queries.push([term, "/guides/" + guide.slug + "/"]);

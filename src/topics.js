@@ -30,9 +30,12 @@ export const targets = {
     description:
       "Beautify and validate JSON online. Find syntax errors by line and column, minify JSON and preserve large integers.",
     metaKeywords:
-      "JSON Formatter, JSON Validator, Pretty Print JSON, Debug JSON, JSON Beautifier, Validate JSON",
+      "JSON Formatter, Format JSON, JSON Validator, Pretty Print JSON, JSON Beautifier, Validate JSON",
     terms: [
       "json formatter",
+      "format json",
+      "json formater",
+      "jsonformatter",
       "json-formatter",
       "json formatter online",
       "online json formatter",
@@ -189,8 +192,8 @@ export function fieldNotes(id) {
  <p>Use the <a href="/tools/url-query-builder/">query builder</a> to assemble multiple values or the <a href="/tools/url-parser/">URL parser</a> to inspect repeated keys. For the browser rules, see MDN on <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent">encodeURIComponent</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams">URLSearchParams</a>.</p></section>`;
   if (id === jsonId)
     return `<section class="notes">
- <h2>How to format and validate JSON</h2>
- <p>Paste an API response into Input or open a local JSON file. Choose Format and select two spaces, four spaces or tabs. The result updates automatically. The source stays on the left so you can compare it with the output. Use Copy to paste the result into an editor, or download the formatted file.</p>
+ <h2>How to format JSON from an API response</h2>
+ <p>Copy the response body into Input or open a local JSON file. If the first line starts with <code>HTTP/</code>, remove the status line and headers first. Choose Format and pick two spaces, four spaces or tabs. The preview updates as you edit. Copy the result into your editor or download it as a JSON file.</p>
  <h3>Pretty print a compact JSON response</h3>
  <p>Try the built-in sample with two spaces. Each item starts on a separate line, so you can see which values belong to the array. Change the indentation to four spaces to make the nesting easier to follow.</p>
  <pre>{

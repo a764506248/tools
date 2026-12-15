@@ -116,6 +116,30 @@ try {
   await p.waitForFunction(
     () => typeof document.querySelector("#query")?.oninput === "function",
   );
+  const originalOrder = await p
+    .locator(".tool")
+    .evaluateAll((nodes) => nodes.map((node) => node.dataset.id));
+  for (const term of [
+    "json formatter",
+    "format json",
+    "json formater",
+    "jsonformatter",
+    "json validator",
+  ]) {
+    await p.fill("#query", term);
+    assert.equal(
+      await p.locator(".tool:visible").first().getAttribute("data-id"),
+      term === "json validator" ? "json-validator" : "json-formatter",
+      term,
+    );
+  }
+  await p.fill("#query", "");
+  assert.deepEqual(
+    await p
+      .locator(".tool")
+      .evaluateAll((nodes) => nodes.map((node) => node.dataset.id)),
+    originalOrder,
+  );
   await p.fill("#query", "jwt");
   assert.equal(await p.locator(".tool:visible").count(), 2);
   await p.click(".tool:visible .star >> nth=0");

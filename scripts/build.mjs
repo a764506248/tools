@@ -51,7 +51,14 @@ const sql = [
 ];
 const quote = (x) =>
   x == null ? "NULL" : "'" + String(x).replaceAll("'", "''") + "'";
+// Reference estimates from the supplied keyword reports. Traffic is not GSC clicks.
+// Columns are search volume, CPC in USD and optional estimated traffic.
 const metrics = {
+  "json formatter": [192300, 1.48, 95660],
+  "format json": [13540, 1.68, 4910],
+  "json formater": [3120, 4.53, 3650],
+  jsonformatter: [3250, 3.52, 3530],
+  "json validator": [23290, 2.36, 2740],
   "url encoder": [9700, 1.04],
   "jwt reader": [390, 0],
   "extract url from qr code": [250, 0],
@@ -161,7 +168,7 @@ for (const [i, lang] of locales.entries()) {
 for (const [k, path] of keywords)
   sql.push(
     "INSERT OR REPLACE INTO xxf_keywords VALUES (" +
-      [k, path, ...(metrics[k] || [null, null])].map(quote).join(",") +
+      [k, path, metrics[k]?.[0], metrics[k]?.[1]].map(quote).join(",") +
       ");",
   );
 sql.push(...sharingSchema.map((q) => q + ";"));
@@ -169,12 +176,14 @@ fs.writeFileSync("generated/catalog.sql", sql.join("\n"));
 fs.writeFileSync(
   "generated/keywords.csv",
   [
-    "keyword,path,volume,cpc_usd",
+    "keyword,path,volume,cpc_usd,reference_traffic",
     ...Array.from(keywords, ([k, path]) =>
       [
         '"' + k.replaceAll('"', '""') + '"',
         path,
-        ...(metrics[k] || [null, null]),
+        metrics[k]?.[0],
+        metrics[k]?.[1],
+        metrics[k]?.[2],
       ].join(","),
     ),
   ].join("\n"),

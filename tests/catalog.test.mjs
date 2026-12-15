@@ -96,6 +96,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         description.length <= 160 && description.includes("line and column"),
       );
       assert.ok(keywords.length <= 100 && keywords.includes("JSON Beautifier"));
+      assert.match(html, /<h2>How to format JSON /);
+      assert.doesNotMatch(html, /json formater|jsonformatter/i);
       for (const field of ['property="og', 'name="twitter']) {
         assert.ok(html.includes(`${field}:title" content="${title}"`));
         assert.ok(
@@ -206,8 +208,27 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         "SELECT COUNT(*) AS n FROM xxf_keywords WHERE volume IS NOT NULL",
       )
       .get().n,
-    4,
+    9,
   );
+  const metrics = db.prepare(
+    "SELECT destination, volume, cpc_usd FROM xxf_keywords WHERE keyword=?",
+  );
+  for (const [term, volume, cpc] of [
+    ["json formatter", 192300, 1.48],
+    ["format json", 13540, 1.68],
+    ["json formater", 3120, 4.53],
+    ["jsonformatter", 3250, 3.52],
+    ["json validator", 23290, 2.36],
+  ]) {
+    const path =
+      term === "json validator"
+        ? "/tools/json-validator/"
+        : "/tools/json-formatter/";
+    assert.deepEqual(
+      { ...metrics.get(term) },
+      { destination: path, volume, cpc_usd: cpc },
+    );
+  }
 });
 test("text converters accept samples", async () => {
   for (const row of readFileSync("src/tools.txt", "utf8").trim().split("\n")) {

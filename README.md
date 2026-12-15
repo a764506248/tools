@@ -47,12 +47,12 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 ## 内容与搜索
 
 - 每个语言版本包括 42 个工具、31 篇指南及首页、工具目录、指南目录、更新、关于共 78 页，三语共 234 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
-- `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。只有四个种子词有提供的搜索量和 CPC，其他字段留空。
+- `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。9 个种子词附有用户提供的预估搜索量和 CPC。5 个 JSON 词额外导出参考站的流量估算（reference_traffic），缺失的指标留空。这些估算与本站 GSC 点击量分开统计。
 - 绑定正式域名后，可在 Wrangler 的 `vars` 中设置 `SITE_ORIGIN` 为带协议的主域名。默认使用访问域名。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
 
 ### 搜索表现复盘
 
-首页优先展示 JSON Formatter。10 篇 JSON 格式化专题指南的正文、参考资料和关键词配置在 `src/formatter-guides.js`，可在编辑器打开的固定示例来自 `src/formatter-samples.js`。专题与工具页的目标词纳入 GSC 对照表。工具目录位于 `/tools/`。英文落地页的标题、专题内容、长尾词及相关推荐配置在 `src/topics.js`。其他语言沿用原有路由。
+首页优先展示 JSON Formatter。10 篇 JSON 格式化专题指南的正文、参考资料和关键词配置在 `src/formatter-guides.js`，可在编辑器打开的固定示例来自 `src/formatter-samples.js`。专题与工具页的目标词纳入 GSC 对照表。`json formatter`、`format json`、`json formater` 和 `jsonformatter` 共用格式化工具页，`json validator` 对应独立校验器。拼写变体仅用于搜索与统计。工具目录位于 `/tools/`。英文落地页的标题、专题内容、长尾词及相关推荐配置在 `src/topics.js`。其他语言沿用原有路由。
 
 在 Search Console 中固定同一资源、国家、设备和搜索类型，分别导出本期和上期的查询 CSV，放在已忽略的 `generated/` 目录，执行以下命令。支持单期输入。
 

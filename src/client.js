@@ -44,16 +44,33 @@ for (const btn of all("[data-save]"))
 updateStars();
 const query = $("#query"),
   favorites = $("#favorites");
-let category = "all";
+const toolCards = all(".tool");
+let category = "all",
+  promoted;
 function filter() {
   const dir = $("#directory"),
     h = $("#heading"),
     fav = location.hash === "#favorites";
   const q = query.value.toLowerCase().trim();
   favorites.classList.toggle("active", fav);
-  const cards = all(".tool");
+  // An exact tool name should appear before tools that merely mention it.
+  const slug = q.replace(/\s+/g, "-");
+  const exact = toolCards.find(
+    (c) =>
+      c.dataset.id === slug ||
+      c.querySelector("h3").textContent.toLowerCase() === q,
+  );
+  if (exact !== promoted) {
+    if (promoted)
+      promoted.parentElement.insertBefore(
+        promoted,
+        toolCards[toolCards.indexOf(promoted) + 1] || null,
+      );
+    if (exact) exact.parentElement.prepend(exact);
+    promoted = exact;
+  }
   let total = 0;
-  for (const c of cards) {
+  for (const c of toolCards) {
     const text = (
       c.dataset.key +
       " " +
@@ -64,7 +81,7 @@ function filter() {
     c.hidden =
       (fav && !saved.has(c.dataset.id)) ||
       (category !== "all" && category !== c.dataset.group) ||
-      !q.split(/\s+/).every((w) => text.includes(w));
+      (c !== exact && !q.split(/\s+/).every((w) => text.includes(w)));
     if (!c.hidden) total++;
   }
   h.lastElementChild.textContent =

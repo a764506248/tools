@@ -378,7 +378,7 @@ ${
 <p>Some sites store a filter as a JSON object in the address bar. Try the link below in the <a href="/tools/url-parser/">URL parser</a>. Look for the value of <code>filter</code> in the query list.</p>
 <pre>https://example.org/shop?filter=%7B%22size%22%3A%22M%22%2C%22sale%22%3Atrue%7D</pre>
 <h3>Read the filter</h3><p>If you have only the part after <code>filter=</code>, paste it into the <a href="/tools/url-encoder-decoder/">URL decoder</a> and select Decode. The result should be <code>{"size":"M","sale":true}</code>. The URL parser already decodes the query, so use just one of these paths.</p>
-<h3>Check the data and rebuild the link</h3><p>Paste the object into the <a href="/tools/json-formatter/">JSON formatter</a> and select Format. Check that <code>true</code> has no quotes. Change the size to L, minify the JSON and encode just that value. Replace the original filter and parse the new link to confirm the size changed.</p>
+<h3>Check the data and rebuild the link</h3><p>To <a href="/tools/json-formatter/">format JSON</a>, paste the decoded filter into Input and select Format. Check that <code>true</code> has no quotes. Change the size to L, minify the JSON and encode just that value. Replace the original filter and parse the new link to confirm the size changed.</p>
 <p>Use the <a href="/tools/json-validator/">JSON validator</a> for a syntax check or the <a href="/tools/json-diff/">JSON comparison tool</a> to see which fields changed. When a link contains repeated keys, the <a href="/tools/url-query-builder/">query builder</a> accepts one pair per line.</p></section>`
     : ""
 }`;
