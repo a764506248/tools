@@ -105,9 +105,40 @@ if (
   location.replace(favorites.href);
 if ($("#home-search")) {
   addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      e.key.toLowerCase() === "k" &&
+      !$("dialog[open]")
+    ) {
       e.preventDefault();
       $("#home-search").focus();
+    }
+  });
+  // Keep the links navigable until the publishing code is ready.
+  import("./share-client.js").then(({ setup }) => {
+    const dialog = $("#quick-share");
+    const body = $("#quick-body");
+    const editors = new Map();
+    $(".share-heading button").onclick = () => dialog.close();
+    for (const link of all("[data-share]")) {
+      link.onclick = (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        const id = link.dataset.share;
+        const template = $("#quick-" + id);
+        $("#quick-title").textContent = template.dataset.title;
+        // Only mount one form at a time. Keep drafts and active uploads separate.
+        if (!editors.has(id)) {
+          const panel = document.createElement("div");
+          panel.append(template.content.cloneNode(true));
+          setup(panel, t, (selector) => panel.querySelector(selector), dialog);
+          editors.set(id, panel);
+        }
+        body.replaceChildren(editors.get(id));
+        dialog.showModal();
+        body.querySelector("input").focus();
+      };
     }
   });
 }

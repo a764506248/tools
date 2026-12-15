@@ -21,7 +21,7 @@ async function browserDigest() {
   ).join("");
 }
 
-export function setup(el, t, $) {
+export function setup(el, t, $, pasteTarget = document) {
   const kind = $(".share-editor").dataset.kind,
     image = kind === "images";
   const form = $("#publish"),
@@ -212,6 +212,7 @@ export function setup(el, t, $) {
       choose(fileInput.files[0]);
       fileInput.value = "";
     };
+    if (fileInput.files.length) fileInput.onchange();
     zone.ondragover = (e) => {
       e.preventDefault();
       zone.classList.add("drag");
@@ -222,7 +223,8 @@ export function setup(el, t, $) {
       zone.classList.remove("drag");
       choose(e.dataTransfer.files[0]);
     };
-    document.addEventListener("paste", (e) => {
+    pasteTarget.addEventListener("paste", (e) => {
+      if (!el.isConnected) return;
       if (e.clipboardData.files.length) choose(e.clipboardData.files[0]);
     });
   } else $("#destination").oninput = changed;

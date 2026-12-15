@@ -137,15 +137,14 @@ function render(origin, lang, path, rows) {
         : target?.title ||
           {
             "url-shortener": "URL Shortener – Create a Short Link and QR Code",
-            "image-hosting":
-              "Free Image Hosting – Upload Images for Direct Links",
+            "image-hosting": "Image Hosting – Upload Images for Direct Links",
             "jwt-decoder":
               "JWT Reader – Decode Headers, Payloads and UTC Dates",
             "qr-code-decoder":
               "QR Code Decoder – Extract a URL from a Screenshot",
             "image-compressor": "Image Compressor – Resize JPG, WebP and PNG",
             "qr-code-generator":
-              "QR Code Generator – Live Preview & Free PNG Download",
+              "QR Code Generator – Live Preview & PNG Download",
             "url-parser": "URL Parser – Inspect Query Parameters and Fragments",
             "regex-tester":
               "JavaScript Regex Tester – Matches and Capture Groups",
@@ -249,7 +248,13 @@ function render(origin, lang, path, rows) {
           <p>${l("Format JSON, encode URLs and convert files in your browser. No account required.", "在浏览器中格式化 JSON、编码网址、转换文件，免注册即可使用。", "JSON 整形、URL 変換、ファイル変換を登録不要でブラウザから利用できます。")}</p>
         </div>
         ${footerGroup(l("Popular tools", "常用工具", "人気のツール"), [
-          ...[jsonId, urlId, "json-validator", "qr-code-decoder"].map((id) => {
+          ...[
+            jsonId,
+            urlId,
+            "json-validator",
+            "qr-code-decoder",
+            ...shareTools,
+          ].map((id) => {
             const tool = findTool(id);
             return [tool.path, tool.title];
           }),
@@ -375,6 +380,7 @@ function render(origin, lang, path, rows) {
       "qr-code-generator",
       "jwt-decoder",
     ];
+    const quickTools = shareTools.map(findTool);
     const guideIds = [
       "json-formatter-online-nested-arrays",
       "json-formatter-and-validator-errors",
@@ -388,10 +394,12 @@ function render(origin, lang, path, rows) {
     body = `<div class="desk-head">
       <div><h1>${esc(title)}</h1>
       <p>${l("Paste JSON or drop a file to format, validate or minify it instantly.", "粘贴 JSON 或拖入文件，实时格式化、校验或压缩。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮できます。")}</p></div>
-      <form class="search" role="search" action="${root}/tools/">
+      <div class="desk-actions"><form class="search" role="search" action="${root}/tools/">
         <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
         <input type="search" id="home-search" name="q" placeholder="${l("Search 42 tools…", "搜索 42 款工具…", "42 のツールを検索…")}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
       </form>
+      <div class="quick-tools">${quickTools.map(({ slug, path, icon: symbol }) => `<a href="${root + path}" data-share="${slug}" aria-haspopup="dialog" aria-controls="quick-share">${icon(symbol, 16)}${slug === "url-shortener" ? l("URL Shortener", "生成短链", "短縮 URL") : l("Image Hosting", "图床上传", "画像アップロード")}</a>`).join("")}</div>
+      </div>
     </div>
     ${homeEditor(l, icon)}
     ${rowTitle(l("More tools", "更多工具", "その他のツール"), "/tools/", l("All 42 tools", "全部 42 款工具", "全 42 ツール"))}
@@ -414,7 +422,14 @@ function render(origin, lang, path, rows) {
         .map(findTool)
         .map((r) => `<a href="${root + r.path}">${esc(r.title)}</a>`)
         .join("")}</p>
-    </section>`;
+    </section>
+    <dialog id="quick-share" aria-labelledby="quick-title">
+      <div class="share-heading"><h2 id="quick-title"></h2>
+        <button type="button" aria-label="${l("Close", "关闭", "閉じる")}">${icon("X", 20)}</button>
+      </div>
+      <div id="quick-body"></div>
+    </dialog>
+    ${quickTools.map(({ slug, title }) => `<template id="quick-${slug}" data-title="${esc(title)}">${shareEditor(slug, l, icon)}</template>`).join("")}`;
   } else if (path === "/tools/") {
     body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)

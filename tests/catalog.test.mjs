@@ -136,6 +136,12 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const title = html.match(/<title>(.*?)<\/title>/)[1];
     if (url === origin + prefix + "/") {
       assert.match(title, /JSON/);
+      for (const id of ["url-shortener", "image-hosting"]) {
+        assert.ok(
+          html.includes(`href="${prefix}/tools/${id}/" data-share="${id}"`),
+        );
+        assert.ok(footer.includes(`href="${prefix}/tools/${id}/"`));
+      }
       assert.match(html, /class="json-desk"/);
       assert.match(html, /<textarea id="input"/);
       assert.match(html, /<pre id="output"/);
@@ -144,6 +150,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         html.includes('href="' + prefix + '/guides/json-formatter-vscode/"'),
       );
     }
+    assert.doesNotMatch(title, /\bFree\b|免费|無料/i);
     if (url === origin + "/tools/json-formatter/") {
       assert.equal(title, "JSON Formatter &amp; Validator Online");
       assert.ok(html.includes("<h1>JSON Formatter &amp; Validator</h1>"));
