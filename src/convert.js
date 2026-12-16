@@ -1049,6 +1049,226 @@ function colorFormats(src) {
     "OKLCH    " + oklchString(rgb),
   ].join("\n");
 }
+function harSummary(src) {
+  const har = JSON.parse(src);
+  const entries = har?.log?.entries;
+  if (!Array.isArray(entries)) throw Error("HAR log.entries");
+  const rows = entries.slice(0, 200).map((entry, i) => {
+    const req = entry.request || {};
+    const res = entry.response || {};
+    const size = res.content?.size ?? res.bodySize ?? 0;
+    return (
+      String(i + 1).padStart(3) +
+      "  " +
+      String(req.method || "GET").padEnd(6) +
+      " " +
+      String(res.status ?? "") +
+      "  " +
+      Math.round(entry.time || 0) +
+      " ms  " +
+      size +
+      " B  " +
+      (req.url || "")
+    );
+  });
+  const total = Math.round(entries.reduce((sum, e) => sum + (e.time || 0), 0));
+  return (
+    "entries " +
+    entries.length +
+    ", total time " +
+    total +
+    " ms" +
+    (entries.length > 200 ? " (showing first 200)" : "") +
+    "\n" +
+    rows.join("\n")
+  );
+}
+function cronField(expr, min, max) {
+  const values = new Set();
+  for (const part of expr.split(",")) {
+    const m = part.match(/^(\*|\d+)(?:-(\d+))?(?:\/(\d+))?$/);
+    if (!m) throw Error("cron field " + expr);
+    let from, to;
+    if (m[1] === "*") {
+      from = min;
+      to = max;
+    } else if (m[2] !== undefined) {
+      from = +m[1];
+      to = +m[2];
+    } else {
+      from = +m[1];
+      to = m[3] ? max : from;
+    }
+    const step = m[3] ? +m[3] : 1;
+    if (from < min || to > max || from > to || step < 1) throw Error("cron range " + expr);
+    for (let v = from; v <= to; v += step) values.add(v);
+  }
+  return values;
+}
+function cronParse(src) {
+  const parts = src.trim().split(/\s+/);
+  if (parts.length !== 5) throw Error("five fields: minute hour day month weekday");
+  const fields = [
+    cronField(parts[0], 0, 59),
+    cronField(parts[1], 0, 23),
+    cronField(parts[2], 1, 31),
+    cronField(parts[3], 1, 12),
+    cronField(parts[4], 0, 6),
+  ];
+  return { fields, text: parts.join(" ") };
+}
+function cronNext(fields, count) {
+  const [mins, hours, doms, mons, dows] = fields;
+  const out = [];
+  const start = new Date();
+  start.setSeconds(0, 0);
+  const base = new Date(start.getTime() + 60000);
+  const hourList = [...hours].sort((a, b) => a - b);
+  const minList = [...mins].sort((a, b) => a - b);
+  for (let day = 0; day < 800 && out.length < count; day++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + day);
+    if (!mons.has(d.getMonth() + 1)) continue;
+    if (!doms.has(d.getDate()) || !dows.has(d.getDay())) continue;
+    for (const h of hourList) {
+      for (const m of minList) {
+        const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
+        if (t >= base && out.length < count) out.push(t.toISOString());
+      }
+    }
+  }
+  return out;
+}
+function cronText(src) {
+  const { fields, text } = cronParse(src);
+  const next = cronNext(fields, 5);
+  const [mins, hours, doms, mons, dows] = fields;
+  const describe = (set, unit) => [...set].sort((a, b) => a - b).join(", ").slice(0, 60) + " (" + set.size + " values)";
+  return [
+    "expression " + text,
+    "minute " + describe(mins),
+    "hour " + describe(hours),
+    "day of month " + describe(doms),
+    "month " + describe(mons),
+    "weekday " + describe(dows),
+    "next runs",
+    ...next.map((t) => "  " + t),
+  ].join("\n");
+}
+function parseUserAgent(src) {
+  const ua = src.trim();
+  if (!ua) throw Error("user agent");
+  const pick = (re) => (ua.match(re) || [])[1] || "";
+  let browser = "Unknown", version = "";
+  if (/Edg\//.test(ua)) {
+    browser = "Edge"; version = pick(/Edg\/([\d.]+)/);
+  } else if (/OPR\//.test(ua)) {
+    browser = "Opera"; version = pick(/OPR\/([\d.]+)/);
+  } else if (/Firefox\//.test(ua)) {
+    browser = "Firefox"; version = pick(/Firefox\/([\d.]+)/);
+  } else if (/Chrome\//.test(ua)) {
+    browser = "Chrome"; version = pick(/Chrome\/([\d.]+)/);
+  } else if (/Version\/([\d.]+).*Safari\//.test(ua)) {
+    browser = "Safari"; version = pick(/Version\/([\d.]+)/);
+  }
+  let os = "Unknown", osVersion = "";
+  if (/Windows NT ([\d.]+)/.test(ua)) {
+    os = "Windows";
+    osVersion = pick(/Windows NT ([\d.]+)/);
+  } else if (/iPhone|iPad|iPod/.test(ua)) {
+    os = "iOS";
+    osVersion = pick(/OS ([\d_]+)/).replaceAll("_", ".");
+  } else if (/Mac OS X ([\d_.]+)/.test(ua)) {
+    os = "macOS";
+    osVersion = pick(/Mac OS X ([\d_.]+)/).replaceAll("_", ".");
+  } else if (/Android ([\d.]+)/.test(ua)) {
+    os = "Android";
+    osVersion = pick(/Android ([\d.]+)/);
+  } else if (/Linux/.test(ua)) {
+    os = "Linux";
+  }
+  let device = "Desktop";
+  if (/iPad|Tablet/.test(ua)) device = "Tablet";
+  else if (/Mobi|iPhone|Android.*Mobile/.test(ua)) device = "Mobile";
+  let engine = "Unknown";
+  if (/AppleWebKit\//.test(ua)) engine = "WebKit";
+  if (browser === "Chrome" || browser === "Edge" || browser === "Opera") engine = "Blink";
+  if (browser === "Firefox") engine = "Gecko";
+  return [
+    "browser  " + browser + (version ? " " + version : ""),
+    "os       " + os + (osVersion ? " " + osVersion : ""),
+    "device   " + device,
+    "engine   " + engine,
+  ].join("\n");
+}
+function cookieText(src) {
+  const lines = src.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) throw Error("cookie");
+  const out = [];
+  for (const line of lines) {
+    const parts = line.split(";").map((p) => p.trim()).filter(Boolean);
+    const first = parts.shift() || "";
+    const at = first.indexOf("=");
+    const name = at > 0 ? first.slice(0, at) : first;
+    const value = at > 0 ? first.slice(at + 1) : "";
+    out.push(name + " = " + value);
+    for (const attr of parts) {
+      const eq = attr.indexOf("=");
+      if (eq < 0) out.push("  " + attr + ": true");
+      else out.push("  " + attr.slice(0, eq) + ": " + attr.slice(eq + 1));
+    }
+  }
+  return out.join("\n");
+}
+function metaPreview(src) {
+  const html = String(src);
+  const attr = (tag, name) => {
+    const re = new RegExp("<" + tag + "[^>]*?(?:name|property)=[\"']" + name + "[\"'][^>]*>", "i");
+    const m = html.match(re);
+    if (!m) return "";
+    const c = m[0].match(/content=["']([^"']*)["']/i);
+    return c ? c[1] : "";
+  };
+  const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
+  const title = titleMatch ? titleMatch[1].trim() : attr("meta", "og:title");
+  if (!title && !attr("meta", "description")) throw Error("HTML head");
+  const description = attr("meta", "description") || attr("meta", "og:description");
+  return [
+    "title        " + (title || "(empty)"),
+    "description  " + (description || "(empty)"),
+    "og:title     " + (attr("meta", "og:title") || "(empty)"),
+    "og:description " + (attr("meta", "og:description") || "(empty)"),
+    "og:image     " + (attr("meta", "og:image") || "(empty)"),
+    "twitter:card " + (attr("meta", "twitter:card") || "(empty)"),
+    "",
+    "search result preview",
+    "  " + (title || "(no title)"),
+    "  " + description,
+    "",
+    "social card preview",
+    "  " + (attr("meta", "og:title") || title || "(no title)"),
+    "  " + (attr("meta", "og:description") || description),
+  ].join("\n");
+}
+async function webrtcGather(servers, signal, timeoutMs) {
+  if (typeof RTCPeerConnection !== "function") throw Error("WebRTC is not available in this browser");
+  const pc = new RTCPeerConnection({ iceServers: servers.length ? [{ urls: servers }] : [] });
+  const candidates = [];
+  const done = new Promise((resolve) => {
+    const finish = () => resolve(candidates);
+    pc.onicecandidate = (e) => {
+      if (e.candidate) candidates.push(e.candidate.toJSON());
+      else finish();
+    };
+    setTimeout(finish, timeoutMs);
+  });
+  const stop = () => pc.close();
+  signal?.addEventListener("abort", stop, { once: true });
+  pc.createDataChannel("probe");
+  await pc.setLocalDescription(await pc.createOffer());
+  const list = await done;
+  pc.close();
+  return list;
+}
 async function table(id, x) {
   const list = Array.isArray(x) ? x : [x];
   if (!list.length || list.some((item) => type(item) !== "object"))
@@ -1561,6 +1781,140 @@ export async function convert(id, s, o = {}, t = (en) => en) {
       return colorFormats(s);
     case "color-contrast-checker":
       return contrastText(s, o.extra || "");
+    case "har-file-viewer":
+      return harSummary(s);
+    case "cron-parser":
+      return cronText(s);
+    case "user-agent-parser":
+      return parseUserAgent(s);
+    case "cookie-parser":
+      return cookieText(s);
+    case "meta-tag-previewer":
+      return metaPreview(s);
+    case "jsonpath-tester": {
+      const { JSONPath } = await import("jsonpath-plus");
+      const path = (o.extra || "$").trim();
+      const value = json();
+      const result = JSONPath({ path, json: value, wrap: true, eval: false });
+      return pretty(result);
+    }
+    case "webrtc-ice-test": {
+      const urls = s.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean);
+      if (!urls.length) urls.push("stun:stun.l.google.com:19302");
+      for (const u of urls)
+        if (!/^(stun|stuns|turn|turns):/.test(u)) throw Error("stun: or turn: URL");
+      const list = await webrtcGather(urls, o.signal, 6000);
+      if (!list.length)
+        return "No ICE candidates gathered. Check the server URL and network.";
+      return list
+        .map((c) => {
+          const parts = (c.candidate || "").split(" ");
+          const type = parts[7] || "unknown";
+          const proto = parts[2] || "udp";
+          const address = parts[4] || "";
+          const port = parts[5] || "";
+          return (
+            type.padEnd(6) +
+            " " +
+            proto +
+            " " +
+            address +
+            ":" +
+            port +
+            (c.url ? "  via " + c.url : "")
+          );
+        })
+        .join("\n");
+    }
+    case "webrtc-leak-test": {
+      const list = await webrtcGather(["stun:stun.l.google.com:19302"], o.signal, 6000);
+      const rows = [];
+      let publicIp = "";
+      for (const c of list) {
+        const parts = (c.candidate || "").split(" ");
+        const type = parts[7] || "unknown";
+        const address = parts[4] || "";
+        if (type === "srflx" && !publicIp) publicIp = address;
+        rows.push(type.padEnd(6) + " " + (parts[2] || "udp") + " " + address + ":" + (parts[5] || ""));
+      }
+      const hosts = list.filter((c) => (c.candidate || "").includes(" typ host "));
+      return [
+        "public address " + (publicIp || "not discovered"),
+        "local candidates " + hosts.length,
+        ...rows,
+        "",
+        hosts.length
+          ? "verdict: local addresses were exposed to the page. Use a VPN or disable WebRTC if that is a concern."
+          : "verdict: no local host address was exposed.",
+      ].join("\n");
+    }
+    case "har-file-viewer":
+      return harSummary(s);
+    case "cron-parser":
+      return cronText(s);
+    case "user-agent-parser":
+      return parseUserAgent(s);
+    case "cookie-parser":
+      return cookieText(s);
+    case "meta-tag-previewer":
+      return metaPreview(s);
+    case "jsonpath-tester": {
+      const { JSONPath } = await import("jsonpath-plus");
+      const path = (o.extra || "$").trim();
+      const value = json();
+      const result = JSONPath({ path, json: value, wrap: true, eval: false });
+      return pretty(result);
+    }
+    case "webrtc-ice-test": {
+      const urls = s.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean);
+      if (!urls.length) urls.push("stun:stun.l.google.com:19302");
+      for (const u of urls)
+        if (!/^(stun|stuns|turn|turns):/.test(u)) throw Error("stun: or turn: URL");
+      const list = await webrtcGather(urls, o.signal, 6000);
+      if (!list.length)
+        return "No ICE candidates gathered. Check the server URL and network.";
+      return list
+        .map((c) => {
+          const parts = (c.candidate || "").split(" ");
+          const type = parts[7] || "unknown";
+          const proto = parts[2] || "udp";
+          const address = parts[4] || "";
+          const port = parts[5] || "";
+          return (
+            type.padEnd(6) +
+            " " +
+            proto +
+            " " +
+            address +
+            ":" +
+            port +
+            (c.url ? "  via " + c.url : "")
+          );
+        })
+        .join("\n");
+    }
+    case "webrtc-leak-test": {
+      const list = await webrtcGather(["stun:stun.l.google.com:19302"], o.signal, 6000);
+      const rows = [];
+      let publicIp = "";
+      for (const c of list) {
+        const parts = (c.candidate || "").split(" ");
+        const type = parts[7] || "unknown";
+        const address = parts[4] || "";
+        if (type === "srflx" && !publicIp) publicIp = address;
+        rows.push(type.padEnd(6) + " " + (parts[2] || "udp") + " " + address + ":" + (parts[5] || ""));
+      }
+      const hosts = list.filter((c) => (c.candidate || "").includes(" typ host "));
+      return [
+        "public address " + (publicIp || "not discovered"),
+        "local candidates " + hosts.length,
+        ...rows,
+        "",
+        hosts.length
+          ? "verdict: local addresses were exposed to the page. Use a VPN or disable WebRTC if that is a concern."
+          : "verdict: no local host address was exposed.",
+      ].join("\n");
+    }
     default:
       throw Error(id);
   }

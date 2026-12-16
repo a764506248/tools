@@ -487,3 +487,43 @@ image-to-base64|base64-encoder-decoder|x
 Turn an image file into a data URL that can be pasted into HTML or CSS.|Drop or choose an image file.|Read the generated data:MIME;base64 text in the output box.|Copy the string into src or background-image.|Is the image uploaded?|No. The file is read in this tab and encoded locally.|How large is the result?|Base64 adds about a third of the original size plus the prefix, so use it for small images.
 把图片文件转换成可粘贴到 HTML 或 CSS 的 data URL。|拖放或选择图片文件。|在输出框读取生成的 data:MIME;base64 文本。|把字符串复制到 src 或 background-image。|图片会被上传吗？|不会，文件在当前标签页读取并在本地编码。|结果有多大？|Base64 会让体积增加约三分之一并加上前缀，适合小图片。
 画像ファイルを HTML や CSS に貼れる data URL に変換します。|画像ファイルをドロップまたは選択します。|出力欄に生成された data:MIME;base64 の文字列が表示されます。|src や background-image に貼り付けます。|画像はアップロードされますか？|いいえ。このタブ内で読み込み、ローカルで変換します。|結果はどのくらいの大きさですか？|Base64 で約3割増しになり、接頭辞も付くため小さな画像向けです。
+
+har-file-viewer|jsonpath-tester|{"log":{"entries":[{"time":12,"request":{"method":"GET","url":"https://example.org/"},"response":{"status":200,"content":{"size":512}}}]}}
+Read an HTTP Archive (HAR) file and list its requests.|Paste the HAR JSON into the input box.|Read the summary line and the per-entry list with method, status, time and size.|Copy rows into a ticket when reporting a slow request.|Does it replay the requests?|No. It only reads the entries in the file you paste.|How many entries are listed?|Up to 200; the summary line always shows the total count and time.
+读取 HTTP Archive（HAR）文件并列出其中的请求。|把 HAR JSON 粘贴到输入框。|查看汇总行和每条请求的方法、状态、耗时与大小。|报告慢请求时可以把行复制到工单里。|会重放这些请求吗？|不会，只读取你粘贴的条目。|会列出多少条？|最多显示 200 条，汇总行给出总数和总耗时。
+HTTP Archive（HAR）ファイルを読み、リクエストを一覧にします。|HAR の JSON を入力欄に貼り付けます。|要約行と、各エントリーのメソッド・状態・時間・サイズを確認します。|遅いリクエストを報告するときは行をそのまま貼れます。|リクエストを再生しますか？|いいえ。貼り付けたファイルの内容を読むだけです。|何件表示されますか？|最大200件で、要約行に総数と合計時間が出ます。
+
+cron-parser|user-agent-parser|0 9 * * 1-5
+Parse a five-field cron expression and list the next five runs.|Paste an expression such as 0 9 * * 1-5.|Read the field breakdown and the upcoming UTC times.|Adjust a field until the listed times match your intent.|Which order are the fields in?|Minute, hour, day of month, month and weekday, using * for any value and */n for steps.|Are day-of-month and weekday combined with OR?|No. This parser requires both to match, unlike classic cron.
+解析五段式 Cron 表达式并列出接下来五次执行时间。|粘贴 0 9 * * 1-5 这样的表达式。|查看字段解释和即将到来的 UTC 时间。|调整字段直到时间符合预期。|字段顺序是什么？|分、时、日、月、星期，* 表示任意值，*/n 表示步长。|日和星期是按 OR 组合的吗？|不是，本解析器要求两者都匹配，与经典 cron 不同。
+5つのフィールドの cron 式を解析し、次の5回の実行時刻を表示します。|0 9 * * 1-5 のような式を貼り付けます。|フィールドの内訳と今後の UTC 時刻を確認します。|並んだ時刻が意図と合うまでフィールドを調整します。|フィールドの順序は？|分、時、日、月、曜日で、* は任意、*/n は間隔です。|日と曜日は OR で組み合わされますか？|いいえ。この解析では両方の一致が必要です。
+
+user-agent-parser|cookie-parser|Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+Identify browser, operating system, device type and engine from a UA string.|Paste the user agent string into the input box.|Read the browser, OS, device type and engine lines.|Use the version to reproduce the reported issue.|How is Edge or Opera detected when Chrome appears in the string?|Edge and Opera tokens are checked before Chrome, which they also include.|Is the result authoritative?|No. Browsers can shorten or spoof the string, so feature detection is more reliable.
+从 UA 字符串识别浏览器、操作系统、设备类型和引擎。|把 user agent 字符串粘贴到输入框。|查看浏览器、系统、设备类型和引擎四行结果。|用版本号复现用户报告的问题。|字符串里也有 Chrome 时怎么识别 Edge 或 Opera？|会先检查 Edge 和 Opera 的标记，它们同时也包含 Chrome。|结果可靠吗？|不一定，浏览器可以精简或伪造字符串，特性检测更可靠。
+UA 文字列からブラウザ、OS、端末の種類、エンジンを判別します。|user agent 文字列を入力欄に貼り付けます。|ブラウザ、OS、端末の種類、エンジンの行を確認します。|報告された不具合を再現するためにバージョンを使います。|Chrome を含む文字列で Edge や Opera を見分けるには？|先に Edge や Opera の目印を確認します。これらも Chrome を含みます。|結果は確実ですか？|いいえ。ブラウザは文字列を短縮したり偽装できるため、機能検出のほうが確実です。
+
+cookie-parser|meta-tag-previewer|session=abc123; Path=/; HttpOnly; SameSite=Lax
+Read cookie values and attributes such as Path, HttpOnly and SameSite.|Paste a Cookie header or a Set-Cookie line.|Read the cookie name and value, then each attribute below it.|Compare HttpOnly, Secure and SameSite with your security checklist.|Are cookie values decoded?|No. The value is shown exactly as sent, so percent-encoded text must be decoded separately.|What does HttpOnly mean?|Scripts cannot read that cookie, which reduces the impact of cross-site scripting.
+读取 Cookie 的值以及 Path、HttpOnly、SameSite 等属性。|粘贴 Cookie 头或一行 Set-Cookie。|查看 Cookie 的名称和值，以及下面的每个属性。|把 HttpOnly、Secure、SameSite 与安全清单核对。|Cookie 的值会解码吗？|不会，按原样显示，百分号编码需要另外解码。|HttpOnly 是什么意思？|脚本无法读取该 Cookie，从而降低跨站脚本的影响。
+Cookie の値と Path、HttpOnly、SameSite などの属性を表示します。|Cookie ヘッダーまたは Set-Cookie の1行を貼り付けます。|Cookie 名と値、その下の属性を確認します。|HttpOnly、Secure、SameSite をセキュリティの確認項目と比べます。|Cookie の値はデコードされますか？|いいえ。送られたまま表示するので、パーセントエンコードは別途戻す必要があります。|HttpOnly とは何ですか？|スクリプトから読めなくする指定で、クロスサイトスクリプティングの影響を減らします。
+
+meta-tag-previewer|har-file-viewer|<html><head><title>My Page</title><meta name="description" content="A short summary."><meta property="og:title" content="My Page"></head></html>
+Preview the title, description and social card from an HTML page head.|Paste the head or the whole HTML document.|Read the title, description and Open Graph lines.|Check the search and social preview blocks underneath.|Does it fetch a URL?|No. It reads the markup you paste and does not request the page or its image.|Are missing tags listed?|Yes, as (empty), which makes a missing description easy to spot.
+预览 HTML 头部的标题、描述和社交卡片。|粘贴 head 或整个 HTML 文档。|查看标题、描述和 Open Graph 各行。|再检查下面的搜索和社交预览。|会请求网址吗？|不会，只读取你粘贴的标记，不请求页面或图片。|缺失的标签会列出吗？|会显示 (empty)，便于发现缺少的描述。
+HTML の head にあるタイトルや説明、SNS カードを確認します。|head または HTML 文書全体を貼り付けます。|タイトル、説明、Open Graph の行を確認します。|下にある検索結果と SNS のプレビューも見ます。|URL を取得しますか？|いいえ。貼り付けたマークアップを読むだけで、ページや画像は取得しません。|不足しているタグは表示されますか？|(empty) と表示されるので、説明の欠落に気付けます。
+
+jsonpath-tester|meta-tag-previewer|{"items":[{"name":"Ada"},{"name":"Lin"}]}
+Run a JSONPath expression and see every match.|Paste the JSON in the first box and the path in the second.|The default $[*].name selects the name of each object; edit it to try other paths.|Check the result array for the matches you expect.|Which expressions are supported?|Paths, wildcards, slices, recursive descent and unions, evaluated without script evaluation.|Why does a filter fail?|Filters that use JavaScript expressions need eval, which is disabled here for safety.
+运行 JSONPath 表达式并查看全部匹配项。|第一个框粘贴 JSON，第二个框写路径。|默认的 $[*].name 会选出每个对象的 name，可修改尝试其他路径。|检查结果数组中的匹配项。|支持哪些表达式？|路径、通配符、切片、递归下降和并集，不执行脚本求值。|为什么过滤器会失败？|使用 JavaScript 表达式的过滤器需要 eval，这里出于安全已禁用。
+JSONPath 式を実行して一致する項目を確認します。|1つ目の欄に JSON、2つ目の欄にパスを書きます。|既定の $[*].name は各オブジェクトの name を選びます。変更して試せます。|結果の配列に期待した一致が入っているか確認します。|どんな式に対応しますか？|パス、ワイルドカード、スライス、再帰的下降、和集合に対応し、スクリプト評価は行いません。|フィルターが失敗するのはなぜですか？|JavaScript 式のフィルターは eval が必要ですが、安全のため無効にしています。
+
+webrtc-ice-test|webrtc-leak-test|stun:stun.l.google.com:19302
+Collect ICE candidates from the STUN and TURN servers you list.|Enter one STUN or TURN URL per line.|Press Test to start gathering candidates.|Read each candidate line: type, protocol, address and port.|What candidate types appear?|host for local addresses, srflx for reflexive addresses found via STUN, and relay for TURN.|Why is there no relay candidate?|Check the TURN URL, user name and password, since the browser needs credentials to allocate a relay.
+通过列出的 STUN 和 TURN 服务器收集 ICE 候选。|每行输入一个 STUN 或 TURN 网址。|点击「测试」开始收集候选。|查看每行候选的类型、协议、地址和端口。|会出现哪些候选类型？|host 为本地地址，srflx 为经 STUN 发现的映射地址，relay 为 TURN 中继。|为什么没有 relay 候选？|检查 TURN 网址和账号密码，浏览器需要凭据才能分配中继。
+列挙した STUN・TURN サーバーから ICE 候補を収集します。|STUN か TURN の URL を1行ずつ入力します。|「テスト」を押して収集を開始します。|各候補の種類・プロトコル・アドレス・ポートを確認します。|どんな種類が出ますか？|host はローカル、srflx は STUN で分かる外側のアドレス、relay は TURN の中継です。|relay が出ないのはなぜですか？|TURN の URL とユーザー名・パスワードを確認します。中継の確保には認証情報が必要です。
+
+webrtc-leak-test|webrtc-ice-test|stun:stun.l.google.com:19302
+See which public and local addresses WebRTC exposes.|Press Test to gather candidates through a public STUN server.|Read the public address and the local candidate count.|Check the verdict line for whether local addresses were exposed.|Is this a VPN test?|It shows what a page using WebRTC can see, which is the same data a VPN leak test relies on.|Does it change my IP settings?|No. It only gathers candidates through the browser; nothing is modified.
+查看 WebRTC 会暴露哪些公网和本地地址。|点击「测试」，通过公共 STUN 服务器收集候选。|读取公网地址和本地候选数量。|查看结论行是否暴露了本地地址。|这是 VPN 测试吗？|它显示页面用 WebRTC 能看到哪些地址，VPN 泄露测试依赖的正是这些数据。|会修改我的 IP 设置吗？|不会，只通过浏览器收集候选，不做任何修改。
+WebRTC が公開するグローバルおよびローカルアドレスを確認します。|「テスト」を押し、公開 STUN サーバー経由で候補を集めます。|グローバルアドレスとローカル候補の数を確認します。|結論の行でローカルアドレスが露出したかを見ます。|VPN のテストですか？|WebRTC を使うページから見える情報を表示するもので、VPN 漏洩の確認と同じデータです。|IP 設定は変わりますか？|いいえ。ブラウザ経由で候補を集めるだけで、変更はしません。

@@ -67,7 +67,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const root = origin + (lang === "en" ? "" : "/" + lang);
     for (const [kind, n] of Object.entries({
       pages: 6,
-      tools: 98,
+      tools: 106,
       guides: lang === "en" ? 37 : 31,
     })) {
       const map = origin + `/sitemap-${lang}-${kind}.xml`;
@@ -95,8 +95,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   }
   assert.equal((await fetch("/sitemap-fr-tools.xml")).status, 404);
   assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
-  assert.equal(urls.length, 411);
-  assert.equal(new Set(urls).size, 411);
+  assert.equal(urls.length, 435);
+  assert.equal(new Set(urls).size, 435);
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -200,7 +200,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const services = ["url-shortener", "image-hosting"].map(
         (id) => prefix + "/tools/" + id + "/",
       );
-      assert.equal(hrefs.length, 23);
+      assert.equal(hrefs.length, 24);
       assert.ok(hrefs.every((p) => p.includes("json") || p.includes("jwt")));
       assert.ok(html.includes(`property="og:title" content="${title}"`));
       assert.ok(html.includes(`name="twitter:title" content="${title}"`));
@@ -331,8 +331,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.ok(urls.includes(origin + href), href);
     }
   }
-  assert.equal(intros.size, 294);
-  assert.equal(questions.size, 588);
+  assert.equal(intros.size, 318);
+  assert.equal(questions.size, 636);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -365,7 +365,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const xml = await (
       await withoutImages("/sitemap-" + lang + "-tools.xml")
     ).text();
-    assert.equal(parser.parse(xml).urlset.url.length, 97);
+    assert.equal(parser.parse(xml).urlset.url.length, 105);
     assert.doesNotMatch(xml, /image-hosting|workers\.dev/);
     for (const path of [
       "/",
@@ -388,9 +388,9 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
       if (path === "/") {
         const nav = html.match(/<nav>(.*?)<\/nav>/s)[1];
-        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 24);
+        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 25);
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
-        assert.equal(shortcuts.match(/<a href=/g)?.length, 23);
+        assert.equal(shortcuts.match(/<a href=/g)?.length, 24);
         assert.ok(shortcuts.startsWith(`<a href="${root}/tools/json-viewer/"`));
         assert.ok(html.includes("JSONPath"));
         const summary = html.match(
@@ -445,6 +445,9 @@ test("text converters accept samples", async () => {
         "json-viewer",
         "image-to-base64",
         "color-contrast-checker",
+        "jsonpath-tester",
+        "webrtc-ice-test",
+        "webrtc-leak-test",
       ].includes(id)
     )
       continue;

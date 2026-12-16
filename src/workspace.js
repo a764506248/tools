@@ -81,6 +81,14 @@ export const samples = {
   "color-contrast-checker": "#000000",
   "image-to-base64": "",
   "favicon-generator": "",
+  "har-file-viewer": "{\"log\":{\"entries\":[{\"time\":12,\"request\":{\"method\":\"GET\",\"url\":\"https://example.org/\"},\"response\":{\"status\":200,\"content\":{\"size\":512}}}]}}",
+  "cron-parser": "0 9 * * 1-5",
+  "user-agent-parser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+  "cookie-parser": "session=abc123; Path=/; HttpOnly; SameSite=Lax",
+  "meta-tag-previewer": "<html><head><title>My Page</title><meta name=\"description\" content=\"A short summary.\"><meta property=\"og:title\" content=\"My Page\"><meta name=\"twitter:card\" content=\"summary\"></head></html>",
+  "jsonpath-tester": "[{\"name\":\"Ada\",\"id\":1},{\"name\":\"Lin\",\"id\":2}]",
+  "webrtc-ice-test": "stun:stun.l.google.com:19302",
+  "webrtc-leak-test": "",
 };
 export const sampleFor = (id) =>
   samples[id] ??
@@ -89,7 +97,12 @@ export const sampleFor = (id) =>
     : "Hello, 世界!");
 export function setup(el, t, $) {
   const id = el.dataset.tool;
-  const manual = ["m3u8-player", "redirect-checker"].includes(id);
+  const manual = [
+    "m3u8-player",
+    "redirect-checker",
+    "webrtc-ice-test",
+    "webrtc-leak-test",
+  ].includes(id);
   const file = [
     "qr-code-decoder",
     "image-compressor",
@@ -120,6 +133,7 @@ export function setup(el, t, $) {
       "jwt-generator",
       "bcrypt-generator",
       "color-contrast-checker",
+      "jsonpath-tester",
     ].includes(id),
     requiresExtra = [
       "json-diff",
@@ -128,6 +142,7 @@ export function setup(el, t, $) {
       "aes-encryption",
       "jwt-generator",
       "color-contrast-checker",
+      "jsonpath-tester",
     ].includes(id);
   const uuid = id === "uuid-generator",
     dual = [
@@ -294,7 +309,9 @@ export function setup(el, t, $) {
       ? t("Regenerate", "重新生成", "再生成")
       : id === "m3u8-player"
         ? t("Play", "播放", "再生")
-        : t("Check redirect", "检查跳转", "転送を確認");
+        : ["webrtc-ice-test", "webrtc-leak-test"].includes(id)
+          ? t("Test", "测试", "テスト")
+          : t("Check redirect", "检查跳转", "転送を確認");
   if (manual || uuid)
     options += `<button class="primary" id="run">${run} →</button>`;
   const input = t("Input", "输入", "入力"),
@@ -310,7 +327,7 @@ export function setup(el, t, $) {
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
  ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${id === "video-to-m3u8" ? "video/*" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
- ${hasExtra ? '<textarea id="extra" aria-label="' + (id === "json-diff" ? "JSON B" : id === "color-contrast-checker" ? t("Second colour", "第二个颜色", "2番目の色") : id === "hmac-generator" || id === "jwt-generator" ? t("Secret key", "密钥", "秘密鍵") : id === "aes-encryption" ? t("Password", "口令", "パスワード") : id === "bcrypt-generator" ? t("Hash to verify (optional)", "要验证的哈希（可省略）", "照合するハッシュ（任意）") : t("Text B", "第二段文本", "2番目のテキスト")) + '"></textarea>' : ""}</div>
+ ${hasExtra ? '<textarea id="extra" aria-label="' + (id === "json-diff" ? "JSON B" : id === "color-contrast-checker" ? t("Second colour", "第二个颜色", "2番目の色") : id === "hmac-generator" || id === "jwt-generator" ? t("Secret key", "密钥", "秘密鍵") : id === "aes-encryption" ? t("Password", "口令", "パスワード") : id === "bcrypt-generator" ? t("Hash to verify (optional)", "要验证的哈希（可省略）", "照合するハッシュ（任意）") : id === "jsonpath-tester" ? "JSONPath" : t("Text B", "第二段文本", "2番目のテキスト")) + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
@@ -396,7 +413,9 @@ export function setup(el, t, $) {
                 ? "my-password"
                 : id === "bcrypt-generator"
                   ? ""
-                  : "#ffffff";
+                  : id === "jsonpath-tester"
+                    ? "$[*].name"
+                    : "#ffffff";
     if (mode?.value === "decode" && dual && !css) {
       try {
         const encoded = await convert(id, src.value, {
