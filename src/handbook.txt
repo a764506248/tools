@@ -212,3 +212,113 @@ json-viewer|json-formatter|$.items[0].qty → 2
 Open a JSON file or paste a response to explore its structure. Select a row to see its path, or use full screen to work with deeply nested data.|Open the sample and expand items. Its first entry has index 0. The labels beside each value show its JSON type.|Search for tea or qty. Use Enter and Shift+Enter to move between matches, even inside folded branches. Copy JSONPath on the qty row.|Click the pencil, change the number to 3 and save. Check the input, undo the change or download the edited document.|Why do two rows sometimes have the same path?|Duplicate object keys share a JSONPath. Each row edits just one occurrence. Rename the keys before using that path in another application.|Does searching the tree change my download?|Search highlights a row and opens its parents. Copy and download still include the whole document, including collapsed branches.
 粘贴接口响应或打开 JSON 文件，以树形结构查看嵌套数据。选中节点即可查看路径，层级较深时可以切换全屏。|打开示例并展开 items，第一项的下标是 0。每行右侧的标签表示该节点的 JSON 类型。|搜索 tea 或 qty，用回车和 Shift+回车在结果间切换。折叠的上级节点会自动展开。点击 qty 旁的复制图标获取 JSONPath。|点击铅笔，把数字改为 3 并保存。输入框同步更新，可撤销修改或下载完整文件。|为什么两个字段的 JSONPath 相同？|同一对象里的重复键会得到相同路径。编辑仅作用于选中的那一处，建议先改成不同的键名再使用路径。|搜索后下载的文件只包含匹配项吗？|搜索只定位节点并展开它的上级。复制和下载仍包含整个文档以及所有折叠的内容。
 ファイルを開くか JSON を貼り付けると、階層ごとにデータを確認できます。行を選ぶとパスが表示されます。|サンプルの items を開きます。配列は 0 から始まり、各行の右側に型が表示されます。|tea や qty を検索し、Enter と Shift+Enter で移動します。qty のコピーアイコンで JSONPath を取得できます。|鉛筆ボタンで数値を 3 に変更して保存します。変更を取り消すか、編集後のファイルを保存できます。|同じパスの行があるのはなぜですか？|同じオブジェクトでキーが重複すると同じパスになります。編集は選択した行だけに適用されます。|検索結果だけが保存されますか？|検索は一致する行を表示します。コピーとダウンロードには折りたたまれた項目を含む文書全体が入ります。
+
+binary-translator|text-to-binary|Hello
+Encode plain text as binary, or decode a binary string back to text. Input made only of zeros, ones and spaces is read as binary.|Paste text such as Hello to see its UTF-8 bytes as eight-bit groups.|Paste binary such as 01001000 01101001 to read the text again.|Check that each group holds eight bits before copying the result.|Can I paste binary without spaces?|Yes. Spaces and line breaks are ignored and every eight bits becomes one byte.|Which encoding is used?|Text is read and written as UTF-8, so a Chinese character takes three bytes.
+在文本和二进制之间转换。输入只含 0、1 和空格时按二进制解码。|粘贴 Hello 这样的文本，查看每个字节的八位二进制分组。|粘贴 01001000 01101001 这样的二进制，可读回文本。|复制结果前检查每组是否为八位。|二进制可以不带空格吗？|可以。空白会被忽略，每八位组成一个字节。|使用哪种编码？|文本按 UTF-8 读写，一个汉字占三个字节。
+テキストをバイナリに変換し、0 と 1 だけの入力はバイナリとして読み戻します。|Hello のような文字列を貼り付けると、UTF-8 の各バイトが8桁で表示されます。|01001000 01101001 のような入力を貼り付けるとテキストに戻ります。|コピー前に各グループが8桁であることを確認します。|空白なしのバイナリも使えますか？|はい。空白は無視され、8桁ごとに1バイトになります。|文字コードは何ですか？|UTF-8 で読み書きします。日本語の漢字は3バイトになります。
+
+binary-to-decimal|decimal-to-binary|1100100
+Read a binary string as a decimal number. Prefixes such as 0b, spaces and underscores are accepted.|Paste a binary value like 1100100.|Read the decimal result, 100 in this example.|Long values keep every digit because the conversion uses exact arithmetic.|Can I use very large binary numbers?|Yes. Values are handled as arbitrary-precision integers, so digits are not rounded.|Why is 0b allowed?|Common programming notations are stripped before conversion, so pasted literals work as-is.
+把二进制字符串读成十进制数，支持 0b 前缀、空格和下划线。|粘贴 1100100 这样的二进制值。|读取十进制结果，本例为 100。|数值很长也不会丢位，因为换算按大整数处理。|可以输入很大的二进制数吗？|可以，使用任意精度整数，不会出现浮点舍入。|为什么支持 0b 前缀？|常见的编程写法会在转换前去掉前缀。
+2進数の文字列を10進数として表示します。0b 接頭辞や空白、アンダースコアも使えます。|1100100 のような値を貼り付けます。|10進数の結果を確認します。この例では 100 です。|桁数が多い場合も任意精度の整数で計算します。|非常に大きな数も変換できますか？|はい。丸めは発生しません。|0b はなぜ使えますか？|一般的な表記の接頭辞は変換前に取り除かれます。
+
+decimal-to-binary|binary-to-text|100
+Write a decimal number in base two. Use any length of digits.|Paste a decimal value such as 100.|The result is the binary form 1100100.|Paste the result into Binary to Text when you need the readable text back.|Does it work with negative numbers?|Yes. A minus sign is kept in front of the binary digits.|What about leading zeros?|Leading zeros in the decimal input are ignored because the value is what matters.
+把十进制数写成二进制。|粘贴 100 这样的十进制数。|结果是 1100100。|需要还原成文本时，可以把结果交给二进制转文本工具。|支持负数吗？|支持，负号会保留在二进制数字前面。|十进制里的前导零会保留吗？|不会，前导零不影响数值。
+10進数を2進数に書き換えます。|100 のような数値を貼り付けます。|結果は 1100100 です。|テキストに戻すときはバイナリからテキストのツールへ渡します。|負の数は扱えますか？|はい。符号が2進数の前に残ります。|先頭のゼロはどうなりますか？|数値には影響しないため無視されます。
+
+hex-to-decimal|decimal-to-hex|FF
+Convert hexadecimal digits into a decimal number. A 0x prefix is optional.|Paste a hex value such as FF.|Read 255 as the decimal result.|Uppercase and lowercase letters such as ff both work.|Can I convert very long hex values?|Yes, the conversion uses arbitrary-precision integers.|Is a hash sign accepted?|No. Remove the leading # used by colour codes before converting.
+把十六进制数换算为十进制，0x 前缀可省略。|粘贴 FF 这样的十六进制值。|得到十进制结果 255。|大小写字母都可以。|很长的十六进制可以转换吗？|可以，使用大整数计算。|能识别井号吗？|不能。颜色代码前面的 # 需要先去掉。
+16進数を10進数に変換します。0x 接頭辞は不要です。|FF のような値を貼り付けます。|10進数の 255 が結果です。|大文字と小文字のどちらでも使えます。|長い16進数も変換できますか？|はい。任意精度の整数で計算します。|# 記号は使えますか？|いいえ。カラーコードの # は取り除いてください。
+
+decimal-to-hex|hex-to-binary|255
+Convert a decimal number into hexadecimal digits.|Paste a decimal value such as 255.|The result is FF in uppercase.|Use the hex result in colour codes, CSS or byte dumps.|Are letters uppercase?|Yes. Bytes use uppercase A to F, which is the common notation in specs.|Does it pad to a fixed width?|No. Only the digits needed for the value are printed.
+把十进制数转换为十六进制。|粘贴 255 这样的十进制数。|结果是 FF，字母为大写。|结果可用于颜色代码、CSS 或字节数据。|字母是大写吗？|是大写，与常见规范写法一致。|会补零到固定宽度吗？|不会，只输出表示该数值所需的位数。
+10進数を16進数に変換します。|255 のような数値を貼り付けます。|結果は大文字の FF です。|カラーコードや CSS、バイト列に使えます。|英字は大文字ですか？|はい。A から F の大文字で出力します。|桁は固定されますか？|いいえ。必要な桁だけを表示します。
+
+binary-to-text|binary-calculator|01001000 01101001
+Read binary bytes as UTF-8 text. Spaces between groups are optional.|Paste eight-bit groups such as 01001000 01101001.|The output is the decoded text Hi.|Check that the number of bits is a multiple of eight after removing whitespace.|Why do I get an error about length?|Every byte is eight bits, so a group with fewer bits cannot be decoded.|Can I decode non-Latin text?|Yes. Any UTF-8 sequence, including Chinese characters or emoji bytes, is decoded.
+把二进制字节读成 UTF-8 文本，分组之间的空格可以省略。|粘贴 01001000 01101001 这样的八位分组。|输出是解码后的 Hi。|去掉空白后，位数应当是八的倍数。|为什么提示长度错误？|每个字节是八位，不足八位的分组无法解码。|能解码中文吗？|可以，任何 UTF-8 序列都能还原。
+バイナリの各バイトを UTF-8 のテキストとして読みます。区切りの空白は省略できます。|01001000 01101001 のような8桁のまとまりを貼り付けます。|出力は Hi になります。|空白を除いた後のビット数が8の倍数であることを確認します。|桁数エラーになるのはなぜですか？|1バイトは8ビットなので、端数があると復元できません。|日本語も復元できますか？|はい。UTF-8 のあらゆる文字列を扱えます。
+
+text-to-binary|hex-to-binary|Hi
+Turn text into eight-bit binary groups separated by spaces.|Type or paste text such as Hi.|Each character becomes its UTF-8 bytes in binary.|Copy the groups into Binary to Text to check the round trip.|Why do some characters take more than eight bits?|Non-ASCII characters need several UTF-8 bytes, so they produce more groups.|Are line breaks kept?|Yes. A line break becomes its byte value 00001010.
+把文本转成以空格分隔的八位二进制分组。|输入或粘贴 Hi 这样的文本。|每个字符会变成其 UTF-8 字节的二进制。|把结果贴回二进制转文本，可核对是否一致。|为什么有的字符不止八位？|非 ASCII 字符需要多个 UTF-8 字节。|换行会保留吗？|会，换行会变成 00001010。
+テキストを空白区切りの8桁のバイナリに変換します。|Hi のようなテキストを入力します。|各文字は UTF-8 のバイト列として出力されます。|バイナリからテキストへ貼り戻して往復を確認できます。|8桁を超える文字があるのはなぜですか？|ASCII 以外は複数の UTF-8 バイトを使うためです。|改行は残りますか？|はい。00001010 になります。
+
+hex-to-binary|octal-to-decimal|A5
+Write hexadecimal digits as binary groups. A 0x prefix is optional.|Paste a hex value such as A5.|The result is 10100101.|Each hex digit becomes four binary bits.|Are nibbles padded?|Yes. Every hex digit becomes exactly four bits, so A5 gives eight bits.|Can I convert large values?|Yes. Long values use exact integer arithmetic.
+把十六进制写成二进制，0x 前缀可省略。|粘贴 A5 这样的十六进制值。|结果是 10100101。|每一位十六进制对应四位二进制。|会补齐四位吗？|会，A5 会得到八位结果。|大数可以转换吗？|可以，使用精确整数运算。
+16進数を2進数で表します。0x 接頭辞は省略できます。|A5 のような値を貼り付けます。|結果は 10100101 です。|16進数の1桁が2進数の4桁に対応します。|4桁に揃えられますか？|はい。A5 は8桁になります。|大きな値も扱えますか？|はい。正確な整数演算を使います。
+
+octal-to-decimal|binary-translator|377
+Convert octal digits into a decimal number.|Paste an octal value such as 377.|The decimal result is 255.|Only digits 0 to 7 are valid in octal.|Why is 8 rejected?|Octal uses eight symbols, 0 to 7, so 8 and 9 are not part of the system.|Is there a prefix to remove?|Some languages write 0o before octal values; this tool accepts and ignores it.
+把八进制数换算为十进制。|粘贴 377 这样的八进制值。|十进制结果是 255。|八进制只能使用 0 到 7。|为什么拒绝 8？|八进制只使用 0 到 7 八个数字。|需要去掉前缀吗？|部分语言写作 0o 前缀，本工具会自动忽略。
+8進数を10進数に変換します。|377 のような値を貼り付けます。|10進数の結果は 255 です。|8進数では 0 から 7 のみ使えます。|8 が拒否されるのはなぜですか？|8進数は 0 から 7 の八つの数字しか使わないためです。|0o 接頭辞は必要ですか？|付いていても取り除いて処理します。
+
+binary-calculator|binary-to-decimal|1010 + 0110
+Evaluate binary arithmetic and bitwise expressions. Operators include + - * / % << >> & ^ ~ and parentheses.|Enter an expression such as 1010 + 0110.|Read the binary result and its decimal value below.|Operands are read as binary even when they contain only digits 0 and 1.|How is division handled?|Values are integers, so division truncates toward zero. Dividing by zero is rejected.|Can I mix decimal numbers?|No. Every number in the expression is binary.
+计算二进制算式，支持 + - * / % << >> & ^ ~ 和括号。|输入 1010 + 0110 这样的表达式。|下面会给出二进制结果和对应的十进制值。|运算符外的数字都按二进制读取。|除法怎么处理？|按整数除法截断，除以零会报错。|可以混用十进制吗？|不可以，算式里的数字都按二进制解释。
+2進数の算術式とビット演算を評価します。演算子は + - * / % << >> & ^ ~ と括弧です。|1010 + 0110 のような式を入力します。|2進数の結果と10進数の値が表示されます。|数値はすべて2進数として読みます。|除算はどうなりますか？|整数として切り捨てます。0 で割るとエラーになります。|10進数を混ぜられますか？|いいえ。式の中の数値はすべて2進数です。
+
+case-converter|sort-text|userProfileName
+Rename identifiers between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE and plain text.|Paste an identifier such as userProfileName or a sentence.|Pick the target style from the menu.|Check acronyms such as URL or ID, because words are re-split on capitals and separators.|Why did my acronyms change case?|An acronym is treated as a word, so APIKey becomes api_key or ApiKey depending on the style selected.|Can I convert several lines?|Each line is converted separately, so a list of field names keeps its line breaks.
+在 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE 等写法之间转换。|粘贴 userProfileName 这样的标识符或一句话。|在菜单里选择目标写法。|留意 URL、ID 这类缩写的拆分结果。|为什么缩写大小写变了？|缩写按单词处理，所以 APIKey 会按所选风格改写。|可以一次转换多行吗？|可以，每一行独立转换并保留原行数。
+camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE などの表記を変換します。|userProfileName のような識別子や文章を貼り付けます。|メニューで目的の形式を選びます。|URL や ID などの略語の扱いを確認します。|略語の大文字小文字が変わるのはなぜですか？|略語も単語として分割し、選んだ形式に合わせるためです。|複数行を一度に変換できますか？|はい。行ごとに変換し、行数はそのまま保たれます。
+
+diff-checker|lorem-ipsum-generator|Hello, 世界!
+Compare two texts line by line and see which lines were added or removed.|Paste the original text in the first box and the updated text in the second.|Lines present only in the first box start with a minus sign.|Lines present only in the second box start with a plus sign, and unchanged lines start with two spaces.|Does it compare words inside a line?|No. The comparison is by line; edit a changed line to see the whole line marked as removed and added.|Is there a size limit?|Very large pairs are rejected because the comparison table grows with both line counts.
+逐行比较两段文本，标出新增与删除的行。|把原文放在第一个框，修改后的文本放在第二个框。|只在第一个框出现的行以减号开头。|只在第二个框出现的行以加号开头，未改动的行以两个空格开头。|会比较行内的字词吗？|不会，比较以行为单位，改动的行会整行显示为删除加新增。|有大小限制吗？|行数很多时会提示超出范围，因为比较表随行数增长。
+二つのテキストを行単位で比較し、追加・削除された行を示します。|元の文章を一つ目の欄、変更後の文章を二つ目の欄に貼り付けます。|前の欄だけにある行はマイナスで始まります。|後の欄だけにある行はプラス、同じ行は空白二つで始まります。|行の中の単語も比較しますか？|いいえ。行単位の比較なので、変更した行は削除と追加の両方で表示されます。|大きさの上限はありますか？|行数が多い組は比較表が大きくなるため、範囲外として拒否されます。
+
+lorem-ipsum-generator|ascii-table|3
+Generate placeholder paragraphs for mockups, wireframes and typesetting tests.|Set how many paragraphs you need.|Copy the generated text into your design tool or document.|Replace the placeholder text before publishing anything.|Is the text random each time?|The generator uses a fixed word list and a stable seed, so the same paragraph count always gives the same text.|Can I generate Chinese filler text?|This tool produces Latin lorem ipsum text only.
+为原型、线框图和排版测试生成占位段落。|设置需要的段落数量。|把生成的文字复制到设计稿或文档里。|正式发布前记得替换占位文字。|每次生成的文字会不同吗？|工具使用固定词表和种子，同样的段落数总是得到同样的文字。|能生成中文占位文本吗？|目前只生成拉丁文 lorem ipsum。
+モックアップやワイヤーフレーム用のダミー段落を生成します。|必要な段落数を指定します。|生成された文章をデザインツールや文書に貼り付けます。|公開前に必ずダミー文を置き換えてください。|毎回違う文章になりますか？|固定の語彙とシードを使うため、段落数が同じなら同じ結果になります。|日本語のダミー文は作れますか？|現在はラテン語の lorem ipsum のみです。
+
+sort-text|px-to-rem|banana↵apple↵cherry
+Sort text lines alphabetically, numerically or by length. Blank lines stay at the end.|Paste the lines to sort, one per line.|Choose ascending or descending order and the comparison mode.|Numeric mode reads the leading number of each line, and by-length compares line length.|How are mixed lines ordered in numeric mode?|Lines without a leading number are treated as zero, so they move to the start in ascending order.|Does sorting remove duplicates?|No. Every line is kept; use the duplicate line remover first if needed.
+按字母、数字或长度排序文本行，空行排在最后。|粘贴要排序的行，每行一条。|选择升序或降序以及比较方式。|数字模式按行首数字比较，长度模式按整行长度比较。|数字模式下没有数字的行怎么排？|按零处理，所以在升序里会排到前面。|会去重吗？|不会，所有行都会保留；需要去重可先用重复行去重工具。
+行をアルファベット順・数値順・長さ順に並べ替えます。空行は末尾に残ります。|並べ替えたい行を一行ずつ貼り付けます。|昇順か降順、比較方法を選びます。|数値モードは行頭の数字を、長さモードは行の長さを比較します。|数値モードで数字のない行はどうなりますか？|0 として扱うため、昇順では先頭に近づきます。|重複は削除されますか？|いいえ。すべての行が残ります。必要なら先に重複行の削除を使ってください。
+
+px-to-rem|css-gradient-generator|16px 24px
+Convert pixel values to rem or rem to pixels using the base font size you set.|Paste CSS values such as 16px 24px, or a plain number treated as pixels.|Set the base font size that matches your root element, 16 by default.|Switch the direction to convert rem back to pixels.|Why does 16px become 1rem?|One rem equals the root font size, so with a 16 pixel base, 16px is exactly 1rem.|Are fractional results rounded?|Values are rounded to four decimals so the CSS stays readable.
+按设定的基准字号在像素与 rem 之间换算。|粘贴 16px 24px 这样的 CSS 值，或直接写数字按像素处理。|把基准字号改成与根元素一致，默认是 16。|切换方向可以把 rem 转回像素。|为什么 16px 等于 1rem？|1rem 等于根字号，基准 16 像素时 16px 就是 1rem。|结果会四舍五入吗？|保留四位小数，便于阅读。
+基準フォントサイズを指定して px と rem を相互変換します。|16px 24px のような値を貼り付けます。数値だけなら px として扱います。|ルート要素のフォントサイズに合わせて基準値を設定します。既定は 16 です。|方向を切り替えると rem から px に戻せます。|なぜ 16px が 1rem ですか？|1rem はルートのフォントサイズなので、基準 16px では 16px が 1rem です。|小数はどう丸めますか？|読みやすいよう4桁に丸めます。
+
+css-gradient-generator|box-shadow-generator|linear 90deg↵#f97316 0%, #8b5cf6 100%
+Build a gradient CSS declaration from a type, direction and colour stops.|Write the type and direction on the first line, for example linear 90deg.|Put the colour stops on the next line, separated by commas.|Copy the generated background declaration into your stylesheet.|Which gradient types are supported?|linear, radial and conic. The direction part becomes the first argument of the function.|Can I leave the direction out?|Yes. A type alone produces the default direction of that gradient.
+根据类型、方向和颜色节点生成渐变 CSS 声明。|第一行写类型和方向，例如 linear 90deg。|第二行写颜色节点，用逗号分隔。|把生成的 background 声明复制到样式表里。|支持哪些渐变类型？|linear、radial 和 conic，方向会作为函数的第一个参数。|可以不写方向吗？|可以，只写类型时使用该渐变的默认方向。
+種類・方向・色の停止点からグラデーションの CSS を作ります。|1行目に種類と方向を書きます。例は linear 90deg です。|2行目に色の停止点をカンマ区切りで書きます。|生成された background 宣言をスタイルシートへ貼り付けます。|対応する種類は？|linear、radial、conic です。方向は関数の最初の引数になります。|方向は省略できますか？|はい。種類だけならその既定の方向になります。
+
+box-shadow-generator|ascii-table|0 2px 4px rgba(0,0,0,0.2)
+Turn offset, blur, spread and colour values into a box-shadow declaration.|Write one shadow layer per line as offset-x offset-y blur spread colour.|Add the keyword inset at the end for an inner shadow.|Copy the combined declaration into your stylesheet.|How do I add a second shadow?|Put each layer on its own line; the layers are joined with commas in the order given.|Which value order is expected?|Horizontal offset, vertical offset, blur, optional spread and colour, matching the CSS syntax.
+把偏移、模糊、扩展和颜色组合成 box-shadow 声明。|每行写一层阴影：X 偏移 Y 偏移 模糊 扩展 颜色。|在行尾加上 inset 关键字可得到内阴影。|把合并后的声明复制到样式表。|怎么加第二层阴影？|每行一层，结果会按顺序用逗号连接。|顺序是怎样的？|横向偏移、纵向偏移、模糊、可选的扩展和颜色，与 CSS 语法一致。
+オフセットやぼかし、色の値から box-shadow 宣言を作ります。|1行に1層として、横オフセット、縦オフセット、ぼかし、広がり、色を書きます。|行末に inset を付けると内側の影になります。|まとめた宣言をスタイルシートへ貼り付けます。|影を2層にするには？|1行に1層ずつ書きます。指定した順にカンマで連結されます。|値の順序は？|横オフセット、縦オフセット、ぼかし、広がり（省略可）、色で、CSS の書式と同じです。
+
+ascii-table|http-status-codes|32-126
+Look up the decimal, hexadecimal, octal and binary code of each ASCII character.|Leave the box empty to show all 128 ASCII codes.|Type a range such as 65-90 or a single code to filter the table.|Read across a row to compare the same character in each base.|Which characters are shown?|Codes 0 to 127, the basic ASCII range, with control codes left blank in the character column.|Why is the character column empty for low codes?|Control characters such as line feed have no visible glyph.
+查看每个 ASCII 字符的十进制、十六进制、八进制和二进制编码。|留空可显示全部 128 个 ASCII 编码。|输入 65-90 这样的范围或单个编码可以筛选。|横向对比同一字符的几种进制写法。|显示哪些字符？|显示 0 到 127 的基本 ASCII，控制字符的字符列留空。|为什么低编码的字符列是空的？|控制字符没有可见字形。
+ASCII 文字の10進・16進・8進・2進コードを一覧で確認できます。|空のままにすると 128 個すべてを表示します。|65-90 のような範囲や単一のコードで絞り込めます。|行を横に読んで同じ文字の各進数を比べます。|表示される文字は？|0 から 127 の基本 ASCII で、制御文字の文字欄は空になります。|なぜ低いコードの文字欄が空なのですか？|制御文字には見える字形がないためです。
+
+http-status-codes|chmod-calculator|404
+Browse HTTP status codes with their class and meaning.|Leave the box empty for the full list, or type a code such as 404 to find one entry.|Type a class digit like 5 to see every server error, or a word such as redirect.|Use the description to check what a client or server is reporting.|Which ranges are included?|1xx information, 2xx success, 3xx redirection, 4xx client errors and 5xx server errors.|How many codes are listed?|The common codes a browser or API is likely to return, each with a short note.
+浏览 HTTP 状态码及其类别和含义。|留空查看完整列表，输入 404 这类编码可定位一条。|输入 5 这样的类别数字查看全部服务器错误，也可以按词筛选。|借助说明确认客户端或服务端在报告什么。|包含哪些范围？|1xx 信息、2xx 成功、3xx 重定向、4xx 客户端错误和 5xx 服务器错误。|列出多少个状态码？|列出浏览器或接口常见返回的状态码，并附简短说明。
+HTTP ステータスコードの分類と意味を一覧できます。|空のままなら全件、404 のようなコードを入力すると該当行に絞れます。|5 のような分類の数字でサーバーエラーをまとめて表示できます。|説明からクライアントやサーバーの状態を確認します。|どの範囲が含まれますか？|1xx 情報、2xx 成功、3xx 転送、4xx クライアントエラー、5xx サーバーエラーです。|どの程度のコードが載っていますか？|ブラウザや API が返しやすいコードを短い説明付きで掲載しています。
+
+chmod-calculator|subnet-calculator|755
+Convert a Unix permission number such as 755 into rwx symbols and a plain-language breakdown.|Paste the permission digits, three or four characters long.|Read the symbolic form and the access list for owner, group and others.|Use the result to check a deployment script or a file listing.|What does the fourth digit mean?|Leading special bits: setuid, setgid and sticky, shown in the symbolic form as s or t.|Why is 777 not recommended?|It allows every user to write, which is rarely needed for files on a server.
+把 755 这样的 Unix 权限数字转换成 rwx 符号和文字说明。|粘贴三位或四位的权限数字。|读取符号写法以及所有者、组和其他用户的权限列表。|用结果核对部署脚本或文件列表。|第四位数字代表什么？|特殊位：setuid、setgid 和 sticky，在符号中显示为 s 或 t。|为什么不推荐 777？|它允许所有用户写入，服务器上的文件很少需要这样做。
+755 のような Unix パーミッション数値を rwx 記号と説明に変換します。|3桁または4桁の数字を貼り付けます。|記号形式と、所有者・グループ・その他の権限を確認します。|デプロイスクリプトやファイル一覧の確認に使います。|4桁目の数字は何ですか？|setuid、setgid、sticky の特殊ビットで、記号では s や t と表示されます。|なぜ 777 は勧められませんか？|すべての利用者に書き込みを許す設定で、サーバーのファイルではほぼ不要です。
+
+subnet-calculator|cidr-calculator|192.168.1.10/24
+Work out the network address, broadcast address and usable host range of an IPv4 CIDR block.|Paste an address with a prefix, such as 192.168.1.10/24.|Read the network, netmask, wildcard and broadcast values.|Check the first and last usable host before writing a firewall rule or DHCP pool.|How many hosts are available?|For a /24 the result is 254 usable addresses. The network and broadcast addresses cannot be assigned.|Does it support IPv6?|No. This calculator handles IPv4 addresses and prefixes from /0 to /32.
+计算 IPv4 网段的网络地址、广播地址和可用主机范围。|粘贴带前缀的地址，例如 192.168.1.10/24。|读取网络地址、子网掩码、通配符和广播地址。|配置防火墙或 DHCP 地址池前，确认第一个和最后一个可用主机。|可用主机有多少？|/24 的可用地址是 254 个，网络地址和广播地址不能分配给主机。|支持 IPv6 吗？|不支持，此计算器处理 IPv4 地址和 /0 到 /32 前缀。
+IPv4 の CIDR 表記からネットワークアドレスとブロードキャスト、利用可能なホスト範囲を求めます。|192.168.1.10/24 のようにプレフィックス付きで入力します。|ネットワーク、サブネットマスク、ワイルドカード、ブロードキャストを確認します。|ファイアウォールや DHCP の設定前に、最初と最後の利用可能なホストを確かめます。|ホストはいくつ使えますか？|/24 では 254 個です。ネットワークとブロードキャストは割り当てられません。|IPv6 に対応していますか？|いいえ。IPv4 と /0 から /32 のプレフィックスのみです。
+
+cidr-calculator|subnet-calculator|192.168.1.0/25↵192.168.1.128/25
+Expand CIDR blocks into the address ranges they cover.|Paste one or more blocks such as 192.168.1.0/25, one per line.|Each line shows the first and last address of the range and the total size.|Use the counts to split or merge address space when planning a network.|Are the addresses usable hosts?|No. The range includes the network and broadcast addresses; the subnet calculator shows the usable range.|Can I mix different prefixes?|Yes. Each line is calculated independently, so a list can hold different sizes.
+把 CIDR 展开为它覆盖的地址范围。|粘贴一个或多个 CIDR，例如 192.168.1.0/25，每行一个。|每行显示该范围的起始地址、结束地址和地址总数。|规划网络时可用地址数拆分或合并地址空间。|这些地址都是可用主机吗？|不是，范围包含网络地址和广播地址，可用主机见子网计算器。|可以混用不同前缀吗？|可以，每行独立计算，列表中可以有不同的网段大小。
+CIDR 表記を、その範囲が覆うアドレス帯に展開します。|192.168.1.0/25 のような表記を1行ずつ貼り付けます。|各行に範囲の先頭と末尾、アドレス総数が表示されます。|ネットワーク設計で範囲を分割・統合するときに使います。|すべて利用可能なホストですか？|いいえ。範囲にはネットワークとブロードキャストも含むため、利用可能な範囲はサブネット計算機で確認してください。|異なるプレフィックスを混ぜられますか？|はい。各行を個別に計算します。

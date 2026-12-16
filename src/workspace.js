@@ -26,6 +26,28 @@ export const samples = {
   "redirect-checker": "https://example.org/",
   "m3u8-player": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
   "uuid-generator": "",
+  "binary-translator": "Hello",
+  "binary-to-decimal": "1100100",
+  "decimal-to-binary": "100",
+  "hex-to-decimal": "FF",
+  "decimal-to-hex": "255",
+  "binary-to-text": "01001000 01101001",
+  "text-to-binary": "Hi",
+  "hex-to-binary": "A5",
+  "octal-to-decimal": "377",
+  "binary-calculator": "1010 + 0110",
+  "case-converter": "user profile name",
+  "diff-checker": "Hello, 世界!",
+  "lorem-ipsum-generator": "",
+  "sort-text": "banana\napple\ncherry",
+  "px-to-rem": "16px 24px",
+  "css-gradient-generator": "linear 90deg\n#f97316 0%, #8b5cf6 100%",
+  "box-shadow-generator": "0 2px 4px rgba(0,0,0,0.2)",
+  "ascii-table": "",
+  "http-status-codes": "",
+  "chmod-calculator": "755",
+  "subnet-calculator": "192.168.1.10/24",
+  "cidr-calculator": "192.168.1.0/25\n192.168.1.128/25",
 };
 export const sampleFor = (id) =>
   samples[id] ??
@@ -47,6 +69,12 @@ export function setup(el, t, $) {
     "video-to-m3u8",
     "m3u8-player",
   ].includes(id);
+  const optional = [
+      "ascii-table",
+      "http-status-codes",
+      "lorem-ipsum-generator",
+    ].includes(id),
+    needsExtra = ["json-diff", "diff-checker"].includes(id);
   const uuid = id === "uuid-generator",
     dual = [
       "url-encoder-decoder",
@@ -97,6 +125,50 @@ export function setup(el, t, $) {
     options =
       '<label> / <input id="extra" value="[0-9]+" maxlength="500"> /gu</label>';
   if (uuid) options = number(t("Count", "数量", "個数"), 5, 100);
+  if (id === "case-converter")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Style", "命名规范", "表記") +
+      '">' +
+      [
+        ["camel", "camelCase"],
+        ["pascal", "PascalCase"],
+        ["snake", "snake_case"],
+        ["kebab", "kebab-case"],
+        ["constant", "CONSTANT_CASE"],
+        ["title", "Title Case"],
+        ["sentence", "Sentence case"],
+        ["lower", "lowercase"],
+        ["upper", "UPPERCASE"],
+      ]
+        .map(([k, label]) => option(k, label))
+        .join("") +
+      "</select>";
+  if (id === "sort-text")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Order", "排序方式", "並び順") +
+      '">' +
+      [
+        ["asc", "A → Z"],
+        ["desc", "Z → A"],
+        ["numeric", t("Numeric", "按数字", "数値順")],
+        ["length", t("By length", "按长度", "長さ順")],
+      ]
+        .map(([k, label]) => option(k, label))
+        .join("") +
+      "</select>";
+  if (id === "px-to-rem")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Direction", "转换方向", "変換方向") +
+      '">' +
+      option("px", "px → rem") +
+      option("rem", "rem → px") +
+      "</select>" +
+      number(t("Base font size", "基准字号", "基準フォントサイズ"), 16, 96);
+  if (id === "lorem-ipsum-generator")
+    options = number(t("Paragraphs", "段落数", "段落数"), 3, 20);
   if (id === "photo-collage-maker")
     options = number(t("Columns", "列数", "列数"), 2, 16);
   if (id === "image-compressor")
@@ -130,7 +202,7 @@ export function setup(el, t, $) {
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
  ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${id === "video-to-m3u8" ? "video/*" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
- ${id === "json-diff" ? '<textarea id="extra" aria-label="JSON B"></textarea>' : ""}</div>
+ ${needsExtra ? '<textarea id="extra" aria-label="' + (id === "json-diff" ? "JSON B" : t("Text B", "第二段文本", "2番目のテキスト")) + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
@@ -185,8 +257,8 @@ export function setup(el, t, $) {
       event?.isComposing ||
       manual ||
       (file && !files.length) ||
-      (src && !src.value) ||
-      (id === "json-diff" && !extra.value) ||
+      (src && !src.value && !optional) ||
+      (needsExtra && !extra.value) ||
       (param && !param.validity.valid)
     )
       return;
@@ -204,7 +276,9 @@ export function setup(el, t, $) {
     reset();
     const current = revision;
     src.value = src.defaultValue || sampleFor(id);
-    if (id === "json-diff") extra.value = '[{"name":"Ada","id":3}]';
+    if (needsExtra)
+      extra.value =
+        id === "json-diff" ? '[{"name":"Ada","id":3}]' : "Hello there, 世界!";
     if (mode?.value === "decode" && dual && !css) {
       try {
         const encoded = await convert(id, src.value, {
@@ -222,7 +296,7 @@ export function setup(el, t, $) {
   if ($("#sample")) $("#sample").onclick = sample;
   $("#clear").onclick = () => {
     if (src) src.value = "";
-    if (extra && id === "json-diff") extra.value = "";
+    if (extra && needsExtra) extra.value = "";
     if (file) {
       files = [];
       $("#files").value = "";

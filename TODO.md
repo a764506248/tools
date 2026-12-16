@@ -26,7 +26,6 @@
 ## 代码与链接
 
 - [ ] UTM Builder — 为短链和二维码生成带跟踪参数的营销链接。
-- [ ] Diff Checker — 并排比较普通文本和代码。
 - [ ] XML Formatter & Validator — 格式化 XML 并定位语法错误。
 - [ ] SQL Formatter — 按不同数据库的语法格式化 SQL。
 - [ ] HTML Viewer & Formatter — 预览 HTML 页面并格式化源码。

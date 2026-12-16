@@ -326,6 +326,7 @@ await build({
     app: "src/client.js",
     ffworker: "node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js",
     regex: "src/regex.js",
+    "json-query": "src/json-query-worker.js",
   },
   outdir: "dist",
   platform: "browser",
