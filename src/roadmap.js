@@ -92,12 +92,6 @@ export const planned = [
         "将 JSON 导出为便于阅读的 PDF。",
         "JSON を読みやすい PDF に変換。",
       ],
-      [
-        "Image to Base64 / Base64 to Image",
-        "Preview an image and convert it to or from a data URL.",
-        "预览图片并在图片和 Data URL 之间转换。",
-        "画像をプレビューしてデータ URL と相互変換。",
-      ],
     ],
   ],
   [

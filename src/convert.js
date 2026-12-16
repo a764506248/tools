@@ -1,4 +1,5 @@
 import { layoutJSON, urlText } from "./format.js";
+import Color from "color";
 const pretty = (v) => JSON.stringify(v, null, 2);
 const bytes = (s) => new TextEncoder().encode(s);
 const text = (data) => new TextDecoder("utf8", { fatal: true }).decode(data);
@@ -747,6 +748,307 @@ function htmlMinify(src) {
     .trim();
   return out.replace(/\u0001(\d+)\u0001/g, (_, i) => keep[+i]);
 }
+function b64FromBytes(u8, url = false) {
+  const s = btoa(Array.from(u8, (b) => String.fromCharCode(b)).join(""));
+  return url ? s.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "") : s;
+}
+function bytesFromB64(str) {
+  const bin = atob(str.replace(/\s+/g, "").replaceAll("-", "+").replaceAll("_", "/"));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+const hexOf = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, "0")).join("");
+const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
+async function hmacHex(message, key, hash) {
+  const k = await crypto.subtle.importKey("raw", bytes(key), { name: "HMAC", hash }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, bytes(message));
+  return hexOf(new Uint8Array(sig));
+}
+function generateToken(bytesCount, mode) {
+  const raw = randomBytes(bytesCount);
+  if (mode === "base64url") return b64FromBytes(raw, true);
+  return hexOf(raw);
+}
+function generatePassword(length, symbols) {
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const digits = "23456789";
+  const sym = "!@#$%^&*-_=+?";
+  const classes = [lower, upper, digits, ...(symbols ? [sym] : [])];
+  const alphabet = classes.join("");
+  const chars = [];
+  const rnd = randomBytes(length + classes.length);
+  classes.forEach((set, i) => chars.push(set[rnd[i] % set.length]));
+  for (let i = classes.length; i < length; i++)
+    chars.push(alphabet[rnd[i] % alphabet.length]);
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = rnd[i % rnd.length] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
+async function aesCodec(input, password, decrypt) {
+  if (!password) throw Error("password");
+  const base = await crypto.subtle.importKey("raw", bytes(password), "PBKDF2", false, ["deriveKey"]);
+  if (!decrypt) {
+    const salt = randomBytes(16), iv = randomBytes(12);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt"],
+    );
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes(input)));
+    const out = new Uint8Array(16 + 12 + ct.length);
+    out.set(salt, 0);
+    out.set(iv, 16);
+    out.set(ct, 28);
+    return b64FromBytes(out);
+  }
+  const raw = bytesFromB64(input);
+  if (raw.length < 29) throw Error("ciphertext");
+  const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"],
+  );
+  return text(new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
+}
+async function signJwt(payloadText, secret) {
+  const payload = JSON.parse(payloadText);
+  if (type(payload) !== "object" || payload === null) throw Error("payload");
+  if (!secret) throw Error("secret");
+  const header = { alg: "HS256", typ: "JWT" };
+  const part = (obj) => b64FromBytes(bytes(JSON.stringify(obj)), true);
+  const body = part(header) + "." + part(payload);
+  const key = await crypto.subtle.importKey("raw", bytes(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes(body)));
+  return body + "." + b64FromBytes(sig, true);
+}
+function explainIam(src) {
+  const doc = JSON.parse(src);
+  const statements = Array.isArray(doc) ? doc.flatMap((p) => p.Statement || []) : doc.Statement || [];
+  if (!Array.isArray(statements) || !statements.length) throw Error("Statement");
+  return statements
+    .map((st, i) => {
+      const actions = [].concat(st.Action || []).join(", ") || "none";
+      const resources = [].concat(st.Resource || []).join(", ") || "none";
+      const lines = [
+        "Statement " + (i + 1) + ": " + (st.Effect === "Deny" ? "Deny" : "Allow"),
+        "  actions: " + actions,
+        "  resources: " + resources,
+      ];
+      if (st.Principal !== undefined)
+        lines.push("  principal: " + (typeof st.Principal === "string" ? st.Principal : JSON.stringify(st.Principal)));
+      if (st.Condition) lines.push("  condition: " + JSON.stringify(st.Condition));
+      const effect = st.Effect === "Deny" ? "blocks" : "grants";
+      lines.push("  meaning: this statement " + effect + " the listed actions on the listed resources.");
+      return lines.join("\n");
+    })
+    .join("\n\n");
+}
+function metaTags(src) {
+  const map = {};
+  for (const line of src.split(/\r?\n/)) {
+    const at = line.indexOf("=");
+    if (at < 1) continue;
+    map[line.slice(0, at).trim().toLowerCase()] = line.slice(at + 1).trim();
+  }
+  if (!map.title) throw Error("title");
+  const out = ["<title>" + escapeXml(map.title) + "</title>"];
+  if (map.description)
+    out.push('<meta name="description" content="' + escapeAttr(map.description) + '">');
+  if (map.url) out.push('<link rel="canonical" href="' + escapeAttr(map.url) + '">');
+  out.push('<meta property="og:type" content="' + escapeAttr(map.type || "website") + '">');
+  out.push('<meta property="og:title" content="' + escapeAttr(map.title) + '">');
+  if (map.description)
+    out.push('<meta property="og:description" content="' + escapeAttr(map.description) + '">');
+  if (map.url) out.push('<meta property="og:url" content="' + escapeAttr(map.url) + '">');
+  if (map.image) out.push('<meta property="og:image" content="' + escapeAttr(map.image) + '">');
+  if (map.site) out.push('<meta property="og:site_name" content="' + escapeAttr(map.site) + '">');
+  out.push('<meta name="twitter:card" content="' + (map.image ? "summary_large_image" : "summary") + '">');
+  out.push('<meta name="twitter:title" content="' + escapeAttr(map.title) + '">');
+  if (map.description)
+    out.push('<meta name="twitter:description" content="' + escapeAttr(map.description) + '">');
+  if (map.image) out.push('<meta name="twitter:image" content="' + escapeAttr(map.image) + '">');
+  return out.join("\n");
+}
+const escapeAttr = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+const escapeXml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const GITIGNORES = {
+  node: ["node_modules/", ".npm/", "npm-debug.log*", ".pnpm-store/"],
+  python: ["__pycache__/", "*.pyc", ".venv/", "venv/", ".pytest_cache/", ".mypy_cache/"],
+  go: ["*.exe", "*.test", "*.out", "vendor/"],
+  rust: ["target/", "**/*.rs.bk"],
+  java: ["*.class", "build/", ".gradle/", "*.jar"],
+  macos: [".DS_Store", "._*", ".Spotlight-V100", ".Trashes"],
+  windows: ["Thumbs.db", "Desktop.ini", "$RECYCLE.BIN/"],
+  linux: ["*~", ".directory"],
+  vscode: [".vscode/", "*.code-workspace"],
+  jetbrains: [".idea/", "*.iml"],
+};
+function gitignore(src) {
+  const names = src.split(/[\s,]+/).map((n) => n.trim().toLowerCase()).filter(Boolean);
+  if (!names.length) throw Error("node, python, macos");
+  const lines = [];
+  for (const name of names) {
+    const rules = GITIGNORES[name];
+    if (!rules) throw Error("unknown template: " + name + " (use " + Object.keys(GITIGNORES).join(", ") + ")");
+    lines.push("# " + name, ...rules, "");
+  }
+  return lines.join("\n").trim() + "\n";
+}
+function htaccess(src) {
+  const blocks = {
+    https: "RewriteEngine On\nRewriteCond %{HTTPS} off\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]",
+    www: "RewriteEngine On\nRewriteCond %{HTTP_HOST} ^example\\.com$ [NC]\nRewriteRule ^ https://www.example.com%{REQUEST_URI} [L,R=301]",
+    spa: "RewriteEngine On\nRewriteCond %{REQUEST_FILENAME} !-f\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteRule . /index.html [L]",
+    cache: "<IfModule mod_expires.c>\n  ExpiresActive On\n  ExpiresByType image/png \"access plus 1 month\"\n  ExpiresByType text/css \"access plus 1 week\"\n</IfModule>",
+    gzip: "<IfModule mod_deflate.c>\n  AddOutputFilterByType DEFLATE text/html text/css application/javascript\n</IfModule>",
+  };
+  const names = src.split(/[\s,]+/).map((n) => n.trim().toLowerCase()).filter(Boolean);
+  if (!names.length) throw Error("https, www, spa, cache, gzip");
+  return names
+    .map((name) => {
+      if (!blocks[name]) throw Error("unknown rule: " + name + " (use " + Object.keys(blocks).join(", ") + ")");
+      return "# " + name + "\n" + blocks[name];
+    })
+    .join("\n\n");
+}
+function estimateTokens(s) {
+  const cjk = (s.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g) || []).length;
+  return Math.ceil(cjk + (s.length - cjk) / 4);
+}
+const LLM_PRICES = [
+  ["gpt-4o", 2.5, 10],
+  ["gpt-4o-mini", 0.15, 0.6],
+  ["o1", 15, 60],
+  ["o3-mini", 1.1, 4.4],
+  ["claude-3.5-sonnet", 3, 15],
+  ["claude-3.5-haiku", 0.8, 4],
+  ["gemini-2.0-flash", 0.1, 0.4],
+  ["gemini-1.5-pro", 1.25, 5],
+];
+const LLM_WINDOWS = [
+  ["gpt-4o", 128000],
+  ["gpt-4o-mini", 128000],
+  ["claude-3.5-sonnet", 200000],
+  ["gemini-2.0-flash", 1048576],
+  ["llama-3.1-8b", 131072],
+];
+function llmCost(src) {
+  const map = {};
+  for (const line of src.split(/\r?\n/)) {
+    const at = line.indexOf("=");
+    if (at < 1) continue;
+    map[line.slice(0, at).trim().toLowerCase()] = Number(line.slice(at + 1).trim());
+  }
+  if (!Number.isFinite(map.input) || !Number.isFinite(map.output)) throw Error("input=1000\noutput=500");
+  return LLM_PRICES.map(([name, pin, pout]) => {
+    const cost = (map.input / 1e6) * pin + (map.output / 1e6) * pout;
+    return name.padEnd(20) + "$" + cost.toFixed(5) + "  (" + map.input + " in, " + map.output + " out)";
+  }).join("\n");
+}
+function contextWindow(src) {
+  const tokens = estimateTokens(src);
+  return (
+    "estimated tokens: " + tokens + "\n" +
+    LLM_WINDOWS.map(([name, limit]) => {
+      const fits = tokens <= limit;
+      return name.padEnd(20) + limit.toLocaleString().padStart(10) + "  " + (fits ? "fits, " + (limit - tokens) + " tokens left" : "does not fit");
+    }).join("\n")
+  );
+}
+function jsonlCheck(src) {
+  const lines = src.split(/\r?\n/).filter((l) => l.trim());
+  if (!lines.length) throw Error("one JSON object per line");
+  const errors = [];
+  const fields = new Set();
+  let objects = 0;
+  lines.forEach((line, i) => {
+    try {
+      const value = JSON.parse(line);
+      if (type(value) === "object") objects++;
+      else errors.push("line " + (i + 1) + ": not an object");
+      if (type(value) === "object") Object.keys(value).forEach((k) => fields.add(k));
+    } catch (e) {
+      errors.push("line " + (i + 1) + ": " + e.message);
+    }
+  });
+  return [
+    "lines " + lines.length,
+    "invalid " + errors.length,
+    "objects " + objects,
+    "fields " + [...fields].join(", "),
+    ...errors.slice(0, 20),
+  ].join("\n");
+}
+function cleanInvisible(src) {
+  const invisible = /[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+  const spaces = /[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g;
+  const found = [];
+  src.replace(invisible, (m) => {
+    found.push("U+" + m.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"));
+    return m;
+  });
+  const cleaned = src.replace(invisible, "").replace(spaces, " ");
+  const counts = {};
+  for (const c of found) counts[c] = (counts[c] || 0) + 1;
+  const report = Object.entries(counts).map(([c, n]) => c + " x" + n).join(", ");
+  return cleaned + (report ? "\n\nRemoved: " + report : "\n\nNo invisible characters found.");
+}
+function colorRgb(src) {
+  return Color(src.trim()).rgb().array();
+}
+function oklchOf(rgb) {
+  const lin = rgb.slice(0, 3).map((c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * lin[0] + 0.5363325363 * lin[1] + 0.0514459929 * lin[2]);
+  const m = Math.cbrt(0.2119034982 * lin[0] + 0.6806995451 * lin[1] + 0.1073969566 * lin[2]);
+  const s = Math.cbrt(0.0883024619 * lin[0] + 0.2817188376 * lin[1] + 0.6299787005 * lin[2]);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+}
+function oklchString(rgb) {
+  const [L, C, H] = oklchOf(rgb);
+  return "oklch(" + (L * 100).toFixed(1) + "% " + C.toFixed(3) + " " + H.toFixed(1) + ")";
+}
+function luminance(rgb) {
+  const [r, g, b] = rgb.slice(0, 3).map((c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastText(a, b) {
+  const la = luminance(colorRgb(a)), lb = luminance(colorRgb(b));
+  const ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  return [
+    "contrast " + ratio.toFixed(2) + ":1",
+    (ratio >= 4.5 ? "passes" : "fails") + " WCAG AA normal text (4.5)",
+    (ratio >= 3 ? "passes" : "fails") + " WCAG AA large text (3.0)",
+    (ratio >= 7 ? "passes" : "fails") + " WCAG AAA normal text (7.0)",
+  ].join("\n");
+}
+function colorFormats(src) {
+  const rgb = colorRgb(src);
+  const c = Color(src.trim());
+  const [L, C, H] = oklchOf(rgb);
+  return [
+    "HEX      " + c.hex(),
+    "RGB      " + c.rgb().string(),
+    "HSL      " + c.hsl().string(),
+    "HSV      " + c.hsv().string(),
+    "OKLCH    " + oklchString(rgb),
+  ].join("\n");
+}
 async function table(id, x) {
   const list = Array.isArray(x) ? x : [x];
   if (!list.length || list.some((item) => type(item) !== "object"))
@@ -1194,6 +1496,71 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         .map(([name, size]) => name.padEnd(10) + String(size).padStart(8) + " B  " + pct(size))
         .join("\n");
     }
+    case "token-generator": {
+      const length = Math.min(64, Math.max(8, Math.trunc(+o.n) || 32));
+      return generateToken(length, o.mode === "base64url" ? "base64url" : "hex");
+    }
+    case "password-generator": {
+      const length = Math.min(64, Math.max(8, Math.trunc(+o.n) || 20));
+      return generatePassword(length, o.mode !== "letters");
+    }
+    case "hmac-generator":
+      return hmacHex(s, o.extra || "", ["SHA-1", "SHA-256", "SHA-384", "SHA-512"].includes(o.mode) ? o.mode : "SHA-256");
+    case "aes-encryption":
+      return aesCodec(s, o.extra || "", o.mode === "decrypt");
+    case "jwt-generator":
+      return signJwt(s, o.extra || "");
+    case "bcrypt-generator": {
+      const bcrypt = (await import("bcryptjs")).default;
+      const rounds = Math.min(12, Math.max(4, Math.trunc(+o.n) || 10));
+      const hash = (o.extra || "").trim();
+      if (hash.startsWith("$2")) {
+        const ok = await bcrypt.compare(s, hash);
+        return ok
+          ? "Match: the password verifies against this hash."
+          : "No match: the password does not verify against this hash.";
+      }
+      return bcrypt.hash(s, rounds);
+    }
+    case "iam-policy-explainer":
+      return explainIam(s);
+    case "meta-tag-generator":
+      return metaTags(s);
+    case "gitignore-generator":
+      return gitignore(s);
+    case "htaccess-generator":
+      return htaccess(s);
+    case "llm-token-counter": {
+      const tokens = estimateTokens(s);
+      return [
+        "characters " + [...s].length,
+        "words " + s.split(/\s+/).filter(Boolean).length,
+        "lines " + (s ? s.split(/\r?\n/).length : 0),
+        "estimated tokens " + tokens,
+      ].join("\n");
+    }
+    case "llm-cost-calculator":
+      return llmCost(s);
+    case "context-window-checker":
+      return contextWindow(s);
+    case "jsonl-validator":
+      return jsonlCheck(s);
+    case "invisible-character-cleaner":
+      return cleanInvisible(s);
+    case "hex-to-oklch": {
+      const rgb = colorRgb(s);
+      const [L, C, H] = oklchOf(rgb);
+      return [
+        "oklch(" + (L * 100).toFixed(1) + "% " + C.toFixed(3) + " " + H.toFixed(1) + ")",
+        "L " + (L * 100).toFixed(2) + "%",
+        "C " + C.toFixed(4),
+        "H " + H.toFixed(2) + "deg",
+      ].join("\n");
+    }
+    case "color-picker":
+      return colorFormats(s);
+    case "color-contrast-checker":
+      return contrastText(s, o.extra || "");
     default:
       throw Error(id);
   }

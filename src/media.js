@@ -60,7 +60,90 @@ async function videoPackage(file, t, signal) {
     URL.revokeObjectURL(wasmURL);
   }
 }
+
+function icoFromPngs(pngs, sizes) {
+  const headerSize = 6 + 16 * pngs.length;
+  let total = headerSize;
+  for (const png of pngs) total += png.length;
+  const out = new Uint8Array(total);
+  const view = new DataView(out.buffer);
+  view.setUint16(0, 0, true);
+  view.setUint16(2, 1, true);
+  view.setUint16(4, pngs.length, true);
+  let offset = headerSize;
+  pngs.forEach((png, i) => {
+    const base = 6 + i * 16;
+    out[base] = sizes[i] === 256 ? 0 : sizes[i];
+    out[base + 1] = sizes[i] === 256 ? 0 : sizes[i];
+    view.setUint16(base + 4, 1, true);
+    view.setUint16(base + 6, 32, true);
+    view.setUint32(base + 8, png.length, true);
+    view.setUint32(base + 12, offset, true);
+    out.set(png, offset);
+    offset += png.length;
+  });
+  return out;
+}
+async function faviconZip(file, signal) {
+  const { zipSync, strToU8 } = await import("fflate");
+  const bitmap = await createImageBitmap(file);
+  signal.throwIfAborted();
+  const sizes = [16, 32, 48, 64, 180, 192, 512];
+  const files = {};
+  const icoPngs = [],
+    icoSizes = [];
+  for (const size of sizes) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    const scale = Math.min(size / bitmap.width, size / bitmap.height);
+    const w = Math.round(bitmap.width * scale),
+      h = Math.round(bitmap.height * scale);
+    ctx.drawImage(bitmap, (size - w) / 2, (size - h) / 2, w, h);
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    files["favicon-" + size + "x" + size + ".png"] = buf;
+    if (size <= 48) {
+      icoPngs.push(buf);
+      icoSizes.push(size);
+    }
+  }
+  bitmap.close();
+  files["favicon.ico"] = icoFromPngs(icoPngs, icoSizes);
+  files["site.webmanifest"] = strToU8(
+    JSON.stringify(
+      {
+        name: file.name.replace(/\.[^.]+$/, ""),
+        icons: [
+          { src: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
+          { src: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+        ],
+      },
+      null,
+      2,
+    ),
+  );
+  return {
+    blob: new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }),
+    name: "favicon.zip",
+  };
+}
 export async function processMedia(id, s, o, files, t) {
+  if (id === "image-to-base64") {
+    const file = files[0];
+    if (!file)
+      throw Error(t("Choose an image", "请选择图片", "画像を選択"));
+    const data = new Uint8Array(await file.arrayBuffer());
+    const binary = Array.from(data, (b) => String.fromCharCode(b)).join("");
+    const mime = file.type || "application/octet-stream";
+    return {
+      text: "data:" + mime + ";base64," + btoa(binary),
+      name: file.name + ".txt",
+    };
+  }
+  if (id === "favicon-generator") return faviconZip(files[0], o.signal);
   if (id === "video-to-m3u8") return videoPackage(files[0], t, o.signal);
   if (id === "m3u8-player") {
     const url = new URL(s);

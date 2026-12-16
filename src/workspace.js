@@ -61,6 +61,26 @@ export const samples = {
   "curl-converter": "curl -X POST https://api.example.org/items -H \"Content-Type: application/json\" -d '{\"name\":\"Ada\"}'",
   "toml-to-json": "title = \"TOML\"\n[owner]\nname = \"Ada\"\nactive = true",
   "compression-comparison": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. ",
+  "token-generator": "",
+  "password-generator": "",
+  "hmac-generator": "hello",
+  "aes-encryption": "hello secret text",
+  "jwt-generator": "{\"sub\":\"42\",\"exp\":1700000000}",
+  "bcrypt-generator": "correct horse battery staple",
+  "iam-policy-explainer": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::bucket/*\"}]}",
+  "meta-tag-generator": "title=My Page\ndescription=A short summary.\nurl=https://example.org/\nimage=https://example.org/cover.png",
+  "gitignore-generator": "node, macos",
+  "htaccess-generator": "https, spa",
+  "llm-token-counter": "Hello world, \u4f60\u597d",
+  "llm-cost-calculator": "input=1000\noutput=500",
+  "context-window-checker": "Hello world",
+  "jsonl-validator": "{\"a\":1}\n{\"a\":2}",
+  "invisible-character-cleaner": "text\u200bhere",
+  "hex-to-oklch": "#ff0000",
+  "color-picker": "#ff8800",
+  "color-contrast-checker": "#000000",
+  "image-to-base64": "",
+  "favicon-generator": "",
 };
 export const sampleFor = (id) =>
   samples[id] ??
@@ -75,19 +95,40 @@ export function setup(el, t, $) {
     "image-compressor",
     "photo-collage-maker",
     "video-to-m3u8",
+    "favicon-generator",
+    "image-to-base64",
   ].includes(id);
   const media = [
     "image-compressor",
     "photo-collage-maker",
     "video-to-m3u8",
     "m3u8-player",
+    "favicon-generator",
   ].includes(id);
   const optional = [
       "ascii-table",
       "http-status-codes",
       "lorem-ipsum-generator",
+    "token-generator",
+    "password-generator",
     ].includes(id),
-    needsExtra = ["json-diff", "diff-checker"].includes(id);
+    hasExtra = [
+      "json-diff",
+      "diff-checker",
+      "hmac-generator",
+      "aes-encryption",
+      "jwt-generator",
+      "bcrypt-generator",
+      "color-contrast-checker",
+    ].includes(id),
+    requiresExtra = [
+      "json-diff",
+      "diff-checker",
+      "hmac-generator",
+      "aes-encryption",
+      "jwt-generator",
+      "color-contrast-checker",
+    ].includes(id);
   const uuid = id === "uuid-generator",
     dual = [
       "url-encoder-decoder",
@@ -199,6 +240,43 @@ export function setup(el, t, $) {
       option("fetch", "JavaScript fetch") +
       option("python", "Python requests") +
       "</select>";
+  if (id === "token-generator")
+    options =
+      number(t("Bytes", "字节数", "バイト数"), 32, 64) +
+      '<select id="mode" aria-label="' +
+      t("Encoding", "编码", "エンコード") +
+      '">' +
+      option("hex", "hex") +
+      option("base64url", "base64url") +
+      "</select>";
+  if (id === "password-generator")
+    options =
+      number(t("Length", "长度", "長さ"), 20, 64) +
+      '<select id="mode" aria-label="' +
+      t("Symbols", "符号", "記号") +
+      '">' +
+      option("symbols", t("With symbols", "包含符号", "記号あり")) +
+      option("letters", t("Letters and digits", "仅字母数字", "英数字のみ")) +
+      "</select>";
+  if (id === "hmac-generator")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Hash", "摘要算法", "ハッシュ") +
+      '">' +
+      ["SHA-256", "SHA-1", "SHA-384", "SHA-512"]
+        .map((k) => option(k, k))
+        .join("") +
+      "</select>";
+  if (id === "aes-encryption")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Mode", "模式", "モード") +
+      '">' +
+      option("encrypt", t("Encrypt", "加密", "暗号化")) +
+      option("decrypt", t("Decrypt", "解密", "復号")) +
+      "</select>";
+  if (id === "bcrypt-generator")
+    options = number(t("Rounds", "轮数", "ラウンド"), 10, 12, 4);
   if (id === "photo-collage-maker")
     options = number(t("Columns", "列数", "列数"), 2, 16);
   if (id === "image-compressor")
@@ -232,7 +310,7 @@ export function setup(el, t, $) {
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
  ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${id === "video-to-m3u8" ? "video/*" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
- ${needsExtra ? '<textarea id="extra" aria-label="' + (id === "json-diff" ? "JSON B" : t("Text B", "第二段文本", "2番目のテキスト")) + '"></textarea>' : ""}</div>
+ ${hasExtra ? '<textarea id="extra" aria-label="' + (id === "json-diff" ? "JSON B" : id === "color-contrast-checker" ? t("Second colour", "第二个颜色", "2番目の色") : id === "hmac-generator" || id === "jwt-generator" ? t("Secret key", "密钥", "秘密鍵") : id === "aes-encryption" ? t("Password", "口令", "パスワード") : id === "bcrypt-generator" ? t("Hash to verify (optional)", "要验证的哈希（可省略）", "照合するハッシュ（任意）") : t("Text B", "第二段文本", "2番目のテキスト")) + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
@@ -288,7 +366,7 @@ export function setup(el, t, $) {
       manual ||
       (file && !files.length) ||
       (src && !src.value && !optional) ||
-      (needsExtra && !extra.value) ||
+      (requiresExtra && !extra.value) ||
       (param && !param.validity.valid)
     )
       return;
@@ -306,9 +384,19 @@ export function setup(el, t, $) {
     reset();
     const current = revision;
     src.value = src.defaultValue || sampleFor(id);
-    if (needsExtra)
+    if (hasExtra)
       extra.value =
-        id === "json-diff" ? '[{"name":"Ada","id":3}]' : "Hello there, 世界!";
+        id === "json-diff"
+          ? '[{"name":"Ada","id":3}]'
+          : id === "diff-checker"
+            ? "Hello there, 世界!"
+            : id === "hmac-generator" || id === "jwt-generator"
+              ? "my-secret-key"
+              : id === "aes-encryption"
+                ? "my-password"
+                : id === "bcrypt-generator"
+                  ? ""
+                  : "#ffffff";
     if (mode?.value === "decode" && dual && !css) {
       try {
         const encoded = await convert(id, src.value, {
@@ -326,7 +414,7 @@ export function setup(el, t, $) {
   if ($("#sample")) $("#sample").onclick = sample;
   $("#clear").onclick = () => {
     if (src) src.value = "";
-    if (extra && needsExtra) extra.value = "";
+    if (extra && hasExtra) extra.value = "";
     if (file) {
       files = [];
       $("#files").value = "";

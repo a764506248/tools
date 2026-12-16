@@ -387,3 +387,103 @@ compression-comparison|base64-encoder-decoder|The quick brown fox jumps over the
 Compare the compressed size of the same text with gzip and deflate.|Paste the text you want to measure.|Read the table: the input size, then gzip and deflate sizes with their percentage.|Repeat a line several times to see how much a repeated payload can shrink.|Why does a short text barely compress?|Each format adds a header and footer, so a tiny input can cost more than it saves.|Which level is used?|The maximum level, which gives the smallest size for the comparison.
 比较同一段文本在 gzip 和 deflate 下的压缩体积。|粘贴要测量的文本。|查看表格：输入大小，以及 gzip 与 deflate 的大小和百分比。|把一行重复多次，可以看到重复内容的压缩效果。|为什么短文本几乎不压缩？|每种格式都会加头尾信息，内容太小时反而得不偿失。|使用哪个压缩级别？|使用最高级别，以得到最小体积用于比较。
 同じテキストの gzip と deflate の圧縮サイズを比較します。|測りたいテキストを貼り付けます。|表で入力サイズと gzip・deflate のサイズ、比率を確認します。|同じ行を何度か繰り返すと、反復の多い内容の縮み方が分かります。|短いテキストがほとんど縮まないのはなぜですか？|各形式にヘッダーとフッターがあるため、小さすぎる入力では効果がありません。|圧縮レベルは？|最小のサイズを得るため最高レベルで比較します。
+
+token-generator|password-generator|32
+Generate a random token in hex or base64url using the browser crypto API.|Set how many random bytes to draw in the number field.|Choose the encoding: hex for API keys or base64url for URLs.|Copy the token into the place that needs it, never into a public repository.|Is the token sent anywhere?|No. Randomness comes from the browser crypto API and the value stays in this tab.|How long is each option?|Each byte becomes two hex characters, or about 1.33 base64url characters.
+使用浏览器加密接口生成十六进制或 base64url 随机令牌。|在数字框里设置随机字节数。|选择编码：十六进制适合 API 密钥，base64url 适合放进网址。|把令牌复制到需要的位置，不要提交到公开仓库。|令牌会被发送出去吗？|不会，随机数来自浏览器的加密接口，结果只留在当前标签页。|两种编码长度一样吗？|一个字节对应两个十六进制字符，或约 1.33 个 base64url 字符。
+ブラウザの暗号APIでランダムなトークンを生成します。|数値欄で使うバイト数を決めます。|エンコードを選びます。hex は API キー向け、base64url は URL 向けです。|トークンを必要な場所へコピーし、公開リポジトリには置きません。|トークンはどこかへ送信されますか？|いいえ。乱数はブラウザの暗号APIから得て、このタブ内に留まります。|長さはどう決まりますか？|1バイトが16進で2文字、base64url では約 1.33 文字になります。
+
+password-generator|token-generator|20
+Create a random password with letters, digits and optional symbols.|Set the length in the number field; longer is stronger.|Choose whether symbols are included.|Copy the generated password into a password manager.|Can I use this password for an important account?|Yes. It is generated with the browser crypto API and never leaves the page.|Why avoid symbols in some systems?|Some legacy systems reject certain characters, so the letters and digits mode is safer there.
+生成由字母、数字和可选符号组成的随机密码。|在数字框里设置长度，越长越安全。|选择是否包含符号。|把生成的密码复制到密码管理器。|能用于重要账号吗？|可以，密码由浏览器加密接口生成，不会离开本页。|为什么有时不用符号？|部分旧系统不接受某些字符，这时选字母数字模式更稳妥。
+英字・数字と必要に応じて記号でランダムなパスワードを作ります。|数値欄で長さを決めます。長いほど安全です。|記号を含めるかを選びます。|生成されたパスワードをパスワード管理ツールに保存します。|重要なアカウントに使えますか？|はい。ブラウザの暗号APIで作り、ページ外へは出ません。|記号を使わないのはなぜですか？|古い仕組みでは使えない文字があるため、英数字のみのほうが安全な場合があります。
+
+hmac-generator|aes-encryption|hello
+Sign a message with HMAC and a secret key in the input and key boxes.|Paste the message into the first box and the secret into the second.|Pick the hash: SHA-256 is the usual choice for webhooks.|Compare the hex digest with the signature you received.|Is the key sent to a server?|No. The signature is computed with the browser crypto API.|Which hash should I use?|Use the same one as the sender; SHA-1 is only included for legacy systems.
+用消息和密钥计算 HMAC 摘要。|把消息放进第一个框，密钥放进第二个框。|选择摘要算法，接口签名通常用 SHA-256。|把十六进制摘要与收到的签名比对。|密钥会发给服务器吗？|不会，签名由浏览器的加密接口计算。|应该用哪种算法？|与发送方保持一致，SHA-1 仅用于旧系统。
+メッセージと秘密鍵から HMAC を計算します。|1つ目の欄にメッセージ、2つ目の欄に鍵を入れます。|ハッシュを選びます。Webhook では SHA-256 が一般的です。|16進数のダイジェストを受け取った署名と比べます。|鍵はサーバーに送られますか？|いいえ。ブラウザの暗号APIで計算します。|どのハッシュを使いますか？|送信側と同じものにします。SHA-1 は古い仕組み向けです。
+
+aes-encryption|hmac-generator|hello secret text
+Encrypt text with AES-GCM using a password, or decrypt a value made here.|Paste the text to encrypt and type a password in the second box.|Choose Encrypt to get base64 text, or Decrypt to read it back.|Share the password separately from the ciphertext.|Can I decrypt with another tool?|Yes if it also uses AES-GCM with PBKDF2-SHA256, 100000 iterations, and reads the salt and IV from the first 28 bytes.|What happens if the password is wrong?|Decryption fails with an error, because GCM checks the authentication tag.
+使用 AES-GCM 和口令加密文本，或解密这里生成的结果。|粘贴要加密的文本，在第二个框输入口令。|选择加密得到 base64 文本，选择解密可读回原文。|把口令与密文分开传递。|可以用其他工具解密吗？|可以，只要同样使用 AES-GCM、PBKDF2-SHA256 十万次迭代，并按前 28 字节读取盐和 IV。|口令错误会怎样？|解密会失败并报错，因为 GCM 会校验认证标签。
+AES-GCM とパスワードでテキストを暗号化したり、ここで作った値を復号します。|暗号化したい文とパスワードをそれぞれの欄へ入れます。|暗号化で base64 の文字列、復号で元の文が得られます。|パスワードは暗号文とは別の経路で伝えます。|他のツールで復号できますか？|AES-GCM と PBKDF2-SHA256 10万回を使い、先頭28バイトからソルトと IV を読む実装なら可能です。|パスワードを間違えると？|GCM の認証タグが合わず、復号はエラーになります。
+
+jwt-generator|jwt-decoder|{"sub":"42","exp":1700000000}
+Sign a JSON payload into an HS256 JSON Web Token.|Paste the JSON payload in the first box and the secret in the second.|Read the three-part token that is produced.|Decode it with the JWT reader to check the claims before sending it.|Is the token encrypted?|No. JWT is signed, not encrypted, so anyone can read the payload; do not put secrets in it.|Does it support RS256?|No. Only HS256 with a shared secret is supported.
+把 JSON 载荷签名为 HS256 的 JWT。|在第一个框粘贴 JSON 载荷，第二个框填密钥。|读取生成的三段式令牌。|发送前用 JWT 解析器检查声明内容。|令牌是加密的吗？|不是，JWT 只签名不加密，任何拿到令牌的人都能读载荷，不要放秘密。|支持 RS256 吗？|不支持，目前只有使用共享密钥的 HS256。
+JSON のペイロードを HS256 の JWT に署名します。|1つ目の欄に JSON、2つ目の欄に秘密鍵を入れます。|生成された3つの部分からなるトークンを確認します。|送る前に JWT リーダーで内容を確認します。|トークンは暗号化されますか？|いいえ。JWT は署名のみで暗号化されないため、内容は誰でも読めます。|RS256 に対応していますか？|いいえ。共有鍵を使う HS256 のみです。
+
+bcrypt-generator|sha256-generator|correct horse battery staple
+Hash a password with bcrypt, or verify one against a stored hash.|Type the password in the first box and set the cost rounds.|Leave the second box empty to create a new hash, or paste a $2 hash to compare.|Copy the result into your user store.|Why do two hashes of the same password differ?|Each hash includes a random salt, so the output is different but still verifies.|What is the rounds value?|It is the bcrypt cost factor; larger values make each hash slower and attacks harder.
+用 bcrypt 哈希密码，或与已有哈希比对。|在第一个框输入密码并设置轮数。|第二个框留空会生成新哈希，粘贴以 $2 开头的哈希则进行比对。|把结果保存到用户表中。|为什么相同密码两次哈希不同？|每个哈希包含随机盐，结果不同但都能验证通过。|轮数是什么？|bcrypt 的代价因子，值越大哈希越慢，攻击也越难。
+bcrypt でパスワードをハッシュするか、保存済みのハッシュと照合します。|1つ目の欄にパスワード、数値欄にコストを入れます。|2つ目の欄が空なら新しいハッシュを作り、$2 で始まる値を入れると照合します。|結果をユーザー情報に保存します。|同じパスワードで結果が変わるのはなぜですか？|ハッシュごとにランダムなソルトが付くためです。|ラウンド数は何ですか？|bcrypt のコスト係数で、大きいほど計算が遅く、攻撃も難しくなります。
+
+iam-policy-explainer|json-validator|{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject"],"Resource":"arn:aws:s3:::bucket/*"}]}
+Read an AWS IAM policy and see what each statement allows.|Paste the policy JSON into the input box.|Read the statement list: effect, actions and resources.|Check for Deny statements, which override Allow.|Does it validate the policy against AWS rules?|No. It explains the statements in the JSON; AWS performs the full validation.|What about Principals?|Principal values are shown when present, as in a role trust policy.
+读取 AWS IAM 策略并说明每条语句的作用。|把策略 JSON 粘贴到输入框。|查看每条语句的效果、操作和资源。|留意 Deny 语句，它的优先级高于 Allow。|会按 AWS 规则校验策略吗？|不会，只解释 JSON 中的语句，完整校验由 AWS 完成。|Principal 会显示吗？|存在时会显示，例如角色信任策略。
+AWS IAM ポリシーを読み、各ステートメントが何を許すか説明します。|ポリシーの JSON を入力欄に貼り付けます。|効果・アクション・リソースの一覧を確認します。|Allow より優先される Deny がないか見ます。|AWS の規則で検証しますか？|いいえ。JSON の内容を説明するだけで、検証は AWS 側で行います。|Principal は表示されますか？|含まれている場合は表示されます。
+
+favicon-generator|image-to-base64|favicon
+Build a favicon set and ICO file from one image.|Drop or choose a square image.|Read the generated zip with 16 to 512 pixel PNG files and favicon.ico.|Check the small sizes by eye before uploading.|Which sizes are included?|16, 32, 48, 64, 180, 192 and 512 pixels, plus a manifest listing the two largest.|Is anything sent to a server?|No. Everything is generated in this tab.
+从一张图片生成整套 favicon 与 ICO。|拖放或选择一张方形图片。|查看生成的 zip，内含 16 到 512 像素的 PNG 和 favicon.ico。|上传前肉眼检查小尺寸图标。|包含哪些尺寸？|16、32、48、64、180、192 和 512 像素，以及列出最大的两个图标的清单文件。|内容会发送到服务器吗？|不会，所有内容都在当前标签页生成。
+1枚の画像から favicon 一式と ICO を作ります。|正方形の画像をドロップまたは選択します。|16〜512ピクセルの PNG と favicon.ico を含む zip を確認します。|アップロード前に小さいサイズを見た目で確認します。|サイズはどれだけ入っていますか？|16、32、48、64、180、192、512 ピクセルと、大きい二つを載せた manifest です。|サーバーへ送信されるものはありますか？|いいえ。すべてこのタブ内で生成します。
+
+meta-tag-generator|html-formatter|title=My Page↵description=A short summary.↵url=https://example.org/↵image=https://example.org/cover.png
+Generate title, description and social sharing meta tags.|Write one key per line such as title, description, url, image, site or type.|Read the generated tags.|Paste them into the head of your page.|Which tags are produced?|Title, description, canonical link when a URL is given, Open Graph and Twitter card tags.|Is the title required?|Yes. Without a title the tool cannot build the preview tags.
+生成标题、描述和社交分享用的 meta 标签。|每行写一项，例如 title、description、url、image、site、type。|查看生成的标签。|把它们粘贴到页面 head 中。|会生成哪些标签？|标题、描述、给定网址时的 canonical，以及 Open Graph 和 Twitter 卡片标签。|标题是必需的吗？|是，没有标题就无法生成预览标签。
+タイトルや説明、SNS 共有用のメタタグを生成します。|title、description、url、image、site、type などのキーを1行ずつ書きます。|生成されたタグを確認します。|ページの head に貼り付けます。|どんなタグが出ますか？|タイトル、説明、URL がある場合の canonical、Open Graph と Twitter カードです。|タイトルは必須ですか？|はい。タイトルがないとプレビュー用のタグを作れません。
+
+gitignore-generator|htaccess-generator|node, macos
+Assemble a .gitignore file from templates for languages and operating systems.|List template names such as node, python, go or macos separated by commas.|Read the generated file with one section per template.|Paste it into .gitignore at the repository root.|Which templates exist?|node, python, go, rust, java, macos, windows, linux, vscode and jetbrains.|What if I use an unknown name?|The error lists the available templates so you can pick a valid one.
+按语言和操作系统的模板拼出 .gitignore。|用逗号分隔写模板名，例如 node、python、go、macos。|查看每个模板一节的生成结果。|粘贴到仓库根目录的 .gitignore。|有哪些模板？|node、python、go、rust、java、macos、windows、linux、vscode、jetbrains。|写了不存在的名称会怎样？|错误信息会列出可用模板。
+言語や OS のテンプレートから .gitignore を作ります。|node、python、go、macos などの名前をカンマで区切って書きます。|テンプレートごとに節を作った結果を確認します。|リポジトリ直下の .gitignore に貼り付けます。|どんなテンプレートがありますか？|node、python、go、rust、java、macos、windows、linux、vscode、jetbrains です。|存在しない名前を書くと？|エラーに利用できるテンプレートが表示されます。
+
+htaccess-generator|gitignore-generator|https, spa
+Write Apache .htaccess rules from a few keywords.|List keywords such as https, www, spa, cache or gzip, separated by commas.|Read each generated block and adjust hostnames where marked.|Copy the file content into your .htaccess.|What does spa do?|It rewrites requests for missing files and folders to index.html, which is typical for single page apps.|Is mod_rewrite required?|Yes. The rewrite and redirect blocks need mod_rewrite enabled in Apache.
+用简短关键字生成 Apache .htaccess 规则。|用逗号分隔写关键字，例如 https、www、spa、cache、gzip。|查看每段规则，并修改其中的示例域名。|把内容复制到 .htaccess。|spa 是什么作用？|把不存在的文件和目录请求重写到 index.html，常见于单页应用。|需要 mod_rewrite 吗？|需要，重写和跳转规则依赖 Apache 的 mod_rewrite。
+短いキーワードから Apache の .htaccess ルールを書きます。|https、www、spa、cache、gzip などのキーワードをカンマ区切りで書きます。|生成された各ブロックを確認し、例として入っているホスト名を置き換えます。|内容を .htaccess にコピーします。|spa は何をしますか？|存在しないファイルやフォルダへのリクエストを index.html に書き換えます。シングルページアプリで一般的です。|mod_rewrite は必要ですか？|はい。書き換えと転送のルールには mod_rewrite が必要です。
+
+llm-token-counter|llm-cost-calculator|Hello world, 你好
+Estimate how many tokens a prompt uses for common LLM models.|Paste the prompt into the input box.|Read the estimated token count together with characters, words and lines.|Treat the count as an estimate, not an exact tokenizer result.|How is the estimate calculated?|Latin text is counted near four characters per token and CJK characters near one token each.|Why is my real count different?|Each model uses its own tokenizer, so the real number can differ by a few percent.
+估算提示词在常见 LLM 中的 token 用量。|把提示词粘贴到输入框。|读取估算的 token 数以及字符、单词和行数。|把结果当作估算值，而不是精确分词结果。|估算方法是怎样的？|拉丁文字约四个字符一个 token，中日韩字符约一字一个 token。|为什么实际数量不同？|每个模型的分词器不同，真实值会有几个百分点的差异。
+一般的な LLM でのプロンプトのトークン数を概算します。|プロンプトを入力欄に貼り付けます。|推定トークン数と、文字数・単語数・行数を確認します。|正確なトークナイザの結果ではなく推定値として扱います。|推定の方法は？|ラテン文字は約4文字で1トークン、CJK の文字は1文字で約1トークンとして数えます。|実際の数と違うのはなぜですか？|モデルごとにトークナイザが異なり、数パーセントの差が出ます。
+
+llm-cost-calculator|context-window-checker|input=1000↵output=500
+Compare API costs for the input and output token counts you enter.|Write input and output token counts, one per line.|Read the cost per model in US dollars.|Check the provider's current prices before budgeting, because list prices change.|Which costs are included?|Only input and output tokens at list price; caching and batch discounts are excluded.|Which models are listed?|A short list of common GPT, Claude and Gemini models.
+按输入的输入输出 token 数比较各模型的 API 成本。|每行写一个 token 数：input 和 output。|读取每个模型的美元成本。|预算前核对厂商当前价格，因为标价会变。|包含哪些费用？|只按标价计算输入和输出 token，不含缓存和批量折扣。|列出了哪些模型？|常见的 GPT、Claude 和 Gemini 模型。
+入力と出力のトークン数から API 費用を比べます。|input と output のトークン数を1行ずつ書きます。|モデルごとの米ドル費用を確認します。|価格は変わるので、予算を立てる前に各社の最新価格を確認します。|含まれる費用は？|定価での入力・出力トークンのみで、キャッシュやバッチの割引は含みません。|どのモデルがありますか？|一般的な GPT、Claude、Gemini のモデルです。
+
+context-window-checker|llm-token-counter|Hello world
+Check whether a prompt fits a model context window and how much room is left.|Paste the prompt into the input box.|Read the estimated token count and each model limit.|Use the remaining count to plan how long the reply can be.|Which context windows are compared?|a few common ones such as gpt-4o, claude-3.5-sonnet and gemini-2.0-flash.|Is the estimate exact?|No. It is a heuristic; a provider tokenizer gives the exact number.
+检查提示词能否放进模型上下文窗口及剩余空间。|把提示词粘贴到输入框。|读取估算 token 数和各模型的窗口大小。|用剩余数量规划回复长度。|比较了哪些上下文窗口？|常见的如 gpt-4o、claude-3.5-sonnet、gemini-2.0-flash 等。|估算准确吗？|不准确，这只是启发式估算，精确值需用对应分词器。
+プロンプトが文脈窓に収まるか、残りの容量を確認します。|プロンプトを入力欄に貼り付けます。|推定トークン数と各モデルの上限を確認します。|残りの数から返答の長さを見積もります。|どの文脈窓を比べていますか？|gpt-4o、claude-3.5-sonnet、gemini-2.0-flash などです。|推定は正確ですか？|いいえ。目安であり、正確な数は各社のトークナイザで求めます。
+
+jsonl-validator|json-validator|{"a":1}↵{"a":2}
+Validate JSON Lines data and list the fields each object uses.|Paste one JSON object per line.|Read how many lines parse, how many fail and which fields appear.|Each error names the line number and the parser message.|Are blank lines allowed?|Yes. Empty lines are ignored.|What if a line is an array?|It is reported as not an object, because JSONL rows are expected to be objects.
+校验 JSON Lines 数据并列出对象使用的字段。|每行粘贴一个 JSON 对象。|查看成功解析的行数、失败的行数和出现的字段。|每条错误都给出所在行号和解析信息。|允许空行吗？|允许，空行会被忽略。|某一行是数组时怎么办？|会提示不是对象，因为 JSONL 每行应为对象。
+JSON Lines を検証し、各オブジェクトが使うフィールドを報告します。|1行に1つの JSON オブジェクトを貼り付けます。|解析できた行数、失敗した行数、出現したフィールドを確認します。|エラーには行番号と解析メッセージが付きます。|空行は許されますか？|はい。空行は無視されます。|配列の行はどうなりますか？|JSONL の行はオブジェクトであるべきなので、エラーとして報告されます。
+
+invisible-character-cleaner|word-counter|text here
+Detect and remove zero-width and bidi characters from text.|Paste the text into the input box.|Read the cleaned text and the list of removed code points.|Copy the cleaned text into your document or code.|Which characters are removed?|Zero-width spaces and joiners, BOM, soft hyphens and bidi controls wider than ordinary spaces are normalised.|Will visible text change?|No. Only invisible code points are removed; ordinary spaces stay.
+检测并删除文本中的零宽字符和双向控制符。|把文本粘贴到输入框。|读取清理后的文本和被移除字符的列表。|把清理后的文本复制到文档或代码里。|会移除哪些字符？|零宽空格、连接符、BOM、软连字符和双向控制符，异常空格会被规范化。|可见文本会改变吗？|不会，只移除不可见字符，普通空格保留。
+ゼロ幅文字や双方向制御文字を検出して削除します。|テキストを入力欄に貼り付けます。|整形後のテキストと削除したコードポイントの一覧を確認します。|整形後のテキストを文書やコードにコピーします。|どんな文字が消えますか？|ゼロ幅スペースや結合子、BOM、ソフトハイフン、双方向制御文字、通常でない空白を正規化します。|見える文字は変わりますか？|いいえ。不可視のコードポイントだけを削除します。
+
+hex-to-oklch|color-picker|#ff0000
+Convert a hex colour into the OKLCH colour space.|Paste a hex value such as #ff0000.|Read the oklch() string and its lightness, chroma and hue parts.|Use the values in design tokens that need perceptual lightness.|Why use OKLCH?|Lightness is meant to feel similar across hues, which makes tints and shades easier to design.|What are L, C and H?|Lightness from 0 to 100 percent, chroma for saturation and hue in degrees.
+把 hex 颜色转换为 OKLCH 色彩空间。|粘贴 #ff0000 这样的十六进制值。|读取 oklch() 字符串以及明度、彩度和色相。|用于需要感知一致明度的设计变量。|为什么用 OKLCH？|明度在不同色相下感觉接近，做深浅变化更直观。|L、C、H 是什么？|明度 0 到 100%，彩度表示饱和度，色相以角度表示。
+hex の色を OKLCH 色空間へ変換します。|#ff0000 のような16進数を貼り付けます。|oklch() の文字列と明度・彩度・色相を確認します。|知覚的な明度が必要なデザイントークンに使います。|なぜ OKLCH なのですか？|明度が色相をまたいで近く感じられるので、濃淡を作りやすくなります。|L、C、H は何ですか？|0〜100% の明度、彩度、角度で表す色相です。
+
+color-picker|color-converter|#ff8800
+Show one colour in HEX, RGB, HSL, HSV and OKLCH formats.|Paste a colour value in any common notation, such as #ff8800, rgb() or hsl().|Read the five lines, each with its own notation.|Copy the line you need for CSS or a design file.|Does it pick a colour from an image?|No. It converts and lists formats for a colour you type or paste.|Why is HSV shown as rgb in some tools?|Here HSV is printed as hsv() values so the numbers are readable.
+把一种颜色以 HEX、RGB、HSL、HSV 和 OKLCH 形式展示。|粘贴任意常见写法的颜色，例如 #ff8800、rgb() 或 hsl()。|读取五行结果，各用一种写法。|复制需要的那一行用于 CSS 或设计文件。|能从图片取色吗？|不能，这里是转换你输入或粘贴的颜色。|为什么有的工具把 HSV 显示成 rgb？|本工具按 hsv() 数值输出，便于阅读。
+1つの色を HEX、RGB、HSL、HSV、OKLCH で表示します。|#ff8800 や rgb()、hsl() など一般的な表記を貼り付けます。|5行の結果をそれぞれの表記で確認します。|CSS やデザインファイルに必要な行をコピーします。|画像から色を取れますか？|いいえ。入力した色を変換して表記を並べます。|HSV が rgb と表示されることがあるのはなぜですか？|ここでは hsv() の数値として出力します。
+
+color-contrast-checker|color-picker|#000000
+Check WCAG contrast between two colours.|Enter the first colour in the input box and the second in the other box.|Read the contrast ratio, such as 21:1.|Check whether normal and large text pass AA and AAA.|What threshold is used?|AA needs 4.5:1 for normal text and 3:1 for large text; AAA needs 7:1 and 4.5:1.|Do translucent colours work?|They are compared as given; composite the colour over its background first.
+检查两种颜色之间的 WCAG 对比度。|在输入框输入第一个颜色，在另一个框输入第二个颜色。|读取对比度，例如 21:1。|确认普通文字和大号文字是否通过 AA、AAA。|阈值是多少？|AA 普通文字 4.5:1、大号文字 3:1；AAA 为 7:1 和 4.5:1。|半透明颜色可以用吗？|按填写的颜色直接比较，建议先把它与背景混合。
+2つの色の WCAG コントラスト比を確認します。|一方の欄に1つ目の色、もう一方の欄に2つ目の色を入れます。|21:1 のような比率を確認します。|通常サイズと大きな文字が AA・AAA を満たすか見ます。|基準はいくつですか？|AA は通常 4.5:1、大きい文字 3:1。AAA は 7:1 と 4.5:1 です。|半透明の色は使えますか？|入力した色のまま比較します。背景と合成してから確認してください。
+
+image-to-base64|base64-encoder-decoder|x
+Turn an image file into a data URL that can be pasted into HTML or CSS.|Drop or choose an image file.|Read the generated data:MIME;base64 text in the output box.|Copy the string into src or background-image.|Is the image uploaded?|No. The file is read in this tab and encoded locally.|How large is the result?|Base64 adds about a third of the original size plus the prefix, so use it for small images.
+把图片文件转换成可粘贴到 HTML 或 CSS 的 data URL。|拖放或选择图片文件。|在输出框读取生成的 data:MIME;base64 文本。|把字符串复制到 src 或 background-image。|图片会被上传吗？|不会，文件在当前标签页读取并在本地编码。|结果有多大？|Base64 会让体积增加约三分之一并加上前缀，适合小图片。
+画像ファイルを HTML や CSS に貼れる data URL に変換します。|画像ファイルをドロップまたは選択します。|出力欄に生成された data:MIME;base64 の文字列が表示されます。|src や background-image に貼り付けます。|画像はアップロードされますか？|いいえ。このタブ内で読み込み、ローカルで変換します。|結果はどのくらいの大きさですか？|Base64 で約3割増しになり、接頭辞も付くため小さな画像向けです。
