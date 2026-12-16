@@ -109,42 +109,6 @@ export const planned = [
         "为短链和二维码生成带跟踪参数的营销链接。",
         "キャンペーン用のリンクを作成。",
       ],
-      [
-        "XML Formatter & Validator",
-        "Indent XML and find syntax errors.",
-        "格式化 XML 并定位语法错误。",
-        "XML を整形し構文エラーを検出。",
-      ],
-      [
-        "SQL Formatter",
-        "Format queries for different SQL dialects.",
-        "按不同数据库的语法格式化 SQL。",
-        "SQL 方言を選んでクエリを整形。",
-      ],
-      [
-        "HTML Viewer & Formatter",
-        "Preview HTML and format the source.",
-        "预览 HTML 页面并格式化源码。",
-        "HTML のプレビューと整形。",
-      ],
-      [
-        "JavaScript Formatter",
-        "Make compact JavaScript easier to read.",
-        "展开压缩的 JavaScript 代码。",
-        "圧縮された JavaScript を整形。",
-      ],
-      [
-        "YAML Validator",
-        "Find indentation issues in configuration files.",
-        "检查配置文件的缩进和语法。",
-        "設定ファイルのインデントと構文を確認。",
-      ],
-      [
-        "Markdown Preview",
-        "See a rendered preview as you type.",
-        "输入时实时预览 Markdown。",
-        "Markdown のライブプレビュー。",
-      ],
     ],
   ],
 ]

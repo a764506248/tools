@@ -573,6 +573,180 @@ function chmodText(src) {
   if (flags.length) lines.push("Special: " + flags.join(", "));
   return lines.join("\n");
 }
+function goStructs(root) {
+  const out = [];
+  const used = new Set();
+  const nameFor = (hint) => {
+    const base = hint || "Item";
+    let name = base,
+      n = 2;
+    while (used.has(name)) name = base + n++;
+    used.add(name);
+    return name;
+  };
+  const goType = (v, hint) => {
+    if (Array.isArray(v)) return "[]" + (v.length ? goType(v[0], hint) : "any");
+    if (v === null) return "any";
+    const t = typeof v;
+    if (t === "string") return "string";
+    if (t === "boolean") return "bool";
+    if (t === "number") return Number.isInteger(v) ? "int64" : "float64";
+    if (t === "object") return fields(v, hint);
+    return "any";
+  };
+  const fields = (obj, hint) => {
+    const name = nameFor(hint);
+    const rows = Object.entries(obj).map(([k, v]) => {
+      const field =
+        k
+          .replace(/[^A-Za-z0-9]+/g, " ")
+          .trim()
+          .split(" ")
+          .filter(Boolean)
+          .map((w) => w[0].toUpperCase() + w.slice(1))
+          .join("") || "Field";
+      return "\t" + field + " " + goType(v, field) + " `json:\"" + k + "\"`";
+    });
+    out.push("type " + name + " struct {\n" + rows.join("\n") + "\n}");
+    return name;
+  };
+  fields(root, "Root");
+  return out.reverse().join("\n\n");
+}
+function shellWords(s) {
+  const words = [];
+  let cur = "",
+    quote = null,
+    quoted = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) {
+      if (c === quote) {
+        quote = null;
+      } else if (c === "\\" && quote === '"') {
+        cur += s[++i];
+      } else cur += c;
+    } else if (c === "'" || c === '"') {
+      quote = c;
+      quoted = true;
+    } else if (c === "\\" && s[i + 1] === "\n") i++;
+    else if (/\s/.test(c)) {
+      if (cur || quoted) {
+        words.push(cur);
+        cur = "";
+        quoted = false;
+      }
+    } else cur += c;
+  }
+  if (quote) throw Error("unclosed quote");
+  if (cur || quoted) words.push(cur);
+  return words;
+}
+function parseCurl(src) {
+  const words = shellWords(src.trim());
+  if (words[0] !== "curl") throw Error("curl");
+  const req = { method: "GET", url: "", headers: {}, body: null };
+  for (let i = 1; i < words.length; i++) {
+    const w = words[i];
+    if (w === "-X" || w === "--request") req.method = words[++i].toUpperCase();
+    else if (w === "-H" || w === "--header") {
+      const h = words[++i] || "";
+      const at = h.indexOf(":");
+      if (at < 1) throw Error("header");
+      req.headers[h.slice(0, at).trim()] = h.slice(at + 1).trim();
+    } else if (
+      w === "-d" ||
+      w === "--data" ||
+      w === "--data-raw" ||
+      w === "--data-binary" ||
+      w === "--data-ascii"
+    ) {
+      const v = words[++i] ?? "";
+      req.body = req.body ? req.body + "&" + v : v;
+      if (req.method === "GET") req.method = "POST";
+    } else if (w === "--json") {
+      req.body = words[++i] ?? "";
+      req.headers["Content-Type"] = "application/json";
+      if (req.method === "GET") req.method = "POST";
+    } else if (w === "-u" || w === "--user") {
+      const pair = words[++i] || "";
+      req.headers.Authorization = "Basic " + base64(pair);
+    } else if (w === "-A" || w === "--user-agent")
+      req.headers["User-Agent"] = words[++i] || "";
+    else if (w === "-b" || w === "--cookie") req.headers.Cookie = words[++i] || "";
+    else if (w === "-I" || w === "--head") req.method = "HEAD";
+    else if (w === "--url") req.url = words[++i] || "";
+    else if (
+      [
+        "-s",
+        "-sS",
+        "-S",
+        "--silent",
+        "--location",
+        "-L",
+        "--fail",
+        "-f",
+        "--compressed",
+        "-k",
+        "--insecure",
+        "-v",
+        "--verbose",
+      ].includes(w)
+    ) {
+      // Accepted and ignored: transport flags with no code counterpart.
+    } else if (w.startsWith("-")) throw Error("option " + w);
+    else if (!req.url) req.url = w;
+    else throw Error("extra " + w);
+  }
+  if (!req.url) throw Error("url");
+  return req;
+}
+function curlFetch(req) {
+  const lines = [
+    "const res = await fetch(" + JSON.stringify(req.url) + ", {",
+    '  method: "' + req.method + '",',
+  ];
+  const headers = Object.entries(req.headers);
+  if (headers.length) {
+    lines.push("  headers: {");
+    for (const [k, v] of headers)
+      lines.push("    " + JSON.stringify(k) + ": " + JSON.stringify(v) + ",");
+    lines.push("  },");
+  }
+  if (req.body !== null) lines.push("  body: " + JSON.stringify(req.body) + ",");
+  lines.push("});", "const data = await res.text();");
+  return lines.join("\n");
+}
+function curlPython(req) {
+  const headers = Object.keys(req.headers).length
+    ? JSON.stringify(req.headers, null, 2).replace(/\n/g, "\n    ")
+    : "{}";
+  const lines = [
+    "import requests",
+    "",
+    "res = requests.request(",
+    "    " + JSON.stringify(req.method) + ",",
+    "    " + JSON.stringify(req.url) + ",",
+    "    headers=" + headers + ",",
+  ];
+  if (req.body !== null) lines.push("    data=" + JSON.stringify(req.body) + ",");
+  lines.push(")", "print(res.text)");
+  return lines.join("\n");
+}
+function htmlMinify(src) {
+  const keep = [];
+  const safe = src.replace(
+    /<(pre|textarea)\b[\s\S]*?<\/\1>/gi,
+    (m) => "\u0001" + keep.push(m) - 1 + "\u0001",
+  );
+  const out = safe
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/>\s+</g, "><")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n\s*/g, "")
+    .trim();
+  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => keep[+i]);
+}
 async function table(id, x) {
   const list = Array.isArray(x) ? x : [x];
   if (!list.length || list.some((item) => type(item) !== "object"))
@@ -928,6 +1102,98 @@ export async function convert(id, s, o = {}, t = (en) => en) {
       return subnetText(s);
     case "cidr-calculator":
       return cidrText(s);
+    case "xml-formatter": {
+      const { XMLBuilder, XMLParser, XMLValidator } =
+        await import("fast-xml-parser");
+      const check = XMLValidator.validate(s);
+      if (check !== true)
+        throw Error(
+          check.err.msg + " (line " + check.err.line + ", col " + check.err.col + ")",
+        );
+      const parsed = new XMLParser({
+        ignoreAttributes: false,
+        parseTagValue: false,
+        preserveOrder: true,
+      }).parse(s);
+      return new XMLBuilder({
+        format: true,
+        indentBy: "  ",
+        ignoreAttributes: false,
+        preserveOrder: true,
+        suppressEmptyNode: false,
+      }).build(parsed);
+    }
+    case "sql-formatter": {
+      const { format } = await import("sql-formatter");
+      const language = ["sql", "mysql", "postgresql", "sqlite", "plsql", "tsql", "bigquery"].includes(o.mode) ? o.mode : "sql";
+      return format(s, {
+        language,
+        keywordCase: "upper",
+        tabWidth: 2,
+        linesBetweenQueries: 1,
+      });
+    }
+    case "yaml-validator": {
+      const YAML = await import("yaml");
+      const doc = YAML.parse(s, { schema: "core", maxAliasCount: 50 });
+      return "Valid YAML\n" + pretty(doc);
+    }
+    case "html-formatter":
+    case "javascript-beautifier": {
+      const prettier = await import("prettier/standalone");
+      const html = id === "html-formatter";
+      const plugins = html
+        ? [await import("prettier/plugins/html")]
+        : [
+            await import("prettier/plugins/babel"),
+            await import("prettier/plugins/estree"),
+          ];
+      return prettier.format(s, {
+        parser: html ? "html" : "babel",
+        plugins,
+      });
+    }
+    case "html-minifier":
+      return htmlMinify(s);
+    case "javascript-minifier": {
+      const { minify } = await import("terser");
+      const result = await minify(s, { compress: true, mangle: true });
+      if (result.error) throw result.error;
+      return result.code;
+    }
+    case "json-to-go":
+    case "yaml-to-go": {
+      const value =
+        id === "json-to-go"
+          ? json()
+          : (await import("yaml")).parse(s, { schema: "core", maxAliasCount: 50 });
+      if (type(value) !== "object" || value === null)
+        throw Error('{ "key": "value" }');
+      return goStructs(value);
+    }
+    case "markdown-html": {
+      const { marked } = await import("marked");
+      return marked.parse(s);
+    }
+    case "curl-converter": {
+      const request = parseCurl(s);
+      return o.mode === "python" ? curlPython(request) : curlFetch(request);
+    }
+    case "toml-to-json": {
+      const { parse } = await import("smol-toml");
+      return pretty(parse(s));
+    }
+    case "compression-comparison": {
+      const { gzipSync, zlibSync, strToU8 } = await import("fflate");
+      const data = strToU8(s);
+      const rows = [["input", data.length]];
+      rows.push(["gzip", gzipSync(data, { level: 9 }).length]);
+      rows.push(["deflate", zlibSync(data, { level: 9 }).length]);
+      const pct = (n) => (Math.round((n / Math.max(1, data.length)) * 1000) / 10) + "%";
+      return rows
+        .map(([name, size]) => name.padEnd(10) + String(size).padStart(8) + " B  " + pct(size))
+        .join("\n");
+    }
     default:
       throw Error(id);
   }

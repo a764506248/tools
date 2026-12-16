@@ -48,6 +48,19 @@ export const samples = {
   "chmod-calculator": "755",
   "subnet-calculator": "192.168.1.10/24",
   "cidr-calculator": "192.168.1.0/25\n192.168.1.128/25",
+  "xml-formatter": "<items><item id=\"1\"><name>Ada</name></item></items>",
+  "sql-formatter": "select id, name from users where id = 1 order by name",
+  "yaml-validator": "name: Ada\nactive: true",
+  "html-formatter": "<div class=\"card\">   <h1>Hello</h1>   <p>World<span>!</span></p> </div>",
+  "html-minifier": "<div class=\"card\">   <h1>Hello</h1>   <!-- note --> <p>World</p> </div>",
+  "javascript-beautifier": "function add(a,b){return a+b}const x={a:1,b:[1,2,3]};",
+  "javascript-minifier": "function add(a, b) {\n  // sum two numbers\n  return a + b;\n}\nconst x = { a: 1, b: [1, 2, 3] };",
+  "yaml-to-go": "name: Ada\nage: 36\nactive: true",
+  "json-to-go": "{\"name\":\"Ada\",\"age\":36,\"active\":true,\"tags\":[\"a\",\"b\"]}",
+  "markdown-html": "## Hello\n\n- one\n- two\n\n**bold** and `code`",
+  "curl-converter": "curl -X POST https://api.example.org/items -H \"Content-Type: application/json\" -d '{\"name\":\"Ada\"}'",
+  "toml-to-json": "title = \"TOML\"\n[owner]\nname = \"Ada\"\nactive = true",
+  "compression-comparison": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. ",
 };
 export const sampleFor = (id) =>
   samples[id] ??
@@ -169,6 +182,23 @@ export function setup(el, t, $) {
       number(t("Base font size", "基准字号", "基準フォントサイズ"), 16, 96);
   if (id === "lorem-ipsum-generator")
     options = number(t("Paragraphs", "段落数", "段落数"), 3, 20);
+  if (id === "sql-formatter")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Dialect", "SQL 方言", "方言") +
+      '">' +
+      ["sql", "mysql", "postgresql", "sqlite", "plsql", "tsql", "bigquery"]
+        .map((k) => option(k, k))
+        .join("") +
+      "</select>";
+  if (id === "curl-converter")
+    options =
+      '<select id="mode" aria-label="' +
+      t("Target", "目标语言", "出力言語") +
+      '">' +
+      option("fetch", "JavaScript fetch") +
+      option("python", "Python requests") +
+      "</select>";
   if (id === "photo-collage-maker")
     options = number(t("Columns", "列数", "列数"), 2, 16);
   if (id === "image-compressor")
