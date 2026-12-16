@@ -41,7 +41,7 @@ SELECT COUNT(*) FROM xxf_keywords;
 - 新短链先在 `LINKS_5.share_usage` 通过同一个 D1 事务核对并预留每日额度，合并原库当天的历史用量，写入目标失败时释放预留。两库间没有分布式事务，若进程意外中断，未释放的额度在次日失效。定时任务只清理过期额度。第 5 库需保持可写。
 - 原网址和用于跳转的规范化网址分别最多 20,000 个 UTF-8 字节，超限时接口返回 413。中文路径等会转换为百分号编码。目标站或中间代理可能有更低的长度上限。
 
-需要恢复图床时，在同一 Cloudflare 账户启用 R2，先创建私有桶 `tools-images`，再将下方字段加到 `wrangler.jsonc` 顶层并部署。绑定生效后会自动显示第 65 款工具。无需迁移 D1。
+需要恢复图床时，在同一 Cloudflare 账户启用 R2，先创建私有桶 `tools-images`，再将下方字段加到 `wrangler.jsonc` 顶层并部署。绑定生效后会自动显示第 119 款工具。无需迁移 D1。
 
 ```json
 "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "tools-images" }]
