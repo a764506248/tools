@@ -65,7 +65,7 @@ export function homeEditor(t, icon, id = "json-formatter") {
       <label><input type="checkbox" id="json-unicode">${t("Read Unicode", "显示 Unicode 字符", "Unicode 表示")}</label>
     </div>
     <div id="path-controls" hidden>
-      <label for="json-path">JSONPath</label><input id="json-path" value="$.items[*]" spellcheck="false" aria-label="JSONPath" placeholder="$.items[?@.qty > 1]">
+      <label for="json-path">JSONPath</label><input id="json-path" value="$..name" spellcheck="false" aria-label="JSONPath" placeholder="$.items[?@.qty > 1]">
       <button id="path-run">${icon("Search", 15)}${t("Run query", "运行查询", "クエリを実行")}</button>
       <span>${t("Example", "示例", "例")} <button data-path="$..name">$..name</button> <button data-path="$.items[*]">$.items[*]</button></span>
       <p>${t("Filter numbers use JavaScript precision. Use strings for large identifiers.", "数值筛选使用 JavaScript 数值精度，大整数 ID 建议使用字符串。", "数値の比較は JavaScript の精度に従います。大きな ID には文字列を使用してください。")}</p>
@@ -410,8 +410,8 @@ export function setup(el, t, $) {
       queryWorker = null;
     };
     queryWorker.onmessage = ({ data }) => {
-      finish();
       if (current !== revision) return;
+      finish();
       if (data.error) {
         state.textContent = data.error;
         el.dataset.result = "error";
@@ -424,6 +424,7 @@ export function setup(el, t, $) {
       el.dataset.result = "valid";
     };
     queryWorker.onerror = () => {
+      if (current !== revision) return;
       finish();
       state.textContent = t(
         "Query failed. Please check the expression.",

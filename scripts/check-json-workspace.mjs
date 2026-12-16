@@ -15,6 +15,9 @@ try {
       (s) => document.querySelector("#output").textContent === s,
       expected,
     );
+  await p.click("[data-mode=query]");
+  await value('[\n  "Ada Lovelace"\n]');
+  await p.click("[data-mode=format]");
   const input = '{"z":9007199254740993,"a":1.00,"items":[{"qty":2},{"qty":1}]}';
   await p.fill("#input", input);
   await p.click("#json-sort");
