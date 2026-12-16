@@ -73,6 +73,18 @@ export const targets = {
       'Search for name and move between the two matches. Copy JSONPath on the first row to get $["user.name"]. The second row gives $.user.name because name is inside user. An array index starts at zero. Use the pencil to change one value, then switch to Format to check that the other value stayed the same.',
     ],
   },
+  "jwt-decoder": {
+    title: "JWT Decoder Online – Read Headers, Claims & Expiry",
+    description:
+      "Decode JWT headers and payloads locally. Inspect claims, read exp, iat and nbf as UTC dates, and troubleshoot token formats. Signature is not verified.",
+    terms: ["jwtdecoder online", "online jwt decoder", "jwt token reader"],
+    related: [
+      "jwt-expiry-checker",
+      "base64url",
+      "json-viewer",
+      "timestamp-converter",
+    ],
+  },
   "json-validator": {
     title: "JSON Validator – Check Syntax and Data Types",
     description:

@@ -1,3 +1,4 @@
+import { jwtSample, jwtExampleSlugs } from "./jwt-samples.js";
 import { convert } from "./convert.js";
 const jwt =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
@@ -392,6 +393,9 @@ export function setup(el, t, $) {
     if (action) action.click();
     else update();
   });
+  const jwtExample = location.hash.match(/^#jwt-example=([a-z0-9-]+)$/)?.[1];
+  if (id === "jwt-decoder" && jwtExampleSlugs.has(jwtExample))
+    src.value = src.defaultValue = jwtSample;
   if (src && !src.defaultValue) sample();
   else update();
 }

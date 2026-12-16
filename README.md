@@ -61,7 +61,7 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 
 ## 内容与搜索
 
-- 每个语言版本默认包括 42 个工具、31 篇指南及首页、工具目录、指南目录、更新、开发计划、关于共 79 页，三语共 237 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
+- 每个语言版本默认包括 42 个工具、31 篇指南及首页、工具目录、指南目录、更新、开发计划、关于共 79 页，另有 6 篇仅英文的 JWT 专题，三语共 243 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
 - `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。9 个种子词附有用户提供的预估搜索量和 CPC。5 个 JSON 词额外导出参考站的流量估算（reference_traffic），缺失的指标留空。这些估算与本站 GSC 点击量分开统计。
 - 生产环境的 `SITE_ORIGIN` 为 `https://binorytools.com`。规范网址、语言切换元数据、站点地图和公开分享链接使用该主域名。本地回环地址保留当前端口。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
 
@@ -73,7 +73,7 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 | --- | --- | ---: |
 | `/sitemap-en-pages.xml` | 首页、工具和指南目录、关于、更新、开发计划 | 6 |
 | `/sitemap-en-tools.xml` | 工具详情 | 42（启用图床后 43） |
-| `/sitemap-en-guides.xml` | 指南正文 | 31 |
+| `/sitemap-en-guides.xml` | 指南正文 | 37（中文和日文各 31） |
 
 子地图按语言和类型从对应目录生成。用户短链、图片直链、接口以及带参数的搜索结果不参与生成。切换域名后检查 robots.txt、索引、子地图和页面 canonical 的主机名是否一致。
 
@@ -118,3 +118,8 @@ npm run dev
 首页和 `/tools/json-formatter/` 可切换到树视图，`/tools/json-viewer/` 默认打开树。支持搜索、复制 JSONPath、修改节点和撤销。粘贴内容和编辑历史仅在当前页面内存中保留，文件及 URL 导入上限为 5 MiB。树最多 10 万个节点，每次显示 300 行。原始 JSON 保留大整数和重复字段。
 
 [待办清单](TODO.md) 和公开待办页 `/roadmap/` 由 `src/roadmap.js` 中的三语清单生成。新工具上线时移出待办清单，并将已发布入口链接到对应工具页。待开发项不计入工具数量，也不生成占位工具页。
+
+
+## JWT 英文专题
+
+`src/jwt-guides.js` 存储 8 篇英文指南，其中 2 篇扩充原有英文文章，6 篇新增。仅新增英文内容。`src/jwt-samples.js` 提供与工具共用的公开演示令牌。新增文章不生成中文、日文 URL 或对应 hreflang。开发者可在 [JWT 关键词规划](docs/jwt-keywords.md) 查看长尾词与页面的映射。

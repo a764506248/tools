@@ -1,3 +1,5 @@
+import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
+import { jwtArticle } from "./jwt-article.js";
 import { roadmap } from "./roadmap.js";
 import { homeEditor } from "./home-json.js";
 import { formatterSamples } from "./formatter-samples.js";
@@ -102,6 +104,11 @@ function render(origin, lang, path, rows) {
       "ツール・用途・キーワードで検索…",
     );
   const entry = item?.kind === "tools" ? JSON.parse(item.example) : null;
+  const jwtEnglish =
+    lang === "en" && item?.kind === "guides" && jwtGuideSlugs.has(item.slug);
+  const englishOnly =
+    jwtEnglish && !jwtGuides.find((g) => g.slug === item.slug).existing;
+  const pageLanguages = englishOnly ? ["en"] : Object.keys(tags);
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
   const more = tools.length - 1;
@@ -400,9 +407,21 @@ function render(origin, lang, path, rows) {
   );
   const directory = () =>
     section(formatterLabel, guideList(guides.filter(isFormatterGuide))) +
+    (lang === "en"
+      ? section(
+          "JWT Decoder guides",
+          guideList(guides.filter((g) => jwtGuideSlugs.has(g.slug))),
+        )
+      : "") +
     section(
       l("More guides", "更多指南", "その他のガイド"),
-      guideList(guides.filter((g) => !isFormatterGuide(g))),
+      guideList(
+        guides.filter(
+          (g) =>
+            !isFormatterGuide(g) &&
+            !(lang === "en" && jwtGuideSlugs.has(g.slug)),
+        ),
+      ),
     );
   function formatterArticle() {
     const data = JSON.parse(item.example);
@@ -595,6 +614,8 @@ ${upcoming}
 ${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
 ${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
+  } else if (jwtEnglish) {
+    body = crumb("/guides/") + jwtArticle(item, esc, icon);
   } else if (item && isFormatterGuide(item)) {
     body = formatterArticle();
   } else if (item) {
@@ -652,9 +673,9 @@ ${section(
     publisher,
     isPartOf: { "@id": siteId },
     ...(item?.kind === "guides" ? { headline: title } : {}),
-    ...(item && isFormatterGuide(item)
+    ...(item && (isFormatterGuide(item) || jwtEnglish)
       ? {
-          datePublished: "2026-12-15",
+          datePublished: jwtEnglish ? "2026-12-16" : "2026-12-15",
           author: publisher,
           mainEntityOfPage: url,
           image: origin + "/share.png",
@@ -687,9 +708,7 @@ ${section(
   const structured =
     (home ? jsonLd(website) : "") +
     jsonLd(trail ? { "@graph": [schema, trail] } : schema);
-  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${shareImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${shareImage}"><link rel="canonical" href="${url}">${Object.keys(
-    tags,
-  )
+  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${shareImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${shareImage}"><link rel="canonical" href="${url}">${pageLanguages
     .map(
       (k) =>
         `<link rel="alternate" hreflang="${tags[k]}" href="${origin + prefix(k) + path}">`,
@@ -697,9 +716,8 @@ ${section(
     .join(
       "",
     )}<link rel="alternate" hreflang="x-default" href="${origin + path}"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" sizes="any" href="/mark.svg?v=2"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>${structured}<script type=module src="/app.js"></script></head>
-<body><header id="top"><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${Object.entries(
-    languages,
-  )
+<body><header id="top"><div class="wrap top"><a class="brand" href="${root}/">${logo}</a><nav>${links}</nav><div class="actions"><a id="favorites" href="${root}/tools/#favorites" title="${fav}" aria-label="${fav}">${icon("Star", 18)}<span>${fav}</span></a><details><summary>${icon("Globe", 18)}<span>${languages[lang]}</span>${icon("ChevronDown", 15)}</summary><div class="language">${pageLanguages
+    .map((k) => [k, languages[k]])
     .map(
       ([k, v]) =>
         `<a href="${prefix(k) + path}" lang="${tags[k]}">${v}${lang === k ? icon("Check", 16) : ""}</a>`,

@@ -1,3 +1,4 @@
+import { jwtGuides } from "../src/jwt-guides.js";
 import { formatterGuides } from "../src/formatter-guides.js";
 import fs from "node:fs";
 import { XMLParser } from "fast-xml-parser";
@@ -19,6 +20,7 @@ const pages = [
   "/roadmap/",
   ...published,
   "/guides/",
+  ...jwtGuides.map((g) => "/guides/" + g.slug + "/"),
   ...formatterGuides.map((g) => "/guides/" + g.slug + "/"),
   "/guides/fix-json-syntax/",
   "/guides/url-encode-special-characters/",

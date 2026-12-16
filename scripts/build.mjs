@@ -1,3 +1,4 @@
+import { jwtGuides, jwtGuideSlugs } from "../src/jwt-guides.js";
 import { planned } from "../src/roadmap.js";
 import { sharingSchema } from "../src/sharing.js";
 import { readHandbook } from "../src/handbook.js";
@@ -19,7 +20,14 @@ const tools = read("src/tools.txt"),
 const book = readHandbook(fs.readFileSync("src/handbook.txt", "utf8"), tools);
 for (const [id, heading, first, second] of read("src/cases.txt")) {
   const record = book.get(id)?.localized[0];
-  if (!record || record.story || targets[id] || !heading || !first || !second)
+  if (
+    !record ||
+    record.story ||
+    (targets[id] && id !== "jwt-decoder") ||
+    !heading ||
+    !first ||
+    !second
+  )
     throw Error("Invalid case: " + id);
   record.story = { heading, first, second };
 }
@@ -156,6 +164,7 @@ for (const [i, lang] of locales.entries()) {
     },
   );
   guides.forEach((r, n) => {
+    if (lang === "en" && jwtGuideSlugs.has(r[0])) return;
     const tool = tools.find((t) => t[0] === r[1]);
     if (!tool || r.length !== 9) throw Error(r);
     const path = "/guides/" + r[0] + "/";
@@ -177,6 +186,32 @@ for (const [i, lang] of locales.entries()) {
       n,
     );
   });
+}
+for (const [n, article] of jwtGuides.entries()) {
+  const { slug, title, description, terms, companion, related } = article;
+  if (
+    (!article.existing && guideSlugs.has(slug)) ||
+    description.length > 160 ||
+    !tools.some((t) => t[0] === companion) ||
+    related.some((id) => !jwtGuideSlugs.has(id))
+  )
+    throw Error("Invalid JWT guide: " + slug);
+  const path = "/guides/" + slug + "/";
+  for (const key of terms) keywords.set(key, path);
+  add(
+    "en",
+    path,
+    "guides",
+    slug,
+    title,
+    description,
+    "frontend",
+    "Fingerprint",
+    JSON.stringify(article),
+    "jwt-decoder",
+    terms.join(" "),
+    guides.length + formatterGuides.length + n,
+  );
 }
 for (const [k, path] of keywords)
   sql.push(
@@ -303,7 +338,9 @@ await build({
 console.log(
   tools.length +
     " tools in catalog (image hosting requires IMAGES), " +
-    (guides.length + formatterGuides.length) +
+    (guides.length +
+      formatterGuides.length +
+      jwtGuides.filter((g) => !g.existing).length) +
     " guides, " +
     keywords.size +
     " keywords, " +

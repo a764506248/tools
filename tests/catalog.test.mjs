@@ -1,3 +1,4 @@
+import { jwtGuides } from "../src/jwt-guides.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
@@ -67,7 +68,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     for (const [kind, n] of Object.entries({
       pages: 6,
       tools: 43,
-      guides: 31,
+      guides: lang === "en" ? 37 : 31,
     })) {
       const map = origin + `/sitemap-${lang}-${kind}.xml`;
       assert.ok(maps.includes(map), map);
@@ -94,8 +95,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   }
   assert.equal((await fetch("/sitemap-fr-tools.xml")).status, 404);
   assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
-  assert.equal(urls.length, 240);
-  assert.equal(new Set(urls).size, 240);
+  assert.equal(urls.length, 246);
+  assert.equal(new Set(urls).size, 246);
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -145,7 +146,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       assert.ok(footer.includes('href="' + prefix + path + '"'), url);
     }
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
-    assert.equal(html.match(/hreflang=/g)?.length, 4);
+    const englishOnly = jwtGuides.some(
+      (g) => !g.existing && url === origin + "/guides/" + g.slug + "/",
+    );
+    assert.equal(html.match(/hreflang=/g)?.length, englishOnly ? 2 : 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
     const blocks = Array.from(
       html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
