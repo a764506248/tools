@@ -95,6 +95,484 @@ function xmlNames(x) {
       xmlNames(v);
     }
 }
+const radixDigits = {
+  2: /^[01]+$/,
+  8: /^[0-7]+$/,
+  10: /^[0-9]+$/,
+  16: /^[0-9a-f]+$/i,
+};
+function radixValue(input, base) {
+  let s = input.trim().replace(/[\s_,]/g, "");
+  if (!s) throw Error("number");
+  const negative = s.startsWith("-");
+  if (negative || s.startsWith("+")) s = s.slice(1);
+  const prefix = { 2: "0b", 8: "0o", 16: "0x" }[base];
+  if (prefix && s.toLowerCase().startsWith(prefix)) s = s.slice(2);
+  if (!radixDigits[base].test(s)) throw Error("base " + base);
+  const literal =
+    (base === 16 ? "0x" : base === 8 ? "0o" : base === 2 ? "0b" : "") + s;
+  const value = BigInt(literal);
+  return negative ? -value : value;
+}
+function radixText(value, base) {
+  const negative = value < 0n,
+    digits = (negative ? -value : value).toString(base);
+  return (negative ? "-" : "") + digits.toUpperCase();
+}
+function bitsToText(input) {
+  const bits = input.replace(/\s+/g, "");
+  if (!/^[01]+$/.test(bits) || bits.length % 8)
+    throw Error("eight-bit groups");
+  const data = new Uint8Array(bits.length / 8);
+  for (let i = 0; i < data.length; i++)
+    data[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
+  return text(data);
+}
+function textToBits(input) {
+  return Array.from(bytes(input), (b) => b.toString(2).padStart(8, "0")).join(
+    " ",
+  );
+}
+function binaryValue(src) {
+  const t = src.replace(/\s+/g, "");
+  const tokens = t.match(/<<|>>|[()+\-*/%&|^~]|[01]+/g);
+  if (!tokens || tokens.join("") !== t) throw Error("binary expression");
+  let i = 0;
+  const peek = () => tokens[i];
+  const next = () => tokens[i++];
+  function primary() {
+    const tk = next();
+    if (tk === "(") {
+      const v = expr();
+      if (next() !== ")") throw Error("parentheses");
+      return v;
+    }
+    if (tk === "~") return ~primary();
+    if (tk === "-") return -primary();
+    if (tk && /^[01]+$/.test(tk)) return BigInt("0b" + tk);
+    throw Error("binary expression");
+  }
+  function term() {
+    let v = primary();
+    while (peek() === "*" || peek() === "/" || peek() === "%") {
+      const op = next(),
+        r = primary();
+      if ((op === "/" || op === "%") && r === 0n)
+        throw Error("divide by zero");
+      v = op === "*" ? v * r : op === "/" ? v / r : v % r;
+    }
+    return v;
+  }
+  function sum() {
+    let v = term();
+    while (peek() === "+" || peek() === "-") {
+      const op = next(),
+        r = term();
+      v = op === "+" ? v + r : v - r;
+    }
+    return v;
+  }
+  function shift() {
+    let v = sum();
+    while (peek() === "<<" || peek() === ">>") {
+      const op = next(),
+        r = sum();
+      v = op === "<<" ? v << r : v >> r;
+    }
+    return v;
+  }
+  function band() {
+    let v = shift();
+    while (peek() === "&") {
+      next();
+      v = v & shift();
+    }
+    return v;
+  }
+  function xor() {
+    let v = band();
+    while (peek() === "^") {
+      next();
+      v = v ^ band();
+    }
+    return v;
+  }
+  function expr() {
+    let v = xor();
+    while (peek() === "|") {
+      next();
+      v = v | xor();
+    }
+    return v;
+  }
+  const value = expr();
+  if (i !== tokens.length) throw Error("binary expression");
+  return value;
+}
+const WORD = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+function splitWords(line) {
+  return line
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .split(/[\s_\-.]+/)
+    .filter(Boolean);
+}
+function convertCase(line, style) {
+  const words = splitWords(line);
+  const key = style || "camel";
+  if (key === "camel")
+    return words.map((w, i) => (i ? WORD(w) : w.toLowerCase())).join("");
+  if (key === "pascal") return words.map(WORD).join("");
+  if (key === "snake")
+    return words.map((w) => w.toLowerCase()).join("_");
+  if (key === "kebab")
+    return words.map((w) => w.toLowerCase()).join("-");
+  if (key === "constant")
+    return words.map((w) => w.toUpperCase()).join("_");
+  if (key === "title") return words.map(WORD).join(" ");
+  if (key === "sentence") {
+    const s = words.join(" ").toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  if (key === "lower") return line.toLowerCase();
+  if (key === "upper") return line.toUpperCase();
+  return line;
+}
+function lineDiff(a, b) {
+  const A = a.split(/\r?\n/),
+    B = b.split(/\r?\n/);
+  if (A.length * B.length > 4000000) throw Error("too many lines");
+  const n = A.length,
+    m = B.length,
+    width = m + 1;
+  const table = new Uint32Array((n + 1) * width);
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      table[i * width + j] =
+        A[i] === B[j]
+          ? table[(i + 1) * width + j + 1] + 1
+          : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
+  const out = [];
+  let i = 0,
+    j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) {
+      out.push("  " + A[i]);
+      i++;
+      j++;
+    } else if (table[(i + 1) * width + j] >= table[i * width + j + 1])
+      out.push("- " + A[i++]);
+    else out.push("+ " + B[j++]);
+  }
+  while (i < n) out.push("- " + A[i++]);
+  while (j < m) out.push("+ " + B[j++]);
+  return out.join("\n");
+}
+const LOREM =
+  "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(
+    " ",
+  );
+function loremText(count) {
+  let seed = 20240607;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const pick = () => LOREM[Math.floor(rnd() * LOREM.length)];
+  const paragraphs = [];
+  for (let p = 0; p < count; p++) {
+    const sentences = [];
+    const total = 4 + Math.floor(rnd() * 3);
+    for (let k = 0; k < total; k++) {
+      const length = 8 + Math.floor(rnd() * 7);
+      const ws = Array.from({ length }, pick);
+      if (p === 0 && k === 0)
+        ws.splice(0, 5, "lorem", "ipsum", "dolor", "sit", "amet");
+      ws[0] = ws[0].charAt(0).toUpperCase() + ws[0].slice(1);
+      sentences.push(ws.join(" ") + ".");
+    }
+    paragraphs.push(sentences.join(" "));
+  }
+  return paragraphs.join("\n\n");
+}
+function sortLines(s, mode) {
+  const lines = s.split(/\r?\n/);
+  const rows = lines.filter((line) => line.trim());
+  const blanks = lines.length - rows.length;
+  const numeric = (line) => {
+    const v = parseFloat(line);
+    return Number.isFinite(v) ? v : 0;
+  };
+  const order = {
+    asc: (a, b) => a.localeCompare(b),
+    desc: (a, b) => b.localeCompare(a),
+    numeric: (a, b) => numeric(a) - numeric(b),
+    length: (a, b) => a.length - b.length,
+  }[mode || "asc"];
+  if (!order) throw Error("order");
+  rows.sort(order);
+  return [...rows, ...Array(blanks).fill("")].join("\n");
+}
+function pxConvert(src, toRem, base) {
+  if (!(base > 0)) throw Error("base");
+  const round = (n) => String(Math.round(n * 10000) / 10000);
+  const unit = toRem ? "rem" : "px";
+  if (!/(px|rem)\b/i.test(src)) {
+    const v = Number(src.trim());
+    if (!Number.isFinite(v)) throw Error("number");
+    return round(toRem ? v / base : v * base) + unit;
+  }
+  return src.replace(/(\d*\.?\d+)\s*(px|rem)\b/gi, (_, num, u) => {
+    const v = parseFloat(num);
+    const px = u.toLowerCase() === "px" ? v : v * base;
+    return round(toRem ? px / base : px) + unit;
+  });
+}
+function gradientCSS(src) {
+  const lines = src
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length < 2) throw Error("type and stops");
+  const m = lines[0].match(/^(linear|radial|conic)(?:\s+(.*))?$/i);
+  if (!m) throw Error("linear, radial or conic");
+  const kind = m[1].toLowerCase(),
+    direction = (m[2] || "").trim();
+  const stops = lines.slice(1).join(", ").trim();
+  if (!stops) throw Error("stops");
+  return (
+    "background: " +
+    kind +
+    "-gradient(" +
+    (direction ? direction + ", " : "") +
+    stops +
+    ");"
+  );
+}
+function shadowCSS(src) {
+  const layers = src
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (!layers.length) throw Error("shadow");
+  for (const layer of layers)
+    if (layer.split(/\s+/).length < 3) throw Error("offset, blur, colour");
+  return "box-shadow: " + layers.join(", ") + ";";
+}
+function asciiTable(src) {
+  let from = 0,
+    to = 127;
+  const filter = src.trim();
+  if (filter) {
+    const m = filter.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m) {
+      from = +m[1];
+      to = +m[2];
+    } else if (/^\d+$/.test(filter)) from = to = +filter;
+    else throw Error("range");
+    if (from < 0 || to > 127 || to < from) throw Error("0-127");
+  }
+  const rows = ["dec  hex  oct  bin       char"];
+  for (let i = from; i <= to; i++) {
+    const ch = i < 32 || i === 127 ? "" : String.fromCharCode(i);
+    rows.push(
+      String(i).padStart(3) +
+        "  0x" +
+        i.toString(16).toUpperCase().padStart(2, "0") +
+        "  " +
+        i.toString(8).padStart(3, "0") +
+        "  " +
+        i.toString(2).padStart(8, "0") +
+        "  " +
+        ch,
+    );
+  }
+  return rows.join("\n");
+}
+const HTTP_CODES = [
+  [100, "Continue", "The request headers were received; the client should continue."],
+  [101, "Switching Protocols", "The server is switching to a protocol requested by the client."],
+  [102, "Processing", "A long-running request is still being processed."],
+  [103, "Early Hints", "The server is sending preliminary headers before the final response."],
+  [200, "OK", "The request succeeded and the response carries the result."],
+  [201, "Created", "A new resource was created and its location is in the response."],
+  [202, "Accepted", "The request was accepted but processing is not finished."],
+  [203, "Non-Authoritative Information", "The response is from a proxy rather than the origin."],
+  [204, "No Content", "The request succeeded and there is no response body."],
+  [205, "Reset Content", "The client should reset the form or view that sent the request."],
+  [206, "Partial Content", "The response contains part of a resource, as asked by a range request."],
+  [207, "Multi-Status", "Several status values are reported inside the body."],
+  [208, "Already Reported", "Members of a WebDAV collection were already reported."],
+  [226, "IM Used", "The response is an instance of a resource after applying changes."],
+  [300, "Multiple Choices", "More than one possible response is available."],
+  [301, "Moved Permanently", "The resource moved; update links and bookmarks."],
+  [302, "Found", "The resource is temporarily at another URL."],
+  [303, "See Other", "Follow the Location header with a GET request."],
+  [304, "Not Modified", "The cached copy is still valid."],
+  [307, "Temporary Redirect", "Temporary redirect that keeps the request method."],
+  [308, "Permanent Redirect", "Permanent redirect that keeps the request method."],
+  [400, "Bad Request", "The server cannot process the request because of client input."],
+  [401, "Unauthorized", "Authentication is missing or invalid."],
+  [402, "Payment Required", "Payment is needed to use the resource."],
+  [403, "Forbidden", "The server understood the request and refuses it."],
+  [404, "Not Found", "No resource matches the requested URL."],
+  [405, "Method Not Allowed", "The method is not supported for this URL."],
+  [406, "Not Acceptable", "No response format satisfies the Accept header."],
+  [407, "Proxy Authentication Required", "The client must authenticate with the proxy first."],
+  [408, "Request Timeout", "The client did not finish sending the request in time."],
+  [409, "Conflict", "The request conflicts with the current state of the resource."],
+  [410, "Gone", "The resource is no longer available and will not return."],
+  [411, "Length Required", "The server requires a Content-Length header."],
+  [412, "Precondition Failed", "A condition in the request headers was not met."],
+  [413, "Payload Too Large", "The request body is larger than the server accepts."],
+  [414, "URI Too Long", "The requested URL is longer than the server accepts."],
+  [415, "Unsupported Media Type", "The body format is not supported."],
+  [416, "Range Not Satisfiable", "The requested byte range cannot be served."],
+  [417, "Expectation Failed", "The Expect header could not be satisfied."],
+  [418, "I'm a teapot", "A whimsical code from the April Fools spec."],
+  [422, "Unprocessable Content", "The request is well formed but the details are invalid."],
+  [425, "Too Early", "The server will not replay a request that may be repeated."],
+  [426, "Upgrade Required", "The client should switch to a newer protocol."],
+  [428, "Precondition Required", "The server wants a conditional request."],
+  [429, "Too Many Requests", "Rate limit exceeded; see Retry-After."],
+  [431, "Request Header Fields Too Large", "One or more headers are too large."],
+  [451, "Unavailable For Legal Reasons", "The resource is blocked for legal reasons."],
+  [500, "Internal Server Error", "An unexpected condition on the server."],
+  [501, "Not Implemented", "The server does not support the requested feature."],
+  [502, "Bad Gateway", "An upstream server returned an invalid response."],
+  [503, "Service Unavailable", "The server is overloaded or temporarily down."],
+  [504, "Gateway Timeout", "An upstream server did not respond in time."],
+  [505, "HTTP Version Not Supported", "The request used an unsupported HTTP version."],
+  [507, "Insufficient Storage", "The server lacks space to store the request."],
+  [508, "Loop Detected", "Processing stopped because a loop was detected."],
+  [510, "Not Extended", "The server requires further extensions to the request."],
+  [511, "Network Authentication Required", "The client must authenticate to get network access."],
+];
+function httpStatus(src) {
+  const q = src.trim().toLowerCase();
+  const rows = HTTP_CODES.filter(([code, name, note]) => {
+    if (!q) return true;
+    return (
+      String(code).startsWith(q) ||
+      name.toLowerCase().includes(q) ||
+      note.toLowerCase().includes(q)
+    );
+  });
+  if (!rows.length) throw Error("no match");
+  return rows
+    .map(([code, name, note]) => code + " " + name + " — " + note)
+    .join("\n");
+}
+function ipToInt(s) {
+  const parts = s.split(".");
+  if (
+    parts.length !== 4 ||
+    parts.some((p) => !/^\d{1,3}$/.test(p) || +p > 255)
+  )
+    throw Error("IPv4");
+  return parts.reduce((acc, p) => acc * 256 + +p, 0) >>> 0;
+}
+const intToIp = (n) =>
+  [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+function subnetParts(src) {
+  const [addr, prefixText, ...rest] = src.trim().split("/");
+  if (rest.length || prefixText === undefined || !/^\d{1,2}$/.test(prefixText))
+    throw Error("address/prefix");
+  const prefix = +prefixText;
+  if (prefix > 32) throw Error("0-32");
+  const ip = ipToInt(addr.trim());
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  const wildcard = (~mask) >>> 0;
+  const network = (ip & mask) >>> 0;
+  const broadcast = (network | wildcard) >>> 0;
+  return { ip, prefix, mask, wildcard, network, broadcast };
+}
+function subnetText(src) {
+  const { ip, prefix, mask, wildcard, network, broadcast } = subnetParts(src);
+  const total = prefix === 0 ? 2 ** 32 : 2 ** (32 - prefix);
+  const usable = prefix >= 31 ? 0 : total - 2;
+  const cls =
+    ip < 0x80000000
+      ? "A"
+      : ip < 0xc0000000
+        ? "B"
+        : ip < 0xe0000000
+          ? "C"
+          : ip < 0xf0000000
+            ? "D"
+            : "E";
+  return [
+    "CIDR: " + intToIp(ip) + "/" + prefix,
+    "Network: " + intToIp(network) + "/" + prefix,
+    "Netmask: " + intToIp(mask),
+    "Wildcard: " + intToIp(wildcard),
+    "Broadcast: " + intToIp(broadcast),
+    usable
+      ? "Usable hosts: " +
+        intToIp(network + 1) +
+        " – " +
+        intToIp(broadcast - 1) +
+        " (" +
+        usable +
+        ")"
+      : "Usable hosts: 0",
+    "Class: " + cls,
+  ].join("\n");
+}
+function cidrText(src) {
+  const lines = src
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (!lines.length) throw Error("192.168.1.0/24");
+  return lines
+    .map((line) => {
+      const { prefix, network, broadcast } = subnetParts(line);
+      const count = prefix === 0 ? 2 ** 32 : 2 ** (32 - prefix);
+      return (
+        intToIp(network) +
+        "/" +
+        prefix +
+        " → " +
+        intToIp(network) +
+        " – " +
+        intToIp(broadcast) +
+        " (" +
+        count +
+        " addresses)"
+      );
+    })
+    .join("\n");
+}
+function chmodText(src) {
+  let s = src.trim();
+  if (!/^[0-7]{3,4}$/.test(s)) throw Error("000 to 7777");
+  if (s.length === 3) s = "0" + s;
+  const names = ["owner", "group", "others"];
+  let symbolic = "";
+  for (let i = 0; i < 3; i++) {
+    const special = (+s[0] >> (2 - i)) & 1;
+    const d = +s[i + 1];
+    const r = d & 4 ? "r" : "-";
+    const w = d & 2 ? "w" : "-";
+    let x = d & 1 ? "x" : "-";
+    if (special)
+      x = x === "x" ? (i === 2 ? "t" : "s") : i === 2 ? "T" : "S";
+    symbolic += r + w + x;
+  }
+  const lines = ["Octal: " + s, "Symbolic: " + symbolic];
+  for (let i = 0; i < 3; i++) {
+    const d = +s[i + 1];
+    const list = ["read", "write", "execute"].filter((_, k) => d & (4 >> k));
+    lines.push(names[i] + ": " + d + " (" + (list.join(", ") || "none") + ")");
+  }
+  const flags = [];
+  if (+s[0] & 4) flags.push("setuid");
+  if (+s[0] & 2) flags.push("setgid");
+  if (+s[0] & 1) flags.push("sticky");
+  if (flags.length) lines.push("Special: " + flags.join(", "));
+  return lines.join("\n");
+}
 async function table(id, x) {
   const list = Array.isArray(x) ? x : [x];
   if (!list.length || list.some((item) => type(item) !== "object"))
@@ -395,6 +873,61 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         status: response.status,
       });
     }
+    case "binary-translator": {
+      const clean = s.replace(/\s+/g, "");
+      return /^[01]+$/.test(clean) && clean.length % 8 === 0
+        ? bitsToText(clean)
+        : textToBits(s);
+    }
+    case "binary-to-decimal":
+      return radixText(radixValue(s, 2), 10);
+    case "decimal-to-binary":
+      return radixText(radixValue(s, 10), 2);
+    case "hex-to-decimal":
+      return radixText(radixValue(s, 16), 10);
+    case "decimal-to-hex":
+      return radixText(radixValue(s, 10), 16);
+    case "hex-to-binary":
+      return radixText(radixValue(s, 16), 2);
+    case "octal-to-decimal":
+      return radixText(radixValue(s, 8), 10);
+    case "binary-to-text":
+      return bitsToText(s);
+    case "text-to-binary":
+      return textToBits(s);
+    case "binary-calculator": {
+      const value = binaryValue(s);
+      return (
+        "binary   " + radixText(value, 2) + "\ndecimal  " + value.toString()
+      );
+    }
+    case "case-converter":
+      return s
+        .split(/\r?\n/)
+        .map((line) => convertCase(line, o.mode))
+        .join("\n");
+    case "diff-checker":
+      return lineDiff(s, o.extra || "");
+    case "lorem-ipsum-generator":
+      return loremText(Math.min(20, Math.max(1, Math.trunc(n) || 3)));
+    case "sort-text":
+      return sortLines(s, o.mode && o.mode !== "auto" ? o.mode : "asc");
+    case "px-to-rem":
+      return pxConvert(s, o.mode !== "rem", +o.n || 16);
+    case "css-gradient-generator":
+      return gradientCSS(s);
+    case "box-shadow-generator":
+      return shadowCSS(s);
+    case "ascii-table":
+      return asciiTable(s);
+    case "http-status-codes":
+      return httpStatus(s);
+    case "chmod-calculator":
+      return chmodText(s);
+    case "subnet-calculator":
+      return subnetText(s);
+    case "cidr-calculator":
+      return cidrText(s);
     default:
       throw Error(id);
   }

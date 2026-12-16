@@ -34,14 +34,14 @@ SELECT COUNT(*) FROM xxf_keywords;
 
 ## 短链接与图床
 
-默认上线 42 款工具。短链按顺序写入 5 个 D1 库。图床内容保留在目录数据中，未绑定 R2 时隐藏工具页、上传接口、图片链接、全站入口和地图记录。
+默认保留 64 款已发布工具，主入口展示其中 20 款 JSON 与 JWT 工具。短链按顺序写入 5 个 D1 库。图床内容保留在目录数据中，未绑定 R2 时隐藏工具页、上传接口、图片链接、全站入口和地图记录。
 
 - 短链先写原库 `DB`，再按绑定编号从 `LINKS_2` 写到 `LINKS_5`。新增库只存短链相关数据，首次使用时自动建表。原库仍负责站点目录和密钥。原有 10 位短码指向原库，11 位短码的首位是库号。上线后请勿交换绑定次序或删除旧库。
 - 写入前读取 D1 返回的 `meta.size_after`，达到 `LINK_DB_LIMIT_BYTES`（默认 475,000,000 字节）或遇到明确的单库已满错误时尝试下一库。阈值给目录和配额留出空间，并发写入可能略超阈值。五库都达到阈值时暂停创建，旧链接仍可读取。账户级存储或读写配额耗尽时切库无效，详见 [D1 限制](https://developers.cloudflare.com/d1/platform/limits/)。
 - 新短链先在 `LINKS_5.share_usage` 通过同一个 D1 事务核对并预留每日额度，合并原库当天的历史用量，写入目标失败时释放预留。两库间没有分布式事务，若进程意外中断，未释放的额度在次日失效。定时任务只清理过期额度。第 5 库需保持可写。
 - 原网址和用于跳转的规范化网址分别最多 20,000 个 UTF-8 字节，超限时接口返回 413。中文路径等会转换为百分号编码。目标站或中间代理可能有更低的长度上限。
 
-需要恢复图床时，在同一 Cloudflare 账户启用 R2，先创建私有桶 `tools-images`，再将下方字段加到 `wrangler.jsonc` 顶层并部署。绑定生效后会自动显示第 43 款工具。无需迁移 D1。
+需要恢复图床时，在同一 Cloudflare 账户启用 R2，先创建私有桶 `tools-images`，再将下方字段加到 `wrangler.jsonc` 顶层并部署。绑定生效后会自动显示第 65 款工具。无需迁移 D1。
 
 ```json
 "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "tools-images" }]
@@ -61,7 +61,7 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 
 ## 内容与搜索
 
-- 每个语言版本默认包括 42 个工具、31 篇指南及首页、工具目录、指南目录、更新、开发计划、关于共 79 页，另有 6 篇仅英文的 JWT 专题，三语共 243 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
+- 每个语言版本默认包括 64 个工具、31 篇指南及首页、工具目录、指南目录、更新、开发计划、关于共 101 页，另有 6 篇仅英文的 JWT 专题，三语共 309 页。英语使用根路径。跨语言链接、canonical、JSON-LD 和 sitemap 自动生成。
 - `src/tools.txt` 和 `src/guides.txt` 存放三语内容，字段使用竖线分隔。构建会生成 `generated/keywords.csv`，包含关键词和着陆页映射。9 个种子词附有用户提供的预估搜索量和 CPC。5 个 JSON 词额外导出参考站的流量估算（reference_traffic），缺失的指标留空。这些估算与本站 GSC 点击量分开统计。
 - 生产环境的 `SITE_ORIGIN` 为 `https://binorytools.com`。规范网址、语言切换元数据、站点地图和公开分享链接使用该主域名。本地回环地址保留当前端口。向 Google Search Console 提交正式域名的站点地图，收录由搜索引擎决定。
 
@@ -72,7 +72,7 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 | 子地图示例 | 内容 | 每种语言的网址数 |
 | --- | --- | ---: |
 | `/sitemap-en-pages.xml` | 首页、工具和指南目录、关于、更新、开发计划 | 6 |
-| `/sitemap-en-tools.xml` | 工具详情 | 42（启用图床后 43） |
+| `/sitemap-en-tools.xml` | 工具详情 | 64（启用图床后 65） |
 | `/sitemap-en-guides.xml` | 指南正文 | 37（中文和日文各 31） |
 
 子地图按语言和类型从对应目录生成。用户短链、图片直链、接口以及带参数的搜索结果不参与生成。切换域名后检查 robots.txt、索引、子地图和页面 canonical 的主机名是否一致。

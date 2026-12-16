@@ -110,12 +110,6 @@ export const planned = [
         "キャンペーン用のリンクを作成。",
       ],
       [
-        "Diff Checker",
-        "Compare plain text and code side by side.",
-        "并排比较普通文本和代码。",
-        "テキストやコードを並べて比較。",
-      ],
-      [
         "XML Formatter & Validator",
         "Indent XML and find syntax errors.",
         "格式化 XML 并定位语法错误。",

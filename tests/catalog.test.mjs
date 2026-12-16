@@ -67,7 +67,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const root = origin + (lang === "en" ? "" : "/" + lang);
     for (const [kind, n] of Object.entries({
       pages: 6,
-      tools: 43,
+      tools: 65,
       guides: lang === "en" ? 37 : 31,
     })) {
       const map = origin + `/sitemap-${lang}-${kind}.xml`;
@@ -95,8 +95,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   }
   assert.equal((await fetch("/sitemap-fr-tools.xml")).status, 404);
   assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
-  assert.equal(urls.length, 246);
-  assert.equal(new Set(urls).size, 246);
+  assert.equal(urls.length, 312);
+  assert.equal(new Set(urls).size, 312);
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -331,8 +331,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.ok(urls.includes(origin + href), href);
     }
   }
-  assert.equal(intros.size, 129);
-  assert.equal(questions.size, 258);
+  assert.equal(intros.size, 195);
+  assert.equal(questions.size, 390);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -365,7 +365,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const xml = await (
       await withoutImages("/sitemap-" + lang + "-tools.xml")
     ).text();
-    assert.equal(parser.parse(xml).urlset.url.length, 42);
+    assert.equal(parser.parse(xml).urlset.url.length, 64);
     assert.doesNotMatch(xml, /image-hosting|workers\.dev/);
     for (const path of [
       "/",
