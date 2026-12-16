@@ -79,9 +79,6 @@ function render(origin, lang, path, rows) {
   const root = prefix(lang);
   const tools = rows.filter((r) => r.kind === "tools"),
     guides = rows.filter((r) => r.kind === "guides");
-  const jsonTools = tools.filter(
-    (r) => r.slug.includes("json") || r.slug.startsWith("jwt-"),
-  );
   const item = rows.find((r) => r.path === path),
     home = path === "/";
   const groups = {
@@ -94,7 +91,7 @@ function render(origin, lang, path, rows) {
     video: l("Video", "视频", "動画"),
   };
   const nav = {
-    "/tools/": l("JSON tools", "JSON 工具", "JSON ツール"),
+    "/tools/": l("Tools", "工具", "ツール"),
     "/guides/": l("Guides", "指南", "ガイド"),
     "/roadmap/": l("Roadmap", "开发计划", "開発予定"),
     "/updates/": l("Updates", "更新", "更新情報"),
@@ -262,12 +259,12 @@ function render(origin, lang, path, rows) {
     video: "Video",
   };
   const allTools = l(
-    `All ${jsonTools.length} JSON tools`,
-    `全部 ${jsonTools.length} 款 JSON 工具`,
-    `全 ${jsonTools.length} JSON ツール`,
+    `All ${tools.length} tools`,
+    `全部 ${tools.length} 款工具`,
+    `全 ${tools.length} ツール`,
   );
   const toolGroup = (key) => {
-    const rows = jsonTools.filter((r) => r.category === key);
+    const rows = tools.filter((r) => r.category === key);
     if (!rows.length) return "";
     const heading = `<span class="tile ${colors[key]}">${icon(groupIcons[key], 17)}</span>${groups[key]}<small>${rows.length}</small>`;
     return `<div class="nav-group">
@@ -281,7 +278,12 @@ function render(origin, lang, path, rows) {
         .join("")}</div>
     </div>`;
   };
-  const columns = [["json"], ["encoding"], ["frontend"], ["data"]];
+  const columns = [
+    ["json"],
+    ["encoding", "video"],
+    ["frontend"],
+    ["data", "image"],
+  ];
   const directoryLink = `<a class="menu-all" href="${root}/tools/">${icon("LayoutGrid", 17)}${allTools}${icon("ArrowRight", 16)}</a>`;
   const menu = columns
     .map((keys, i) => {
@@ -477,9 +479,44 @@ function render(origin, lang, path, rows) {
   const upcoming = `<a class="plan-link" href="${root}/roadmap/">${icon("ListTree", 18)}${l("See upcoming tools", "查看待开发工具", "開発予定のツールを見る")}${icon("ArrowRight", 16)}</a>`;
   let body = "";
   if (home) {
-    const shortcuts = jsonTools
-      .filter((r) => r.slug !== jsonId)
-      .map((r) => r.slug);
+    const shortcuts = [
+      ...services,
+      urlId,
+      "json-viewer",
+      "regex-tester",
+      "base64-encoder-decoder",
+      "qr-code-generator",
+      "jwt-decoder",
+      "timestamp-converter",
+      "json-validator",
+      "json-minifier",
+      "json-diff",
+      "json-escape-unescape",
+      "json-to-typescript",
+      "json-to-json-schema",
+      "json-to-zod",
+      "json-key-sorter",
+      "json-to-csv",
+      "csv-to-json",
+      "json-to-yaml",
+      "yaml-to-json",
+      "json-to-xml",
+      "xml-to-json",
+      "json-to-html-table",
+      "json-to-markdown-table",
+      "url-parser",
+      "url-query-builder",
+      "redirect-checker",
+      "base64url",
+      "uuid-generator",
+      "sha256-generator",
+      "word-counter",
+      "duplicate-line-remover",
+      "qr-code-decoder",
+      "image-compressor",
+      "m3u8-player",
+      "video-to-m3u8",
+    ].slice(0, 36);
     const guideIds = [
       "json-formatter-online-nested-arrays",
       "json-formatter-and-validator-errors",
@@ -495,11 +532,11 @@ function render(origin, lang, path, rows) {
       <p>${l("Paste JSON or drop a file to format, validate, minify or explore it as a tree.", "粘贴 JSON 或拖入文件，实时格式化、校验、压缩或查看 JSON 树。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮やツリー表示ができます。")}</p></div>
       <form class="search" role="search" action="${root}/tools/">
         <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
-        <input type="search" id="home-search" name="q" placeholder="${l(`Search JSON tools…`, `搜索 JSON 工具…`, `JSON ツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
+        <input type="search" id="home-search" name="q" placeholder="${l(`Search ${tools.length} tools…`, `搜索 ${tools.length} 款工具…`, `${tools.length} のツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
       </form>
     </div>
     ${homeEditor(l, icon)}
-    ${rowTitle(l("JSON tools", "JSON 工具", "JSON ツール"), "/tools/", allTools)}
+    ${rowTitle(l("Tools", "工具", "ツール"), "/tools/", allTools)}
     ${guideList(shortcuts.map(findTool))}
     ${rowTitle(formatterLabel, "/guides/", l("All guides", "全部指南", "すべてのガイド"))}
     ${guideList(guideIds.map((id) => guides.find((g) => g.slug === id)).filter(Boolean))}
@@ -533,10 +570,9 @@ function render(origin, lang, path, rows) {
 <div class="views">${["LayoutGrid", "List"].map((id, i) => `<button aria-label="${i ? l("List", "列表", "リスト") : l("Grid", "网格", "グリッド")}" data-view="${i ? "list" : "grid"}" aria-pressed="${!i}">${icon(id, 18)}</button>`).join("")}</div></div>
 <div id="directory"  data-results="${l("Search results", "搜索结果", "検索結果")}" data-all="${groups.all}">
 <h2 aria-live="polite" id="heading"><span>${groups.all} (${tools.length})</span></h2>
-${grid(jsonTools)}
+${grid(tools)}
 <div hidden id="empty"><p>${l("No tools here yet. Try a different filter or use the star to save a tool.", "暂无工具。可切换筛选条件，或点击星标收藏工具。", "条件を変えるか、星を押してツールを保存してください。")}</p><button class="primary" id="reset">${l("Reset filters", "重置筛选", "絞り込みを解除")}</button></div></div>
 ${upcoming}
-<details class="legacy-tools"><summary>${l("Other existing tools", "其它历史工具", "その他の既存ツール")}</summary><p>${l("These earlier tools remain available at their original addresses.", "早期工具仍可通过原地址访问。", "既存のツールは元の URL から利用できます。")}</p>${grid(tools.filter((r) => !jsonTools.includes(r)))}</details>
 `;
   } else if (item?.kind === "tools") {
     const sharing = services.includes(item.slug);

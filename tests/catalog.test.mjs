@@ -124,7 +124,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const locale = new URL(url).pathname.match(/^\/(zh|ja)\//)?.[1] || "en";
     const prefix = locale === "en" ? "" : "/" + locale;
     const navigation = html.match(/<nav>(.*?)<\/nav>/s)[1];
-    assert.equal(navigation.match(/class="nav-group"/g)?.length, 4, url);
+    assert.equal(navigation.match(/class="nav-group"/g)?.length, 6, url);
     const destinations = [
       ...navigation.matchAll(/href="([^"#]*\/tools\/[\w-]+\/)"/g),
     ].map((m) => origin + m[1]);
@@ -132,11 +132,15 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       (u) =>
         u.startsWith(origin + prefix + "/tools/") && !u.endsWith("/tools/"),
     );
-    assert.deepEqual(
-      destinations.sort(),
-      toolPages.filter((u) => u.includes("json") || u.includes("jwt")).sort(),
-      url,
-    );
+    assert.deepEqual(destinations.sort(), toolPages.sort(), url);
+    if (url === origin + prefix + "/tools/") {
+      const directory = html.match(/<div id="directory"(.*?)id="empty"/s)[1];
+      const listed = [
+        ...directory.matchAll(/<article class="tool"[^>]*><a href="([^"]+)"/g),
+      ].map((m) => origin + m[1]);
+      assert.deepEqual(listed.sort(), toolPages.sort());
+      assert.doesNotMatch(html, /class="legacy-tools"/);
+    }
     for (const [, href] of footer.matchAll(/<a href="(\/[^"]+)"/g)) {
       if (href !== "/sitemap.xml")
         assert.equal(href.match(/^\/(zh|ja)\//)?.[1] || "en", locale, url);
@@ -200,8 +204,18 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const services = ["url-shortener", "image-hosting"].map(
         (id) => prefix + "/tools/" + id + "/",
       );
-      assert.equal(hrefs.length, 24);
-      assert.ok(hrefs.every((p) => p.includes("json") || p.includes("jwt")));
+      assert.equal(hrefs.length, 36);
+      for (const id of [
+        "json-viewer",
+        "url-encoder-decoder",
+        "qr-code-generator",
+        "image-compressor",
+        "m3u8-player",
+        "word-counter",
+      ]) {
+        assert.ok(hrefs.includes(prefix + "/tools/" + id + "/"));
+      }
+      assert.ok(services.every((href) => hrefs.includes(href)));
       assert.ok(html.includes(`property="og:title" content="${title}"`));
       assert.ok(html.includes(`name="twitter:title" content="${title}"`));
       assert.equal(new Set(hrefs).size, hrefs.length);
@@ -388,10 +402,12 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
       if (path === "/") {
         const nav = html.match(/<nav>(.*?)<\/nav>/s)[1];
-        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 25);
+        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 118);
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
-        assert.equal(shortcuts.match(/<a href=/g)?.length, 24);
-        assert.ok(shortcuts.startsWith(`<a href="${root}/tools/json-viewer/"`));
+        assert.equal(shortcuts.match(/<a href=/g)?.length, 36);
+        assert.ok(
+          shortcuts.startsWith(`<a href="${root}/tools/url-shortener/"`),
+        );
         assert.ok(html.includes("JSONPath"));
         const summary = html.match(
           /<meta name="description" content="([^"]+)"/,

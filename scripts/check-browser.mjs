@@ -259,7 +259,7 @@ async function checkToolMenu() {
   const menu = p.locator("#tool-menu");
   await p.hover(".tool-nav > a");
   await menu.waitFor({ state: "visible" });
-  assert.equal(await menu.locator(".category-link").count(), 4);
+  assert.equal(await menu.locator(".category-link").count(), 6);
   await p.hover(".brand");
   await menu.waitFor({ state: "hidden" });
   await p.press("#browse-tools", "ArrowDown");
@@ -271,7 +271,8 @@ async function checkToolMenu() {
   await p.hover(".tool-nav > a");
   await menu.locator('a[href="/tools/#data"]').click();
   await p.waitForSelector('[data-filter="data"][aria-pressed="true"]');
-  assert.equal(await p.locator("#directory .tool:visible").count(), 6);
+  const dataCount = await menu.locator("#nav-data a").count();
+  assert.equal(await p.locator("#directory .tool:visible").count(), dataCount);
   const phone = await browser.newPage({
     viewport: { width: 375, height: 740 },
     hasTouch: true,
@@ -329,12 +330,13 @@ try {
     originalOrder,
   );
   await p.fill("#query", "jwt");
-  assert.equal(await p.locator(".tool:visible").count(), 2);
+  assert.equal(await p.locator(".tool:visible").count(), 3);
   await p.click(".tool:visible .star >> nth=0");
   await p.click("#favorites");
   assert.equal(await p.locator(".tool:visible").count(), 1);
   await p.click("[data-filter=data]");
-  assert.equal(await p.locator("#directory .tool:visible").count(), 6);
+  const dataCount = await p.locator("#nav-data a").count();
+  assert.equal(await p.locator("#directory .tool:visible").count(), dataCount);
   await p.click("summary");
   await p.click(".language [lang=zh-Hans]");
   assert.equal(await p.locator("html").getAttribute("lang"), "zh-Hans");
