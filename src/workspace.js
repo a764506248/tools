@@ -182,6 +182,22 @@ export function setup(el, t, $) {
       "css-formatter-minifier",
     ].includes(id);
   const css = id === "css-formatter-minifier";
+  const extraLabel =
+    id === "json-diff"
+      ? "JSON B"
+      : id === "color-contrast-checker"
+        ? t("Second colour", "第二个颜色", "2番目の色")
+        : id === "hmac-generator" || id === "jwt-generator"
+          ? t("Secret key", "密钥", "秘密鍵")
+          : id === "aes-encryption"
+            ? t("Password", "口令", "パスワード")
+            : id === "bcrypt-generator"
+              ? t("Hash to verify (optional)", "要验证的哈希（可省略）", "照合するハッシュ（任意）")
+              : id === "jsonpath-tester"
+                ? "JSONPath"
+                : id === "video-trimmer"
+                  ? t("Start and end (00:00:00 00:00:03)", "开始和结束时间（00:00:00 00:00:03）", "開始と終了（00:00:00 00:00:03）")
+                  : t("Text B", "第二段文本", "2番目のテキスト");
   const button = (key, label) =>
     '<button id="' + key + '">' + label + "</button>";
   const option = (k, label) =>
@@ -355,7 +371,7 @@ export function setup(el, t, $) {
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
  ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
- ${hasExtra ? '<textarea id="extra" aria-label="' + (id === "json-diff" ? "JSON B" : id === "color-contrast-checker" ? t("Second colour", "第二个颜色", "2番目の色") : id === "hmac-generator" || id === "jwt-generator" ? t("Secret key", "密钥", "秘密鍵") : id === "aes-encryption" ? t("Password", "口令", "パスワード") : id === "bcrypt-generator" ? t("Hash to verify (optional)", "要验证的哈希（可省略）", "照合するハッシュ（任意）") : id === "jsonpath-tester" ? "JSONPath" : id === "video-trimmer" ? t("Start and end (00:00:00 00:00:03)", "开始和结束时间（00:00:00 00:00:03）", "開始と終了（00:00:00 00:00:03）") : t("Text B", "第二段文本", "2番目のテキスト")) + '"></textarea>' : ""}</div>
+ ${hasExtra ? '<div class="bar"><strong>' + extraLabel + '</strong></div><textarea id="extra" aria-label="' + extraLabel + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
