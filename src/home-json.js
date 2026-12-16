@@ -1,3 +1,4 @@
+import { sortSource } from "./json-actions.js";
 import { formatterSamples } from "./formatter-samples.js";
 import { createTree, treeControls } from "./json-tree.js";
 import {
@@ -31,13 +32,14 @@ export function homeEditor(t, icon, id = "json-formatter") {
   const modes = [
     ["format", "Braces", t("Format", "格式化", "整形")],
     ["tree", "ListTree", t("Tree", "树视图", "ツリー")],
+    ["query", "Search", "JSONPath"],
     ["validate", "CircleCheck", t("Validate", "校验", "検証")],
     ["minify", "Minimize", t("Minify", "压缩", "圧縮")],
   ];
   const load = t("Load URL", "从网址导入", "URL 読込");
   const input = t("Input", "输入", "入力");
   const output = t("Output", "输出", "出力");
-  return `<div id="work" class="json-desk" data-tool="${id}" data-mode-active="${initial}">
+  return `<div id="work" class="json-desk no-wrap" data-tool="${id}" data-mode-active="${initial}">
     <div class="desk-tools">
       <div class="desk-modes" role="group" aria-label="${t("Mode", "模式", "モード")}">
         ${modes.map(([id, symbol, label]) => `<button data-mode="${id}" aria-pressed="${id === initial}">${icon(symbol, 17)}${label}</button>`).join("")}
@@ -52,14 +54,31 @@ export function homeEditor(t, icon, id = "json-formatter") {
         <button id="desk-full" aria-label="${t("Full screen", "全屏", "全画面")}" title="${t("Full screen", "全屏", "全画面")}" aria-pressed="false">${icon("Maximize", 16)}${icon("Minimize", 16)}</button>
       </div>
     </div>
+    <div class="desk-utilities">
+      <div class="desk-operations" role="group" aria-label="${t("JSON actions", "JSON 操作", "JSON 操作")}">
+      <button id="json-sort">${icon("ArrowDownAZ", 15)}${t("Sort keys", "排序键名", "キーを並べ替え")}</button>
+      <button id="json-escape">${t("Escape", "转义", "エスケープ")}</button>
+      <button id="json-unescape">${t("Unescape", "反转义", "逆エスケープ")}</button>
+      <button id="json-undo" disabled>${icon("Undo2", 15)}${t("Undo", "撤销", "元に戻す")}</button>
+      </div>
+      <label><input type="checkbox" id="json-wrap">${t("Wrap lines", "自动换行", "折り返し")}</label>
+      <label><input type="checkbox" id="json-unicode">${t("Read Unicode", "显示 Unicode 字符", "Unicode 表示")}</label>
+    </div>
+    <div id="path-controls" hidden>
+      <label for="json-path">JSONPath</label><input id="json-path" value="$.items[*]" spellcheck="false" aria-label="JSONPath" placeholder="$.items[?@.qty > 1]">
+      <button id="path-run">${icon("Search", 15)}${t("Run query", "运行查询", "クエリを実行")}</button>
+      <span>${t("Example", "示例", "例")} <button data-path="$..name">$..name</button> <button data-path="$.items[*]">$.items[*]</button></span>
+      <p>${t("Filter numbers use JavaScript precision. Use strings for large identifiers.", "数值筛选使用 JavaScript 数值精度，大整数 ID 建议使用字符串。", "数値の比較は JavaScript の精度に従います。大きな ID には文字列を使用してください。")}</p>
+    </div>
     <div class="desk-panes">
       <div class="desk-source">
         <div class="bar"><label for="input"><strong>${input}</strong></label>
           <div class="row"><button id="sample">${icon("FileText", 15)}${t("Use sample", "填入示例", "サンプル")}</button>
           <button id="clear">${icon("Trash", 15)}${t("Clear", "清空", "クリア")}</button></div>
         </div>
-        <textarea id="input" aria-label="${input}" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="${t("Paste JSON or drop a file here…", "在这里粘贴 JSON 或拖入文件…", "JSON を貼り付けるかファイルをドロップ…")}">${example}</textarea>
+        <div class="source-code"><pre id="source-lines" aria-hidden="true">1</pre><textarea id="input" aria-label="${input}" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="${t("Paste JSON or drop a file here…", "在这里粘贴 JSON 或拖入文件…", "JSON を貼り付けるかファイルをドロップ…")}">${example}</textarea></div>
       </div>
+      <div class="desk-splitter" role="separator" aria-label="${t("Resize editor panels", "调整编辑区宽度", "パネルの幅を調整")}" aria-orientation="vertical" tabindex="0" aria-valuenow="50" aria-valuemin="25" aria-valuemax="75"></div>
       <div class="desk-result">
         <div class="bar"><strong id="result-heading">${viewer ? t("Tree", "树视图", "ツリー") : output}</strong>
           <div class="row"><button id="copy" disabled>${icon("Copy", 15)}<span>${t("Copy", "复制", "コピー")}</span></button>
@@ -71,6 +90,7 @@ export function homeEditor(t, icon, id = "json-formatter") {
     </div>
     <div class="desk-info">
       <div role="status"><span id="json-state"></span><span id="json-size"></span></div>
+      <button id="json-goto" hidden>${t("Go to error", "跳转到错误", "エラーの位置へ")}</button>
       <button id="repair" hidden>${icon("Wrench", 15)}${t("Remove comments & trailing commas", "移除注释和末尾逗号", "コメントと末尾のカンマを削除")}</button>
       <span class="desk-private">${icon("Lock", 14)}${t("Processed in your browser", "在浏览器本地处理", "ブラウザ内で処理")}</span>
     </div>
@@ -267,7 +287,177 @@ export function setup(el, t, $) {
     correction = null,
     timer,
     copyTimer,
-    revision = 0;
+    revision = 0,
+    queryWorker,
+    queryTimer,
+    errorOffset;
+  const history = [];
+  const getIndent = () =>
+    indent.value === "tab" ? "\t" : " ".repeat(Number(indent.value));
+  const synchronize = () => {
+    const count = Math.min(src.value.split("\n").length, 10000);
+    $("#source-lines").textContent = Array.from(
+      { length: count },
+      (_, i) => i + 1,
+    ).join("\n");
+    $("#source-lines").scrollTop = src.scrollTop;
+  };
+  function remember(text) {
+    if (text === src.value) return;
+    history.push(src.value);
+    if (history.length > 10) history.shift();
+    replace(text);
+    $("#json-undo").disabled = !history.length;
+  }
+  $("#json-undo").onclick = () => {
+    if (history.length) replace(history.pop());
+    $("#json-undo").disabled = !history.length;
+  };
+  const op = (id, transform) =>
+    ($(id).onclick = () => {
+      try {
+        remember(transform(src.value));
+      } catch (e) {
+        state.textContent = e.message;
+        el.dataset.result = "error";
+      }
+    });
+  op("#json-sort", (s) => sortSource(s, getIndent()));
+  op("#json-escape", (s) => JSON.stringify(s));
+  op("#json-unescape", (s) => {
+    const decoded = JSON.parse(s);
+    if (typeof decoded !== "string")
+      throw Error(
+        t(
+          "Input must be a JSON string.",
+          "输入必须是 JSON 字符串。",
+          "JSON 文字列を入力してください。",
+        ),
+      );
+    return decoded;
+  });
+  $("#json-wrap").onchange = () => {
+    el.classList.toggle("no-wrap", !$("#json-wrap").checked);
+    $("#source-lines").hidden = $("#json-wrap").checked;
+  };
+  $("#json-unicode").onchange = () => update();
+  src.addEventListener(
+    "scroll",
+    () => ($("#source-lines").scrollTop = src.scrollTop),
+  );
+  $("#json-goto").onclick = () => {
+    if (Number.isInteger(errorOffset)) {
+      src.focus();
+      src.setSelectionRange(errorOffset, errorOffset + 1);
+      src.scrollTop = Math.max(
+        0,
+        (src.value.slice(0, errorOffset).split("\n").length - 3) *
+          parseFloat(getComputedStyle(src).lineHeight),
+      );
+    }
+  };
+  const split = $(".desk-splitter");
+  const moveSplit = (pct) => {
+    pct = Math.min(75, Math.max(25, pct));
+    el.style.setProperty("--source-share", pct + "%");
+    split.setAttribute("aria-valuenow", Math.round(pct));
+  };
+  split.onkeydown = (e) => {
+    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      moveSplit(
+        e.key === "Home"
+          ? 25
+          : e.key === "End"
+            ? 75
+            : Number(split.getAttribute("aria-valuenow")) +
+              (e.key === "ArrowLeft" ? -5 : 5),
+      );
+    }
+  };
+  split.onpointerdown = (e) => {
+    split.setPointerCapture(e.pointerId);
+    split.onpointermove = (ev) => {
+      const r = $(".desk-panes").getBoundingClientRect();
+      moveSplit(((ev.clientX - r.left) / r.width) * 100);
+    };
+    split.onpointerup = () => (split.onpointermove = null);
+    split.onpointercancel = () => (split.onpointermove = null);
+  };
+  function runQuery() {
+    reset();
+    try {
+      layoutJSON(src.value, "", t, describeError);
+    } catch (e) {
+      state.textContent = e.message;
+      el.dataset.result = "error";
+      return;
+    }
+    if (new TextEncoder().encode(src.value).length > 1024 * 1024) {
+      state.textContent = t(
+        "JSONPath input is limited to 1 MB.",
+        "JSONPath 输入上限为 1 MB。",
+        "JSONPath の入力上限は 1 MB です。",
+      );
+      return;
+    }
+    const current = revision;
+    state.textContent = t("Running query…", "正在查询…", "実行中…");
+    queryWorker = new Worker("/json-query.js", { type: "module" });
+    const finish = () => {
+      clearTimeout(queryTimer);
+      queryWorker?.terminate();
+      queryWorker = null;
+    };
+    queryWorker.onmessage = ({ data }) => {
+      finish();
+      if (current !== revision) return;
+      if (data.error) {
+        state.textContent = data.error;
+        el.dataset.result = "error";
+        return;
+      }
+      value = data.text;
+      highlight(out, value);
+      copy.disabled = download.disabled = false;
+      state.textContent = data.count + " " + t("matches", "个匹配项", "件一致");
+      el.dataset.result = "valid";
+    };
+    queryWorker.onerror = () => {
+      finish();
+      state.textContent = t(
+        "Query failed. Please check the expression.",
+        "查询失败，请检查表达式。",
+        "式を確認してください。",
+      );
+      el.dataset.result = "error";
+    };
+    queryWorker.postMessage({
+      source: src.value,
+      expression: $("#json-path").value,
+    });
+    queryTimer = setTimeout(() => {
+      finish();
+      state.textContent = t(
+        "Query timed out. Narrow the expression.",
+        "查询超时，请缩小查询范围。",
+        "検索範囲を狭めてください。",
+      );
+      el.dataset.result = "error";
+    }, 3000);
+  }
+  $("#path-run").onclick = runQuery;
+  $("#json-path").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      runQuery();
+    }
+  };
+  for (const b of el.querySelectorAll("[data-path]"))
+    b.onclick = () => {
+      $("#json-path").value = b.dataset.path;
+      runQuery();
+    };
   const tree = createTree($, t, (text) => {
     src.value = text;
     update(null, true);
@@ -310,9 +500,14 @@ export function setup(el, t, $) {
       setFull(false);
   });
   function reset() {
+    queryWorker?.terminate();
+    queryWorker = null;
+    clearTimeout(queryTimer);
     clearTimeout(timer);
     clearTimeout(copyTimer);
     revision++;
+    errorOffset = undefined;
+    $("#json-goto").hidden = true;
     copy.querySelector("span").textContent = t("Copy", "复制", "コピー");
     value = "";
     correction = null;
@@ -331,6 +526,10 @@ export function setup(el, t, $) {
             ? "\t"
             : " ".repeat(Number(indent.value));
       value = layoutJSON(src.value, space, t, describeError);
+      if ($("#json-unicode").checked && mode !== "validate" && mode !== "tree")
+        value = value.replace(/"(?:[^"\\]|\\.)*"/g, (token) =>
+          JSON.stringify(JSON.parse(token)),
+        );
       if (mode === "validate") value = valid;
       if (mode === "tree") tree.render(src.value, edited);
       else if (mode === "format") highlight(out, value);
@@ -346,6 +545,8 @@ export function setup(el, t, $) {
       el.dataset.result = "error";
       if (e instanceof SyntaxError) {
         src.setAttribute("aria-invalid", "true");
+        errorOffset = e.offset;
+        $("#json-goto").hidden = !Number.isInteger(errorOffset);
         if (Number.isInteger(e.offset) && document.activeElement !== src)
           src.setSelectionRange(e.offset, e.offset + 1);
       }
@@ -356,6 +557,12 @@ export function setup(el, t, $) {
   }
   function update(event, edited = false) {
     reset();
+    synchronize();
+    if (mode === "query") {
+      if (event) timer = setTimeout(runQuery, 240);
+      else runQuery();
+      return;
+    }
     if (!edited && (event || !src.value)) tree.reset();
     if (!src.value || event?.isComposing) return;
     if (event) timer = setTimeout(render, src.value.length > 50000 ? 200 : 90);
@@ -365,6 +572,7 @@ export function setup(el, t, $) {
     tree.reset();
     src.value = text;
     update();
+    synchronize();
   }
   function changeMode(next) {
     mode = el.dataset.modeActive = next;
@@ -373,6 +581,7 @@ export function setup(el, t, $) {
     indent.disabled = mode === "validate" || mode === "minify";
     out.hidden = mode === "tree";
     $("#tree-view").hidden = !out.hidden;
+    $("#path-controls").hidden = mode !== "query";
     $("#result-heading").textContent = out.hidden
       ? t("Tree", "树视图", "ツリー")
       : out.getAttribute("aria-label");
@@ -392,11 +601,11 @@ export function setup(el, t, $) {
   indent.onchange = () => update();
   $("#sample").onclick = () => replace(example);
   $("#clear").onclick = () => {
-    replace("");
+    remember("");
     src.focus();
   };
   fix.onclick = () => {
-    if (correction !== null) replace(correction);
+    if (correction !== null) remember(correction);
   };
   copy.onclick = async () => {
     const current = revision;
@@ -547,6 +756,7 @@ export function setup(el, t, $) {
       pending = null;
     }
   };
-  changeMode(mode);
+  const hashMode = location.hash.match(/^#mode=(tree|query|format)$/)?.[1];
+  changeMode(hashMode || mode);
   el.dataset.ready = "true";
 }

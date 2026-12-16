@@ -7,7 +7,7 @@ import qr from "qrcode";
 import jsQR from "jsqr";
 import sharp from "sharp";
 const browser = await chromium.launch({ channel: "chrome" });
-const url = "http://localhost:8787";
+const url = process.env.TEST_ORIGIN || "http://localhost:8787";
 const p = await browser.newPage();
 const errors = [];
 p.setDefaultTimeout(5500);
@@ -259,7 +259,7 @@ async function checkToolMenu() {
   const menu = p.locator("#tool-menu");
   await p.hover(".tool-nav > a");
   await menu.waitFor({ state: "visible" });
-  assert.equal(await menu.locator(".category-link").count(), 6);
+  assert.equal(await menu.locator(".category-link").count(), 4);
   await p.hover(".brand");
   await menu.waitFor({ state: "hidden" });
   await p.press("#browse-tools", "ArrowDown");
@@ -269,9 +269,9 @@ async function checkToolMenu() {
   await p.keyboard.press("Escape");
   assert.ok(await menu.isHidden());
   await p.hover(".tool-nav > a");
-  await menu.locator('a[href="/tools/#video"]').click();
-  await p.waitForSelector('[data-filter="video"][aria-pressed="true"]');
-  assert.equal(await p.locator(".tool:visible").count(), 2);
+  await menu.locator('a[href="/tools/#data"]').click();
+  await p.waitForSelector('[data-filter="data"][aria-pressed="true"]');
+  assert.equal(await p.locator("#directory .tool:visible").count(), 6);
   const phone = await browser.newPage({
     viewport: { width: 375, height: 740 },
     hasTouch: true,
@@ -282,8 +282,8 @@ async function checkToolMenu() {
   await phone.tap('[aria-controls="nav-json"]');
   await phone.tap('[aria-controls="nav-encoding"]');
   assert.ok(await phone.locator("#nav-json").isHidden());
-  await phone.tap('#nav-encoding a[href="/zh/tools/url-shortener/"]');
-  await phone.waitForURL(url + "/zh/tools/url-shortener/");
+  await phone.tap('#nav-encoding a[href="/zh/tools/json-escape-unescape/"]');
+  await phone.waitForURL(url + "/zh/tools/json-escape-unescape/");
   await phone.close();
   console.log("Tool menu hover, keyboard, category links and touch passed");
 }
@@ -292,30 +292,13 @@ try {
   await p.goto(url);
   await checkHomeJSON();
   await checkTree("home");
-  const cards = p.locator(".landing .guides").first().locator("a");
-  assert.equal(await cards.count(), 36);
   const hosting = !!(await p
-    .locator('main a[href="/tools/image-hosting/"]')
+    .locator('footer a[href="/tools/image-hosting/"]')
     .count());
-  const services = hosting
-    ? ["url-shortener", "image-hosting"]
-    : ["url-shortener"];
-  for (const [index, id] of services.entries()) {
-    await cards.nth(index).click();
-    await p.waitForURL(url + "/tools/" + id + "/");
-    await p.waitForSelector("#publish");
-    await p.goBack();
-  }
-  await p.fill("#home-search", "qr code");
+  await p.fill("#home-search", "json viewer");
   await p.press("#home-search", "Enter");
   await p.waitForSelector("#query");
-  await p.waitForFunction(
-    () => document.querySelector("#query").value === "qr code",
-  );
-  assert.equal(
-    await p.locator('[data-id="qr-code-generator"]:visible').count(),
-    1,
-  );
+  assert.equal(await p.locator('[data-id="json-viewer"]:visible').count(), 1);
   await p.goto(url);
   await p.click(".home-links a");
   await p.waitForFunction(
@@ -350,8 +333,8 @@ try {
   await p.click(".tool:visible .star >> nth=0");
   await p.click("#favorites");
   assert.equal(await p.locator(".tool:visible").count(), 1);
-  await p.click("[data-filter=image]");
-  assert.equal(await p.locator(".tool:visible").count(), hosting ? 5 : 4);
+  await p.click("[data-filter=data]");
+  assert.equal(await p.locator("#directory .tool:visible").count(), 6);
   await p.click("summary");
   await p.click(".language [lang=zh-Hans]");
   assert.equal(await p.locator("html").getAttribute("lang"), "zh-Hans");

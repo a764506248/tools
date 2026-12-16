@@ -276,7 +276,7 @@ await sharp("public/toolbox.svg", { density: 120 })
   .toFile("dist/share.png");
 const symbols = new Set([
   ...tools.map((t) => t[2]),
-  ..."Circle Pencil FoldVertical Undo2 ChevronUp Maximize ListTree CircleCheck IndentIncrease Wrench MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
+  ..."ArrowDownAZ Circle Pencil FoldVertical Undo2 ChevronUp Maximize ListTree CircleCheck IndentIncrease Wrench MessageCircleQuestion Moon Sun Star Gift CarFront ArrowUp LayoutGrid List Database Code ChevronDown ArrowUpRight Search Image Video Flame ArrowRight BookOpen Clock Trash Copy Download Lock Globe File SlidersHorizontal Check X Menu Braces Binary ChevronRight Upload Plus Bookmark CheckCheck FolderOpen MoveRight Heart RotateCcw Zap Layers".split(
     " ",
   ),
 ]);
@@ -326,6 +326,7 @@ await build({
     app: "src/client.js",
     ffworker: "node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js",
     regex: "src/regex.js",
+    "json-query": "src/json-query-worker.js",
   },
   outdir: "dist",
   platform: "browser",

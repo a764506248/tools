@@ -3094,3 +3094,318 @@ body:has(.desk-full) {
     display: none;
   }
 }
+
+/* A JSON workspace with room for data and clearly named actions. */
+.landing {
+  max-width: 1600px;
+  width: 96%;
+}
+.landing .desk-head {
+  margin: 24px 0 18px;
+}
+.landing .desk-head h1 {
+  font-size: 30px;
+}
+.landing .desk-head p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.landing .desk-head .search {
+  max-width: 280px;
+}
+#work.json-desk .desk-panes {
+  display: grid;
+  grid-template-columns: minmax(0, var(--source-share, 50%)) 7px minmax(0, 1fr);
+}
+.desk-splitter {
+  background: var(--sub);
+  cursor: col-resize;
+  touch-action: none;
+  border-inline: 1px solid var(--line);
+  position: relative;
+}
+.desk-splitter:after {
+  content: "";
+  position: absolute;
+  inset: 45% 2px;
+  background: var(--muted);
+  border-radius: 3px;
+  opacity: 0.35;
+}
+.desk-splitter:focus-visible,
+.desk-splitter:hover {
+  background: var(--wash);
+  outline: 1px solid var(--accent);
+}
+.desk-utilities,
+.desk-operations {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.desk-utilities {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 15px;
+  background: var(--panel);
+}
+.desk-utilities label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.desk-utilities input {
+  accent-color: var(--accent);
+}
+.desk-operations {
+  flex: 1;
+}
+#work .desk-operations button {
+  padding: 5px 9px;
+  font-size: 12px;
+  color: var(--muted);
+  border-radius: 6px;
+  min-height: 31px;
+}
+#work .desk-operations button:hover:enabled {
+  background: var(--wash);
+  color: var(--accent);
+}
+.source-code {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+#source-lines {
+  margin: 0;
+  flex: none;
+  min-width: 43px;
+  text-align: right;
+  padding: 8px 9px 22px 5px;
+  white-space: pre;
+  overflow: hidden;
+  background: var(--sub);
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font:
+    13px/24.5px ui-monospace,
+    monospace;
+  user-select: none;
+  max-height: clamp(420px, 59vh, 820px);
+}
+#work.json-desk #input {
+  padding-left: 12px;
+  font-size: 14px;
+  line-height: 24.5px;
+  min-height: 0 !important;
+  height: clamp(420px, 59vh, 820px);
+  flex: 1;
+  min-width: 0;
+}
+#work.json-desk #output {
+  height: clamp(420px, 59vh, 820px);
+  line-height: 24.5px;
+  font-size: 14px;
+}
+#work.json-desk #tree-view {
+  height: clamp(420px, 59vh, 820px);
+}
+#work.json-desk .desk-tools {
+  padding: 10px 15px;
+  gap: 10px;
+}
+.json-desk .desk-modes button {
+  padding: 8px 13px;
+  font-size: 13px;
+}
+#work.json-desk #input:focus-visible {
+  outline: none;
+}
+#work.json-desk.no-wrap :is(#input, #output) {
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.source-code:has(#input:focus) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#path-controls {
+  padding: 10px 16px;
+  background: var(--sub);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#path-controls label {
+  font-size: 13px;
+  font-weight: 600;
+}
+#json-path {
+  flex: 1;
+  min-width: 100px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 7px;
+  font:
+    14px ui-monospace,
+    monospace;
+}
+#path-controls button {
+  font-size: 12px;
+  padding: 6px 8px;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#path-controls #path-run {
+  color: #fff;
+  background: var(--active);
+  border-color: transparent;
+}
+#path-controls span {
+  font-size: 12px;
+  color: var(--muted);
+}
+#path-controls p {
+  width: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tree-selection {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line);
+  flex: none;
+  flex-wrap: wrap;
+  background: var(--panel);
+}
+#tree-view .tree-selection button {
+  padding: 5px 8px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+}
+#tree-notice {
+  font-size: 12px;
+  color: var(--accent);
+  margin-left: auto;
+}
+#tree-dialog[data-operation="remove"] #edit-save {
+  background: #b63333;
+}
+#tree-dialog[data-operation="remove"] label:has(#edit-type) {
+  display: none;
+}
+#json-goto {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+#work.json-desk.desk-full .desk-panes {
+  flex: 1;
+  min-height: 0;
+}
+#work.json-desk.desk-full :is(#input, #output, #tree-view) {
+  height: 100%;
+  min-height: 0 !important;
+}
+#work.json-desk.desk-full .source-code {
+  min-height: 0;
+}
+#work.json-desk.desk-full #source-lines {
+  max-height: 100%;
+  height: 100%;
+}
+@media (max-width: 1050px) {
+  .json-desk .desk-modes button {
+    padding-inline: 9px;
+  }
+  .desk-utilities {
+    gap: 3px;
+  }
+  .desk-import button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .landing {
+    width: 94%;
+  }
+  .landing .desk-head {
+    margin-top: 16px;
+  }
+  #work.json-desk .desk-panes {
+    display: flex;
+    flex-direction: column;
+  }
+  .desk-splitter {
+    display: none;
+  }
+  #work.json-desk #input {
+    height: 180px;
+    min-height: 0 !important;
+    font-size: 16px;
+    line-height: 25px;
+  }
+  #source-lines {
+    max-height: 180px;
+    line-height: 25px;
+  }
+  #work.json-desk :is(#output, #tree-view) {
+    height: 400px;
+  }
+  .desk-source {
+    flex: none;
+  }
+  .desk-result {
+    flex: none;
+  }
+  #work.json-desk .desk-tools {
+    padding: 9px;
+    gap: 6px;
+  }
+  .json-desk .desk-modes button {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+  .desk-utilities {
+    padding: 6px 8px;
+  }
+  .desk-operations {
+    flex-basis: 100%;
+    gap: 3px;
+  }
+  .desk-utilities label {
+    margin-right: 12px;
+  }
+  .tree-selection {
+    padding-inline: 8px;
+  }
+  #work.json-desk.desk-full .desk-source {
+    flex: 0 0 28%;
+    min-height: 90px;
+  }
+  #work.json-desk.desk-full .desk-result {
+    flex: 1;
+    min-height: 0;
+  }
+  #work.json-desk.desk-full #source-lines {
+    height: 100%;
+  }
+  #path-controls {
+    padding: 8px;
+    gap: 6px;
+  }
+  #path-controls span {
+    width: 100%;
+  }
+}

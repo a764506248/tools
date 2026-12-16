@@ -5,15 +5,9 @@ export const planned = [
     [
       [
         "JSON Editor",
-        "Add, move and remove fields in the tree. Rename and edit values today in JSON Viewer.",
-        "在树中新增、移动和删除字段。现在已能在 JSON 查看器中改名和编辑值。",
-        "フィールドの追加、移動、削除。名前と値の編集はビューアーで利用できます。",
-      ],
-      [
-        "JSONPath Tester",
-        "Run a JSONPath query and inspect all matches.",
-        "运行 JSONPath 表达式并查看全部匹配项。",
-        "JSONPath 式を実行して一致する項目を一覧表示。",
+        "Move and reorder fields in the tree. Adding, editing and deleting nodes are available now.",
+        "在树中移动和重新排列字段，新增、编辑和删除节点现已可用。",
+        "ツリー内の項目を移動・並べ替え。追加・編集・削除は利用できます。",
       ],
       [
         "JSON Schema Validator",
@@ -34,10 +28,28 @@ export const planned = [
         "サンプルから Dart モデルを生成。",
       ],
       [
-        "JSON Stringify",
-        "Preview string escaping and reverse it to check the original JSON.",
-        "对照查看原始 JSON 与转义字符串，支持反向解析。",
-        "元の JSON とエスケープ済み文字列を比較し、逆変換できます。",
+        "JSON5 to JSON",
+        "Convert JSON5 syntax to strict JSON with a preview.",
+        "将 JSON5 转成严格 JSON，预览转换前后的差异。",
+        "JSON5 から厳密な JSON に変換して差分を確認。",
+      ],
+      [
+        "JSON Merge",
+        "Preview merge conflicts and choose an array merging rule.",
+        "预览合并冲突，选择数组合并规则。",
+        "マージの競合を表示して配列の結合ルールを選択。",
+      ],
+      [
+        "JSON to Java / Python / Go / C#",
+        "Generate typed models from JSON samples.",
+        "从 JSON 样本生成常用语言的数据模型。",
+        "JSON サンプルから各言語のモデルを生成。",
+      ],
+      [
+        "JSON to SQL / SQL to JSON",
+        "Convert records and review identifiers and value escaping.",
+        "转换记录，预览表名、列名和转义后的值。",
+        "レコードを変換して識別子と値のエスケープを確認。",
       ],
       [
         "JSON Fixer",
@@ -141,7 +153,9 @@ export const planned = [
       ],
     ],
   ],
-];
+]
+  .map(([group, rows]) => [group, rows.filter(([name]) => /JSON/.test(name))])
+  .filter(([, rows]) => rows.length);
 
 export function roadmap(t, root, icon) {
   const count = planned.reduce((sum, [, rows]) => sum + rows.length, 0);
@@ -150,6 +164,7 @@ export function roadmap(t, root, icon) {
     <h2>${t("Available now", "已上线", "公開済み")}</h2>
     <a class="plan-live" href="${root}/tools/json-viewer/">${icon("CircleCheck", 23)}<div><strong>JSON Viewer</strong>
     <p>${t("Search the tree, copy JSONPath and edit keys and values in full screen.", "展开 JSON 树，搜索字段和值，复制 JSONPath，全屏编辑并撤销修改。", "ツリー検索、JSONPath のコピー、全画面でのキーと値の編集。")}</p></div>${icon("ArrowRight")}</a>
+    <a class="plan-live" href="${root}/#mode=query">${icon("Search", 23)}<div><strong>JSONPath</strong><p>${t("Query JSON using paths, wildcards, slices and filters.", "使用路径、通配符、切片和条件筛选查询 JSON。", "パス・ワイルドカード・スライス・フィルターで JSON を検索。")}</p></div>${icon("ArrowRight")}</a>
     <h2>${t("Planned", "待开发", "開発予定")} <span>${count}</span></h2>
     ${planned.map(([group, rows]) => `<section><h3>${Array.isArray(group) ? t(...group) : group}</h3><ul>${rows.map(([name, ...desc]) => `<li>${icon("Circle", 17)}<div><strong>${name}</strong><p>${t(...desc)}</p></div></li>`).join("")}</ul></section>`).join("")}
     <a class="plan-browse" href="${root}/tools/">${t("Browse all available tools", "查看全部已上线工具", "公開済みのツール一覧")}${icon("ArrowRight", 16)}</a></div>`;

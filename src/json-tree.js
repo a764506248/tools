@@ -104,6 +104,12 @@ export function treeControls(t, icon) {
       ${action("undo", "Undo2", t("Undo edit", "撤销编辑", "編集を元に戻す"))}
     </div>
     <div id="tree-list" tabindex="0" role="region" aria-label="${t("JSON tree", "JSON 树", "JSON ツリー")}"></div>
+    <div class="tree-selection">
+      <button id="tree-add">${icon("Plus", 15)}${t("Add", "新增", "追加")}</button>
+      <button id="tree-remove">${icon("Trash", 15)}${t("Delete", "删除", "削除")}</button>
+      <button id="tree-value">${icon("Copy", 15)}${t("Copy value", "复制值", "値をコピー")}</button>
+      <span id="tree-notice" aria-live="polite"></span>
+    </div>
     <div class="tree-path"><code id="tree-path" dir="ltr"></code>
       <button id="tree-copy">${icon("Copy", 14)}<span>${t("Copy JSONPath", "复制 JSONPath", "JSONPath をコピー")}</span></button>
     </div>
@@ -137,7 +143,8 @@ export function createTree($, t, apply) {
     matches = [],
     current = 0,
     page = 0,
-    copyTimer;
+    copyTimer,
+    operation = "edit";
   const pageSize = 300;
   const editLabel = t("Edit", "编辑", "編集");
   const pathLabel = t("Copy JSONPath", "复制 JSONPath", "JSONPath をコピー");
@@ -166,7 +173,13 @@ export function createTree($, t, apply) {
     $("#tree-path").title = path;
     $("#tree-copy").disabled = !path;
     copyLabel.textContent = copyText;
+    $("#tree-notice").textContent = "";
     undo.disabled = !history.length;
+    $("#tree-add").disabled = !["object", "array"].includes(
+      nodes[selected]?.type,
+    );
+    $("#tree-remove").disabled = !nodes[selected]?.parent;
+    $("#tree-value").disabled = !nodes[selected];
   }
   function token(cls, text) {
     const span = tag("span", cls, text);
@@ -380,9 +393,22 @@ export function createTree($, t, apply) {
     copyTimer = setTimeout(() => (copyLabel.textContent = copyText), 1800);
   }
   $("#tree-copy").onclick = copyPath;
-  function edit(n) {
+  function edit(n, action = "edit") {
+    operation = action;
+    $("#edit-heading").textContent =
+      action === "add"
+        ? t("Add a node", "新增节点", "ノードを追加")
+        : action === "remove"
+          ? t("Delete this node?", "删除此节点？", "このノードを削除しますか？")
+          : t("Edit node", "编辑节点", "ノードを編集");
+    $("#edit-save").textContent =
+      action === "remove"
+        ? t("Delete", "删除", "削除")
+        : t("Save changes", "保存修改", "保存");
+    $("#tree-dialog").dataset.operation = action;
     $("#edit-path").textContent = pathOf(n);
-    $("#edit-key-label").hidden = !n.key;
+    $("#edit-key-label").hidden =
+      action === "remove" || (action === "add" ? n.type !== "object" : !n.key);
     key.value = n.key ? n.name : "";
     if (n.key && /[\r\n]/.test(n.name))
       key.value = JSON.stringify(n.name).slice(1, -1);
@@ -390,6 +416,14 @@ export function createTree($, t, apply) {
     raw.value = n.type === "string" ? n.value : source.slice(n.start, n.end);
     raw.disabled = n.type === "null";
     $("#edit-error").textContent = "";
+    if (action === "add") {
+      key.value = "";
+      type.value = "string";
+      raw.value = "";
+      raw.disabled = false;
+    }
+    type.disabled = action === "remove";
+    raw.readOnly = action === "remove";
     dialog.showModal();
     (raw.disabled ? type : raw).focus();
   }
@@ -399,6 +433,26 @@ export function createTree($, t, apply) {
     else if (type.value === "boolean" && !/^(true|false)$/.test(raw.value))
       raw.value = "true";
     $("#edit-error").textContent = "";
+  };
+  $("#tree-add").onclick = () => {
+    if (nodes[selected]) edit(nodes[selected], "add");
+  };
+  $("#tree-remove").onclick = () => {
+    if (nodes[selected]?.parent) edit(nodes[selected], "remove");
+  };
+  $("#tree-value").onclick = async () => {
+    const n = nodes[selected];
+    if (!n) return;
+    try {
+      await navigator.clipboard.writeText(source.slice(n.start, n.end));
+      $("#tree-notice").textContent = t("Copied", "已复制", "コピー済み");
+    } catch {
+      $("#tree-notice").textContent = t(
+        "Copy is unavailable in this browser.",
+        "浏览器未允许复制。",
+        "コピーできませんでした。",
+      );
+    }
   };
   $("#edit-cancel").onclick = () => dialog.close();
   $("#tree-form").onsubmit = (e) => {
@@ -421,7 +475,12 @@ export function createTree($, t, apply) {
         raw.value === n.value.replace(/\r\n?/g, "\n")
       )
         literal = source.slice(n.start, n.end);
-      const updated = editSource(source, n, name, literal);
+      const updated =
+        operation === "remove"
+          ? removeNode(source, n, nodes)
+          : operation === "add"
+            ? appendNode(source, n, key.value, literal, nodes)
+            : editSource(source, n, name, literal);
       if (updated !== source) {
         // Refuse edits which would leave the document too large to reopen.
         if (type.value === "array" || type.value === "object") {
@@ -431,6 +490,7 @@ export function createTree($, t, apply) {
               t("Value too large.", "内容太大。", "値が大きすぎます。"),
             );
         }
+        if (operation !== "edit") folded.clear();
         history.push({ source, selected });
         if (history.length > 10) history.shift();
         apply(updated);
@@ -438,8 +498,14 @@ export function createTree($, t, apply) {
       dialog.close();
     } catch (err) {
       $("#edit-error").textContent =
-        err instanceof RangeError
-          ? err.message
+        err instanceof RangeError || err.message === "This key already exists"
+          ? err.message === "This key already exists"
+            ? t(
+                "This key already exists.",
+                "字段名已存在。",
+                "キーが既に存在します。",
+              )
+            : err.message
           : t(
               "Check the key and enter a valid value for this type.",
               "请检查字段名和值是否符合所选类型。",
@@ -507,4 +573,31 @@ export function createTree($, t, apply) {
   }
   reset();
   return { reset, render };
+}
+
+export function removeNode(source, node, nodes) {
+  if (!node.parent) throw Error("Cannot remove the root");
+  const siblings = nodes.filter((n) => n.parent === node.parent),
+    i = siblings.indexOf(node);
+  const start = (n) => (n.key ? n.key.start : n.start);
+  if (siblings.length === 1)
+    return source.slice(0, start(node)) + source.slice(node.end);
+  if (i < siblings.length - 1)
+    return source.slice(0, start(node)) + source.slice(start(siblings[i + 1]));
+  return source.slice(0, siblings[i - 1].end) + source.slice(node.end);
+}
+export function appendNode(source, parent, key, raw, nodes) {
+  JSON.parse(raw);
+  if (!["array", "object"].includes(parent.type))
+    throw Error("Select an object or array");
+  if (
+    parent.type === "object" &&
+    nodes.some((n) => n.parent === parent && n.name === key)
+  )
+    throw Error("This key already exists");
+  const entry =
+    (parent.count ? "," : "") +
+    (parent.type === "object" ? JSON.stringify(key) + ":" : "") +
+    raw;
+  return source.slice(0, parent.end - 1) + entry + source.slice(parent.end - 1);
 }

@@ -104,7 +104,7 @@ for (const btn of all("[data-save]"))
 updateStars();
 const query = $("#query"),
   favorites = $("#favorites");
-const toolCards = all(".tool");
+const toolCards = all("#directory .tool");
 let category = "all",
   promoted;
 function filter() {

@@ -124,7 +124,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const locale = new URL(url).pathname.match(/^\/(zh|ja)\//)?.[1] || "en";
     const prefix = locale === "en" ? "" : "/" + locale;
     const navigation = html.match(/<nav>(.*?)<\/nav>/s)[1];
-    assert.equal(navigation.match(/class="nav-group"/g)?.length, 6, url);
+    assert.equal(navigation.match(/class="nav-group"/g)?.length, 4, url);
     const destinations = [
       ...navigation.matchAll(/href="([^"#]*\/tools\/[\w-]+\/)"/g),
     ].map((m) => origin + m[1]);
@@ -132,13 +132,17 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       (u) =>
         u.startsWith(origin + prefix + "/tools/") && !u.endsWith("/tools/"),
     );
-    assert.deepEqual(destinations.sort(), toolPages.sort(), url);
+    assert.deepEqual(
+      destinations.sort(),
+      toolPages.filter((u) => u.includes("json") || u.includes("jwt")).sort(),
+      url,
+    );
     for (const [, href] of footer.matchAll(/<a href="(\/[^"]+)"/g)) {
       if (href !== "/sitemap.xml")
         assert.equal(href.match(/^\/(zh|ja)\//)?.[1] || "en", locale, url);
     }
     for (const path of [
-      "/tools/url-encoder-decoder/",
+      "/tools/json-viewer/",
       "/tools/json-formatter/",
       "/guides/url-encode-special-characters/",
       "/guides/fix-json-syntax/",
@@ -182,11 +186,11 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       if (locale === "en") {
         assert.equal(
           title,
-          "JSON Formatter, URL Encoder &amp; Regex Tester | binorytools",
+          "JSON Formatter, Viewer &amp; JSONPath | binorytools",
         );
         assert.ok(html.includes("<h1>JSON Formatter</h1>"));
         assert.ok(html.includes('name="keywords" content="JSON Formatter,'));
-        assert.ok(html.includes("Explore 42 more tools"));
+        assert.ok(html.includes("run JSONPath queries"));
       }
       assert.doesNotMatch(html, /data-share=|id="quick-share"/);
       const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
@@ -196,14 +200,13 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const services = ["url-shortener", "image-hosting"].map(
         (id) => prefix + "/tools/" + id + "/",
       );
-      assert.equal(hrefs.length, 36);
-      assert.deepEqual(hrefs.slice(0, 2), services);
+      assert.equal(hrefs.length, 19);
+      assert.ok(hrefs.every((p) => p.includes("json") || p.includes("jwt")));
       assert.ok(html.includes(`property="og:title" content="${title}"`));
       assert.ok(html.includes(`name="twitter:title" content="${title}"`));
       assert.equal(new Set(hrefs).size, hrefs.length);
-      for (const path of services)
-        assert.ok(footer.includes('href="' + path + '"'));
-      assert.match(html, /class="json-desk"/);
+
+      assert.match(html, /class="json-desk no-wrap"/);
       assert.match(html, /<textarea id="input"/);
       assert.match(html, /<pre id="output"/);
       assert.equal(html.match(/"@type":"WebApplication"/g)?.length, 1);
@@ -338,9 +341,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   assert.ok(
     edges.get(origin + "/").includes(origin + "/tools/json-formatter/"),
   );
-  assert.ok(
-    edges.get(origin + "/").includes(origin + "/tools/url-encoder-decoder/"),
-  );
+  assert.ok(edges.get(origin + "/").includes(origin + "/tools/json-viewer/"));
   assert.equal((await fetch("/unknown/")).status, 404);
   assert.equal((await fetch("/zh")).status, 301);
   // With no IMAGES binding, the same catalog has 42 available tools.
@@ -387,21 +388,18 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
       if (path === "/") {
         const nav = html.match(/<nav>(.*?)<\/nav>/s)[1];
-        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 42);
+        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 20);
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
-        assert.equal(shortcuts.match(/<a href=/g)?.length, 36);
-        assert.ok(
-          shortcuts.startsWith(`<a href="${root}/tools/url-shortener/"`),
-        );
-        assert.ok(html.includes("41"));
-        assert.ok(html.includes("42"));
+        assert.equal(shortcuts.match(/<a href=/g)?.length, 19);
+        assert.ok(shortcuts.startsWith(`<a href="${root}/tools/json-viewer/"`));
+        assert.ok(html.includes("JSONPath"));
         const summary = html.match(
           /<meta name="description" content="([^"]+)"/,
         )[1];
         assert.ok(
           summary.length <= 160 &&
             summary.includes("JSON") &&
-            summary.includes("Base64"),
+            summary.includes("JSONPath"),
         );
       }
     }
