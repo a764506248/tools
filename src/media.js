@@ -130,7 +130,150 @@ async function faviconZip(file, signal) {
     name: "favicon.zip",
   };
 }
+async function ffmpegFile(file, inputName, args, outputName, mime, signal) {
+  const { FFmpeg } = await import("@ffmpeg/ffmpeg");
+  signal.throwIfAborted();
+  const ff = new FFmpeg();
+  const pieces = await Promise.all(
+    [1, 2].map((i) =>
+      fetch("/core-" + i + ".bin", { signal }).then((r) => r.arrayBuffer()),
+    ),
+  );
+  signal.throwIfAborted();
+  const wasmURL = URL.createObjectURL(
+    new Blob(pieces, { type: "application/wasm" }),
+  );
+  const stop = () => ff.terminate();
+  signal.addEventListener("abort", stop, { once: true });
+  try {
+    await ff.load({
+      classWorkerURL: "/ffworker.js",
+      coreURL: location.origin + "/core.js",
+      wasmURL,
+    });
+    await ff.writeFile(inputName, new Uint8Array(await file.arrayBuffer()));
+    const code = await ff.exec(args);
+    if (code !== 0) throw Error("ffmpeg could not convert this file (" + code + ")");
+    const data = await ff.readFile(outputName);
+    return new Blob([data], { type: mime });
+  } finally {
+    signal.removeEventListener("abort", stop);
+    ff.terminate();
+    URL.revokeObjectURL(wasmURL);
+  }
+}
+const VIDEO_TOOLS = {
+  "mov-to-mp4": {
+    ext: "mp4",
+    mime: "video/mp4",
+    args: ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"],
+  },
+  "mkv-to-mp4": {
+    ext: "mp4",
+    mime: "video/mp4",
+    args: ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"],
+  },
+  "webm-to-mp4": {
+    ext: "mp4",
+    mime: "video/mp4",
+    args: ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"],
+  },
+  "mp4-to-webm": {
+    ext: "webm",
+    mime: "video/webm",
+    args: ["-c:v", "libvpx", "-b:v", "1M", "-c:a", "libopus"],
+  },
+  "video-to-gif": {
+    ext: "gif",
+    mime: "image/gif",
+    args: ["-vf", "fps=10,scale=320:-1:flags=lanczos"],
+  },
+  "gif-to-mp4": {
+    ext: "mp4",
+    mime: "video/mp4",
+    args: ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
+  },
+  "video-compressor": {
+    ext: "mp4",
+    mime: "video/mp4",
+    args: ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart"],
+  },
+  "video-trimmer": {
+    ext: "mp4",
+    mime: "video/mp4",
+    args: ["-c", "copy", "-movflags", "+faststart"],
+    trim: true,
+  },
+};
+async function imageConvert(id, file, o) {
+  let source = file;
+  if (id === "heic-to-jpg") {
+    const heic2any = (await import("heic2any")).default;
+    source = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+  }
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  const jpeg = id === "png-to-jpg" || id === "heic-to-jpg";
+  if (id === "svg-to-png") {
+    const url = URL.createObjectURL(source);
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(Error("SVG could not be decoded"));
+      img.src = url;
+    });
+    URL.revokeObjectURL(url);
+    const width = Math.min(4096, Math.max(1, Math.trunc(+o.n) || 1024));
+    const height = Math.max(
+      1,
+      Math.round((img.naturalHeight / img.naturalWidth || 1) * width),
+    );
+    canvas.width = width;
+    canvas.height = height;
+    ctx.drawImage(img, 0, 0, width, height);
+  } else {
+    const bitmap = await createImageBitmap(source);
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    if (jpeg) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+  }
+  const type = jpeg ? "image/jpeg" : "image/png";
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.92));
+  if (!blob) throw Error("Image");
+  return { blob, name: "output." + (jpeg ? "jpg" : "png") };
+}
 export async function processMedia(id, s, o, files, t) {
+  if (["png-to-jpg", "jpg-to-png", "webp-to-png", "svg-to-png", "heic-to-jpg"].includes(id))
+    return imageConvert(id, files[0], o);
+  if (VIDEO_TOOLS[id]) {
+    const spec = VIDEO_TOOLS[id];
+    const name = files[0]?.name || "input";
+    const ext = (name.split(".").pop() || "mp4").toLowerCase();
+    const inputName = "input." + ext;
+    const outName = "output." + spec.ext;
+    const lead = [];
+    if (spec.trim) {
+      const [start, end] = (o.extra || "").trim().split(/\s+/);
+      if (!start) throw Error(t("Enter start and end times", "请输入开始和结束时间", "開始と終了時刻を入力"));
+      lead.push("-ss", start);
+      if (end) lead.push("-to", end);
+    }
+    const blob = await ffmpegFile(
+      files[0],
+      inputName,
+      [...lead, "-i", inputName, ...spec.args, outName],
+      outName,
+      spec.mime,
+      o.signal,
+    );
+    return { blob, name: outName };
+  }
+
   if (id === "image-to-base64") {
     const file = files[0];
     if (!file)

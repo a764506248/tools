@@ -527,3 +527,68 @@ webrtc-leak-test|webrtc-ice-test|stun:stun.l.google.com:19302
 See which public and local addresses WebRTC exposes.|Press Test to gather candidates through a public STUN server.|Read the public address and the local candidate count.|Check the verdict line for whether local addresses were exposed.|Is this a VPN test?|It shows what a page using WebRTC can see, which is the same data a VPN leak test relies on.|Does it change my IP settings?|No. It only gathers candidates through the browser; nothing is modified.
 查看 WebRTC 会暴露哪些公网和本地地址。|点击「测试」，通过公共 STUN 服务器收集候选。|读取公网地址和本地候选数量。|查看结论行是否暴露了本地地址。|这是 VPN 测试吗？|它显示页面用 WebRTC 能看到哪些地址，VPN 泄露测试依赖的正是这些数据。|会修改我的 IP 设置吗？|不会，只通过浏览器收集候选，不做任何修改。
 WebRTC が公開するグローバルおよびローカルアドレスを確認します。|「テスト」を押し、公開 STUN サーバー経由で候補を集めます。|グローバルアドレスとローカル候補の数を確認します。|結論の行でローカルアドレスが露出したかを見ます。|VPN のテストですか？|WebRTC を使うページから見える情報を表示するもので、VPN 漏洩の確認と同じデータです。|IP 設定は変わりますか？|いいえ。ブラウザ経由で候補を集めるだけで、変更はしません。
+
+heic-to-jpg|image-compressor|photo.heic
+Convert an iPhone HEIC photo to JPG in the browser.|Drop or choose the HEIC file.|The image is decoded locally and the JPG is offered for download.|Check the preview before saving a copy.|Is the photo uploaded?|No. Decoding and encoding happen in this tab.|What happens to transparency?|JPG has no alpha channel, so transparent areas become white.
+在浏览器中把 iPhone 的 HEIC 照片转换为 JPG。|拖放或选择 HEIC 文件。|图片在本地解码，并提供 JPG 供下载。|保存前先查看预览。|照片会被上传吗？|不会，解码和编码都在当前标签页完成。|透明区域会怎样？|JPG 没有透明通道，透明部分会变成白色。
+iPhone の HEIC 写真をブラウザで JPG に変換します。|HEIC ファイルをドロップまたは選択します。|画像はローカルで復号され、JPG をダウンロードできます。|保存前にプレビューを確認します。|写真はアップロードされますか？|いいえ。復号と変換はこのタブ内で行います。|透明部分はどうなりますか？|JPG に透過はないため、透明部分は白になります。
+
+svg-to-png|png-to-jpg|logo.svg
+Rasterise an SVG image to PNG at the width you set.|Drop or choose the SVG file.|Set the output width in the number field; 1024 is the default.|Download the PNG and check text and strokes at the chosen size.|Why is the vector blurry?|The width is fixed at render time, so text that depends on external fonts may look different from the editor.|What width should I choose?|Pick at least the size it will be displayed at; larger values cost more memory.
+按设定的宽度把 SVG 栅格化为 PNG。|拖放或选择 SVG 文件。|在数字框设置输出宽度，默认 1024。|下载 PNG 并检查文字和描边。|为什么矢量变模糊了？|宽度在渲染时固定，依赖外部字体的文字可能与编辑器不同。|宽度该选多少？|至少用实际显示的尺寸，过大会占用更多内存。
+指定した幅で SVG を PNG にラスタライズします。|SVG ファイルをドロップまたは選択します。|数値欄で出力幅を決めます。既定は 1024 です。|PNG を保存し、文字や線を確認します。|ベクターがぼやけるのはなぜですか？|描画時に幅が固定されるため、外部フォントに依存する文字は表示が変わることがあります。|幅はどう選びますか？|実際に表示するサイズ以上にします。大きすぎるとメモリを使います。
+
+png-to-jpg|jpg-to-png|screenshot.png
+Convert a PNG image to JPG to reduce the file size.|Drop or choose the PNG file.|The converter paints transparent areas white and encodes JPG at quality 92.|Check the preview and download the JPG.|Will transparency survive?|No. JPG has no alpha channel, so transparent areas become white.|Is the JPG smaller?|Usually for photos; a flat graphic with few colours may even grow.
+把 PNG 图片转换为 JPG 以减小体积。|拖放或选择 PNG 文件。|转换会把透明区域填白，并以 92 的质量编码 JPG。|查看预览后下载 JPG。|透明度会保留吗？|不会，JPG 没有透明通道，透明部分变成白色。|JPG 更小吗？|照片通常更小，颜色很少的图形可能反而变大。
+PNG 画像を JPG にしてファイルを小さくします。|PNG ファイルをドロップまたは選択します。|透明部分は白で塗られ、品質 92 の JPG として変換されます。|プレビューを確認し JPG を保存します。|透過は残りますか？|いいえ。JPG に透過はないため、透明部分は白になります。|JPG は小さくなりますか？|写真では小さくなりますが、色数の少ない図は大きくなることがあります。
+
+jpg-to-png|webp-to-png|photo.jpg
+Convert a JPG photo to lossless PNG.|Drop or choose the JPG file.|The image is re-encoded as PNG with the same dimensions.|Check the file size, since PNG is usually larger.|Is quality lost?|No. PNG stores the decoded pixels exactly, without another lossy pass.|Why is the PNG bigger?|Lossless compression cannot shrink photographic noise as well as JPEG does.
+把 JPG 照片转换为无损 PNG。|拖放或选择 JPG 文件。|图片以相同尺寸重新编码为 PNG。|注意文件大小，PNG 通常更大。|会损失画质吗？|不会，PNG 原样保存解码后的像素，没有再经过有损压缩。|为什么 PNG 更大？|无损压缩不如 JPEG 那样能压缩照片中的噪点。
+JPG の写真を可逆圧縮の PNG に変換します。|JPG ファイルをドロップまたは選択します。|同じサイズで PNG として再エンコードされます。|PNG は大きくなりやすいのでファイルサイズを確認します。|画質は落ちますか？|いいえ。PNG は復号した画素をそのまま保存します。|なぜ PNG のほうが大きいのですか？|可逆圧縮は写真のノイズを JPEG ほど小さくできません。
+
+webp-to-png|png-to-jpg|image.webp
+Convert a WebP image to PNG in the browser.|Drop or choose the WebP file.|The decoded image is saved as a PNG file.|Check the preview and the size before downloading.|Does the conversion lose quality?|No. PNG is lossless, so the decoded pixels are preserved.|Can it convert animated WebP?|Only the first frame is converted, because the canvas used here holds a single image.
+在浏览器中把 WebP 图片转换为 PNG。|拖放或选择 WebP 文件。|解码后的图片保存为 PNG。|下载前查看预览和大小。|转换会损失画质吗？|不会，PNG 是无损的，解码后的像素保持不变。|能转换动态 WebP 吗？|只会转换第一帧，因为这里使用的画布只保存单张图片。
+ブラウザで WebP 画像を PNG に変換します。|WebP ファイルをドロップまたは選択します。|復号した画像が PNG として保存されます。|ダウンロード前にプレビューとサイズを確認します。|変換で画質は落ちますか？|いいえ。PNG は可逆なので、復号した画素がそのまま残ります。|アニメーション WebP も変換できますか？|このキャンバスは1枚の画像のみ扱うため、最初のフレームだけ変換します。
+
+mov-to-mp4|mkv-to-mp4|clip.mov
+Convert a QuickTime MOV video to H.264 MP4.|Drop or choose the MOV file.|FFmpeg loads on demand in this tab and re-encodes the video.|Download the MP4 from the preview area.|Is the video uploaded?|No. The file is processed in the browser with a WebAssembly build of FFmpeg.|How long does it take?|Encoding time grows with length and resolution, so start with a short clip.
+把 QuickTime MOV 视频转换为 H.264 MP4。|拖放或选择 MOV 文件。|本标签页按需加载 FFmpeg 并重新编码视频。|从预览区下载 MP4。|视频会被上传吗？|不会，文件在浏览器中用 WebAssembly 版 FFmpeg 处理。|需要多久？|编码时间随长度和分辨率增加，建议先用短片测试。
+QuickTime の MOV を H.264 の MP4 に変換します。|MOV ファイルをドロップまたは選択します。|このタブで FFmpeg を必要時に読み込み、再エンコードします。|プレビュー欄から MP4 を保存します。|動画はアップロードされますか？|いいえ。ブラウザ内で WebAssembly 版の FFmpeg を使います。|どれくらいかかりますか？|長さと解像度に比例します。まず短いクリップで試してください。
+
+mkv-to-mp4|webm-to-mp4|movie.mkv
+Convert an MKV video to MP4 that browsers and phones can play.|Drop or choose the MKV file.|The converter re-encodes video to H.264 and audio to AAC.|Download the MP4 and check that it plays locally.|Are subtitles kept?|No. The conversion writes one video and one audio stream only.|Why does it take longer than copying?|Re-encoding every frame is slower than a stream copy, but it works even when the codecs are not MP4 compatible.
+把 MKV 视频转为浏览器和手机可播的 MP4。|拖放或选择 MKV 文件。|转换把视频编码为 H.264，音频编码为 AAC。|下载 MP4 并在本地试播。|字幕会保留吗？|不会，只写入一条视频流和一条音频流。|为什么比复制慢？|逐帧重新编码比直接复制流慢，但能在编码不兼容 MP4 时也能播放。
+MKV 動画をブラウザや端末で再生できる MP4 に変換します。|MKV ファイルをドロップまたは選択します。|映像は H.264、音声は AAC に再エンコードされます。|MP4 を保存し、再生できるか確認します。|字幕は残りますか？|いいえ。映像と音声のストリーム1本ずつだけを書き出します。|コピーより時間がかかるのはなぜですか？|全フレームを再エンコードするため遅くなりますが、コーデックが MP4 非対応でも再生できます。
+
+webm-to-mp4|mp4-to-webm|recording.webm
+Convert a WebM video to H.264 MP4.|Drop or choose the WebM file.|The converter decodes VP8 or VP9 and re-encodes as H.264 with AAC audio.|Download the MP4 from the preview area.|Does it handle VP9?|Yes. VP9 is decoded and written as H.264 in the MP4.|Can it convert audio-only WebM?|The conversion expects a video stream, so audio-only files are not supported.
+把 WebM 视频转换为 H.264 MP4。|拖放或选择 WebM 文件。|转换会解码 VP8 或 VP9，并重新编码为 H.264 与 AAC。|从预览区下载 MP4。|支持 VP9 吗？|支持，VP9 会被解码并写成 H.264 的 MP4。|能转换只有音频的 WebM 吗？|转换需要视频流，纯音频文件不支持。
+WebM 動画を H.264 の MP4 に変換します。|WebM ファイルをドロップまたは選択します。|VP8 や VP9 を復号し、H.264 と AAC に再エンコードします。|プレビュー欄から MP4 を保存します。|VP9 に対応しますか？|はい。VP9 を復号し、H.264 の MP4 として書き出します。|音声のみの WebM は？|映像ストリームが必要なため、音声のみのファイルには対応しません。
+
+mp4-to-webm|video-to-gif|clip.mp4
+Convert an MP4 video to WebM with VP8 and Opus.|Drop or choose the MP4 file.|The converter re-encodes video as VP8 at one megabit and audio as Opus.|Download the WebM and check quality in a browser.|Is the WebM always smaller?|Not always. VP8 at a fixed bitrate can be larger than a high quality MP4; compare the two sizes.|Why VP8 rather than VP9?|VP8 encodes much faster in WebAssembly, which keeps the wait shorter.
+把 MP4 视频转换为 VP8 与 Opus 的 WebM。|拖放或选择 MP4 文件。|转换以一兆比特码率编码 VP8，音频编码为 Opus。|下载 WebM 并在浏览器中检查画质。|WebM 一定更小吗？|不一定，固定码率的 VP8 可能比高质量 MP4 更大，请比较两者体积。|为什么用 VP8 而不是 VP9？|VP8 在 WebAssembly 里编码快得多，等待时间更短。
+MP4 を VP8 と Opus の WebM に変換します。|MP4 ファイルをドロップまたは選択します。|映像は 1Mbps の VP8、音声は Opus に再エンコードします。|WebM を保存し、ブラウザで画質を確認します。|WebM は必ず小さくなりますか？|いいえ。固定ビットレートの VP8 は高品質な MP4 より大きくなる場合があります。|なぜ VP9 ではなく VP8 ですか？|WebAssembly では VP8 のほうが速く、待ち時間が短いためです。
+
+video-to-gif|gif-to-mp4|clip.mp4
+Turn a video clip into an animated GIF.|Drop or choose the video file.|The converter samples ten frames per second and scales the GIF to 320 pixels wide.|Download the GIF and check the loop in your page.|Why does the GIF look dithered?|GIF stores at most 256 colours per frame, so gradients band and are dithered.|Can I make the GIF bigger?|The size is fixed in this version; trim the clip shorter to keep the file small.
+把视频片段转换为 GIF 动图。|拖放或选择视频文件。|转换器按每秒十帧采样，并把 GIF 缩放到 320 像素宽。|下载 GIF 并在页面里检查循环效果。|为什么 GIF 有抖动？|GIF 每帧最多 256 色，渐变会出现色带和抖动。|能把 GIF 做大吗？|本版本固定尺寸，缩短片段可以控制文件大小。
+動画のクリップを GIF に変換します。|動画ファイルをドロップまたは選択します。|毎秒10フレームで抽出し、幅 320 ピクセルの GIF にまとめます。|GIF を保存し、ページでのループを確認します。|GIF が階調で荒れるのはなぜですか？|GIF は1フレーム 256 色までなので、グラデーションに縞が出ます。|GIF を大きくできますか？|この版ではサイズ固定です。クリップを短くすると小さくできます。
+
+gif-to-mp4|video-compressor|animation.gif
+Convert an animated GIF to MP4.|Drop or choose the GIF file.|The converter writes H.264 MP4 with even width and height, as the encoder requires.|Download the MP4 and set loop and muted attributes on the video element.|Will the MP4 loop by itself?|No. Looping is a page setting: add loop and autoplay muted to the video tag.|Does it keep transparency?|MP4 does not carry alpha here, so transparent areas become black or white depending on the decoder.
+把 GIF 动图转换为 MP4。|拖放或选择 GIF 文件。|转换写出宽高为偶数的 H.264 MP4，这是编码器的要求。|下载 MP4，并在 video 元素上设置 loop 与 muted。|MP4 会自动循环吗？|不会，循环是页面设置，需要在 video 标签上加 loop 与 autoplay muted。|会保留透明吗？|这里的 MP4 不带透明，透明区域会按解码器变成黑色或白色。
+GIF アニメを MP4 に変換します。|GIF ファイルをドロップまたは選択します。|エンコーダの要件に合わせ、幅と高さを偶数にした H.264 の MP4 を書き出します。|MP4 を保存し、video 要素に loop と muted を設定します。|MP4 は自動でループしますか？|いいえ。loop と autoplay muted を video タグに付ける必要があります。|透明部分は残りますか？|この MP4 は透過を持たないため、透明部分は復号器により黒か白になります。
+
+video-compressor|video-trimmer|recording.mp4
+Shrink a video by re-encoding it with H.264 at a lower quality.|Drop or choose the video file.|FFmpeg re-encodes video at a constant rate factor of 28 and audio at 96 kbit per second.|Download the MP4 and compare sizes with the original.|Is this lossless?|No. Re-encoding is lossy, so compare the detail on still frames before replacing the original.|Why does the output sometimes get bigger?|If the source was already heavily compressed, the new encode can add overhead; keep the smaller of the two.
+用较低的画质重新编码 H.264 来压缩视频。|拖放或选择视频文件。|FFmpeg 以 28 的恒定质量系数编码视频，音频 96 kbit/s。|下载 MP4 并与原文件比较体积。|这是无损的吗？|不是，重新编码是有损的，替换原文件前请比较静帧细节。|为什么输出有时更大？|源文件本身已经高度压缩时，新编码反而会增加开销，取较小者即可。
+H.264 で再エンコードして動画を小さくします。|動画ファイルをドロップまたは選択します。|FFmpeg が一定品質係数 28 の映像と 96 kbit/s の音声で再エンコードします。|MP4 を保存し、元ファイルとサイズを比べます。|可逆ですか？|いいえ。再エンコードは非可逆なので、置き換える前に静止画で細部を比べます。|出力が大きくなることがあるのはなぜですか？|元がすでに強く圧縮されていると、新しい符号化が負担になるためです。小さいほうを残してください。
+
+video-trimmer|video-compressor|00:00:00 00:00:03
+Cut a section out of a video by time, without re-encoding.|Drop or choose the video file.|Enter the start and end times in the second box, for example 00:00:00 00:00:03.|Download the trimmed clip from the preview area.|Is the cut exact?|No. Stream copy starts on a key frame near the requested time, so the start may shift by up to a few seconds.|Does it work for every format?|The trimmed output is MP4, so the input needs video and audio that MP4 can hold.
+按时间切出视频片段，不重新编码。|拖放或选择视频文件。|在第二个框里写开始和结束时间，例如 00:00:00 00:00:03。|从预览区下载剪切后的片段。|剪切精确吗？|不完全精确，流复制会从最接近时间点的关键帧开始，可能有数秒偏移。|所有格式都支持吗？|输出是 MP4，输入的编码需要能被 MP4 容纳。
+時間範囲を指定して再エンコードなしで切り出します。|動画ファイルをドロップまたは選択します。|2つ目の欄に開始と終了時刻を書きます。例は 00:00:00 00:00:03 です。|プレビュー欄から切り出したクリップを保存します。|切り出しは正確ですか？|いいえ。ストリームコピーは指定時刻に近いキーフレームから始まるため、数秒ずれることがあります。|すべての形式に対応しますか？|出力は MP4 なので、入力のコーデックが MP4 に収まる必要があります。

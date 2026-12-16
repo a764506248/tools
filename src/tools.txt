@@ -104,3 +104,16 @@ meta-tag-previewer|frontend|Eye|Meta Tag Previewer|Meta 标签预览器|メタ�
 jsonpath-tester|json|ListTree|JSONPath Tester|JSONPath 测试器|JSONPath テスター|Run a JSONPath query and inspect every match.|运行 JSONPath 表达式并查看全部匹配项。|JSONPath 式を実行して一致する項目を一覧表示します。|jsonpath tester,jsonpath query,json path
 webrtc-ice-test|frontend|Network|WebRTC ICE Test|WebRTC ICE 测试|WebRTC ICE テスト|Collect ICE candidates from STUN and TURN servers.|通过 STUN 和 TURN 服务器收集 ICE 候选。|STUN や TURN サーバーから ICE 候補を収集します。|webrtc ice test,stun test,turn test
 webrtc-leak-test|frontend|ShieldCheck|WebRTC Leak Test|WebRTC 泄露测试|WebRTC 漏洩テスト|See which public and local addresses WebRTC exposes.|查看 WebRTC 会暴露哪些公网和本地地址。|WebRTC が公開するグローバルおよびローカルアドレスを確認します。|webrtc leak test,webrtc ip,real ip leak
+heic-to-jpg|image|ImageDown|HEIC to JPG|HEIC 转 JPG|HEIC から JPG|Convert iPhone HEIC photos to JPG in the browser.|在浏览器中把 iPhone 的 HEIC 照片转换为 JPG。|iPhone の HEIC 写真をブラウザで JPG に変換します。|heic to jpg,heic converter,iphone photo to jpg
+svg-to-png|image|Image|SVG to PNG|SVG 转 PNG|SVG から PNG|Rasterise an SVG at any width to PNG.|把 SVG 按任意宽度栅格化为 PNG。|SVG を任意の幅で PNG に変換します。|svg to png,svg converter,vector to png
+png-to-jpg|image|FileImage|PNG to JPG|PNG 转 JPG|PNG から JPG|Convert PNG images to smaller JPG files.|把 PNG 图片转换为体积更小的 JPG。|PNG 画像を小さめの JPG に変換します。|png to jpg,png converter,convert png
+jpg-to-png|image|FileImage|JPG to PNG|JPG 转 PNG|JPG から PNG|Convert JPG photos to lossless PNG.|把 JPG 照片转换为无损 PNG。|JPG の写真を可逆圧縮の PNG に変換します。|jpg to png,jpeg to png,convert jpg
+webp-to-png|image|FileImage|WebP to PNG|WebP 转 PNG|WebP から PNG|Convert WebP images to PNG.|把 WebP 图片转换为 PNG。|WebP 画像を PNG に変換します。|webp to png,webp converter,convert webp
+mov-to-mp4|video|Film|MOV to MP4|MOV 转 MP4|MOV から MP4|Convert QuickTime MOV video to MP4 in the browser.|在浏览器中把 QuickTime MOV 转换为 MP4。|QuickTime の MOV をブラウザで MP4 に変換します。|mov to mp4,mov converter,quicktime to mp4
+mkv-to-mp4|video|Film|MKV to MP4|MKV 转 MP4|MKV から MP4|Convert MKV video to MP4 for browsers and phones.|把 MKV 视频转为浏览器和手机可播的 MP4。|MKV をブラウザや端末で再生できる MP4 に変換します。|mkv to mp4,mkv converter,matroska to mp4
+webm-to-mp4|video|Film|WebM to MP4|WebM 转 MP4|WebM から MP4|Convert WebM video to H.264 MP4.|把 WebM 视频转换为 H.264 的 MP4。|WebM を H.264 の MP4 に変換します。|webm to mp4,webm converter,vp9 to mp4
+mp4-to-webm|video|Clapperboard|MP4 to WebM|MP4 转 WebM|MP4 から WebM|Convert MP4 video to WebM with VP8 and Opus.|把 MP4 视频转换为 VP8 与 Opus 的 WebM。|MP4 を VP8 と Opus の WebM に変換します。|mp4 to webm,mp4 converter,webm encoder
+video-to-gif|video|Clapperboard|Video to GIF|视频转 GIF|動画から GIF|Turn a video clip into an animated GIF.|把视频片段转换为 GIF 动图。|動画のクリップを GIF に変換します。|video to gif,gif maker,convert video to gif
+gif-to-mp4|video|Clapperboard|GIF to MP4|GIF 转 MP4|GIF から MP4|Convert an animated GIF to a smaller MP4.|把 GIF 动图转换为体积更小的 MP4。|GIF アニメを小さめの MP4 に変換します。|gif to mp4,gif converter,animated gif to video
+video-compressor|video|Shrink|Video Compressor|视频压缩|動画圧縮|Re-encode video with H.264 to shrink the file.|用 H.264 重新编码压缩视频体积。|H.264 で再エンコードして動画を小さくします。|video compressor,compress video,reduce video size
+video-trimmer|video|Scissors|Video Trimmer|视频剪切|動画トリマー|Cut a time range out of a video without re-encoding.|按时间段剪切视频，不重新编码。|時間範囲を指定して再エンコードなしで切り出します。|video trimmer,cut video,trim mp4
