@@ -345,7 +345,10 @@ export function setup(el, t, $) {
       ["webp", "jpeg", "png"].map((k) => option(k, k.toUpperCase())).join("") +
       "</select><label>" +
       t("Quality", "质量", "品質") +
-      '<input id="quality" type="range" min="1" max="100" value="78"></label>';
+      '<input id="quality" type="range" min="1" max="100" value="78"><output id="quality-value" for="quality">78</output></label>' +
+      '<span id="png-quality-note" hidden>' +
+      t("PNG reduces colors to compress. Quality 100 keeps all colors.", "PNG 通过减少颜色压缩，质量 100 保留全部颜色。", "PNG は色数を減らして圧縮します。品質 100 はすべての色を保持します。") +
+      '</span>';
   const copy = t("Copy", "复制", "コピー"),
     download = t("Download", "下载", "保存"),
     clear = t("Clear", "清空", "クリア"),
@@ -489,6 +492,15 @@ export function setup(el, t, $) {
     reset();
     src?.focus();
   };
+  if (id === "image-compressor") {
+    const updateQuality = () => {
+      $("#quality-value").textContent = $("#quality").value;
+      $("#png-quality-note").hidden = mode.value !== "png";
+    };
+    mode.addEventListener("input", updateQuality);
+    $("#quality").addEventListener("input", updateQuality);
+    updateQuality();
+  }
   for (const control of el.querySelectorAll(
     "#input,select,#extra,#quality,#n",
   )) {
@@ -595,9 +607,36 @@ export function setup(el, t, $) {
             video.src = blobURL;
             preview.append(video);
           }
-          preview.append(
-            filename + " · " + Math.ceil(res.blob.size / 1024) + " KB",
-          );
+          if (id === "image-compressor") {
+            const before = files[0].size;
+            const after = res.blob.size;
+            const percent = (Math.abs(before - after) / before * 100).toFixed(1);
+            let change = t("Same size", "体积相同", "同じサイズ");
+            if (res.original) {
+              change = t(
+                "The original is already smaller. Original file kept.",
+                "原图已较小，保留原文件。",
+                "元画像の方が小さいため、元のファイルを保持しました。",
+              );
+            } else if (after < before) {
+              change = t("Reduced by ", "减少 ", "削減 ") + percent + "%";
+            } else if (after > before) {
+              change = t("Increased by ", "增加 ", "増加 ") + percent + "%" + t(
+                ". Lower quality or dimensions for a smaller file.",
+                "，可降低质量或尺寸以缩小文件。",
+                "。品質やサイズを下げると小さくできます。",
+              );
+            }
+            preview.append(
+              filename + " · " + t("Original ", "原图 ", "元画像 ") +
+              before.toLocaleString() + " B → " + t("Output ", "输出 ", "出力 ") +
+              after.toLocaleString() + " B · " + change,
+            );
+          } else {
+            preview.append(
+              filename + " · " + Math.ceil(res.blob.size / 1024) + " KB",
+            );
+          }
         }
         if (res.video) {
           preview.append(res.video);

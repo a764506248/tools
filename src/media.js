@@ -247,6 +247,35 @@ async function imageConvert(id, file, o) {
   if (!blob) throw Error("Image");
   return { blob, name: "output." + (jpeg ? "jpg" : "png") };
 }
+async function compressPNG(canvas, ctx, quality, signal) {
+  signal.throwIfAborted();
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const worker = new Worker("/png-compressor.js", { type: "module" });
+  let stop;
+  try {
+    const encoded = await new Promise((resolve, reject) => {
+      stop = () => reject(signal.reason);
+      signal.addEventListener("abort", stop, { once: true });
+      worker.onmessage = ({ data }) =>
+        data.error ? reject(Error(data.error)) : resolve(data.encoded);
+      worker.onerror = () => reject(Error("PNG encoder could not load"));
+      worker.postMessage(
+        {
+          pixels: pixels.buffer,
+          width: canvas.width,
+          height: canvas.height,
+          quality,
+        },
+        [pixels.buffer],
+      );
+    });
+    return new Blob([encoded], { type: "image/png" });
+  } finally {
+    signal.removeEventListener("abort", stop);
+    worker.terminate();
+  }
+}
+
 export async function processMedia(id, s, o, files, t) {
   if (["png-to-jpg", "jpg-to-png", "webp-to-png", "svg-to-png", "heic-to-jpg"].includes(id))
     return imageConvert(id, files[0], o);
@@ -312,6 +341,7 @@ export async function processMedia(id, s, o, files, t) {
   const canvas = document.createElement("canvas"),
     ctx = canvas.getContext("2d");
   let format = "png";
+  let unchangedSize = false;
   if (files.length > 16) throw Error("1–16");
   async function bitmap(file) {
     const image = await createImageBitmap(file);
@@ -356,6 +386,8 @@ export async function processMedia(id, s, o, files, t) {
       ctx.fillStyle = "white";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    unchangedSize =
+      canvas.width === first.width && canvas.height === first.height;
     ctx.drawImage(first, 0, 0, canvas.width, canvas.height);
     first.close();
     if (id === "qr-code-decoder") {
@@ -374,9 +406,23 @@ export async function processMedia(id, s, o, files, t) {
     }
     format = o.mode;
   }
-  const blob = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/" + format, o.quality),
-  );
+  const blob =
+    id === "image-compressor" && format === "png"
+      ? await compressPNG(canvas, ctx, o.quality, o.signal)
+      : await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/" + format, o.quality),
+        );
   if (!blob) throw Error("Image");
+  if (blob.type !== "image/" + format)
+    throw Error(t(
+      "This browser cannot export this format",
+      "当前浏览器不支持导出所选格式",
+      "このブラウザは選択した形式で保存できません",
+    ));
+  if (
+    id === "image-compressor" && unchangedSize &&
+    files[0].type === blob.type && files[0].size <= blob.size
+  )
+    return { blob: files[0], name: files[0].name, original: true };
   return { blob, name: id + "." + blob.type.split("/")[1] };
 }
