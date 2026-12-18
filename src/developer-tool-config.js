@@ -1,0 +1,241 @@
+import { developerFixtures as f } from "./developer-fixtures.js";
+const json = (value) => JSON.stringify(value, null, 2);
+export const developerTools = [
+  {
+    id: "jwt-verifier",
+    category: "frontend",
+    icon: "ShieldCheck",
+    titles: [
+      "JWT Signature & Claims Verifier",
+      "JWT 签名与声明验证",
+      "JWT 署名・クレーム検証",
+    ],
+    descriptions: [
+      "Verify test JWT signatures with a pasted key and check issuer, audience, exp and nbf locally.",
+      "用本地密钥验证测试 JWT 签名，核对签发方、受众和有效期。",
+      "入力した鍵で JWT の署名、発行者、宛先と期限を検証します。",
+    ],
+    sample: f.jwt,
+    extra: json(f.policy),
+    extraLabel: [
+      "Trusted key and expected claims (JSON)",
+      "可信密钥与预期声明（JSON）",
+      "信頼する鍵と期待するクレーム（JSON）",
+    ],
+    hint: [
+      "Choose the algorithm in settings. Public JWKS or a test HS256 secret stays in this tab. Sample now is fixed Unix seconds.",
+      "在设置中指定算法。公钥集或测试密钥在本标签页处理，示例 now 是固定秒级时间。",
+      "設定でアルゴリズムを指定します。サンプルの now は固定の Unix 秒です。",
+    ],
+  },
+  {
+    id: "sd-jwt-verifier",
+    category: "frontend",
+    icon: "Fingerprint",
+    titles: ["SD-JWT Verifier", "SD-JWT 验证器", "SD-JWT 検証"],
+    descriptions: [
+      "Check issuer signatures, disclosures and optional holder key binding for RFC 9901 test presentations.",
+      "检查 RFC 9901 测试凭证的签名、披露摘要与持有人密钥绑定。",
+      "RFC 9901 の署名、開示ダイジェストと保有者の鍵バインディングを確認します。",
+    ],
+    sample: f.sdPresentation,
+    extra: json(f.sdPolicy),
+    extraLabel: [
+      "Trusted issuer key and holder policy (JSON)",
+      "可信签发方密钥与持有人策略（JSON）",
+      "発行者の鍵と保有者ポリシー（JSON）",
+    ],
+    hint: [
+      "Uses pasted public keys. Checks RFC 9901 core; credential status, trust chains and VC profiles need issuer-specific validation.",
+      "使用粘贴的公钥检查 RFC 9901 核心格式。凭证撤销状态、信任链和 VC 配置需另外验证。",
+      "貼り付けた公開鍵を使用します。失効、信頼チェーンと VC プロファイルは別途確認してください。",
+    ],
+  },
+  {
+    id: "json-repair",
+    category: "json",
+    icon: "Wrench",
+    titles: ["JSON Repair", "JSON 结构修复", "JSON 修復"],
+    descriptions: [
+      "Repair malformed JSON and LLM output locally, then review the result before schema validation.",
+      "本地修复 LLM 输出等损坏的 JSON 结构，审核结果后再校验数据约束。",
+      "壊れた JSON や LLM 出力をローカルで修復し、結果を確認できます。",
+    ],
+    sample: "```json\n{name: 'Ada', tags: ['api',],}\n```",
+    hint: [
+      "Repairs can infer missing structure. Review values and truncation before using the output; schema validation is a separate step.",
+      "修复可能推断缺失结构。请检查字段值和截断位置，再进行 Schema 校验。",
+      "欠落した構造を推測する場合があります。値を確認してからスキーマ検証を行ってください。",
+    ],
+  },
+  {
+    id: "json-schema-validator",
+    category: "json",
+    icon: "FileCheck",
+    titles: ["JSON Schema Validator", "JSON Schema 校验器", "JSON Schema 検証"],
+    descriptions: [
+      "Validate required, nullable and extra properties against draft 2020-12 or draft-07 JSON Schema.",
+      "按 2020-12 或 draft-07 Schema 校验必填、空值及额外字段。",
+      "2020-12 または draft-07 で必須、null と追加プロパティを検証します。",
+    ],
+    sample: '{"name":"Ada","age":null,"debug":true}',
+    extra: json({
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        age: { type: ["integer", "null"] },
+      },
+      required: ["name", "age"],
+      additionalProperties: false,
+    }),
+    extraLabel: ["JSON Schema", "JSON Schema", "JSON Schema"],
+    hint: [
+      "No type coercion or defaults. Formats are annotations. Remote references are not fetched; use local definitions. Duplicate keys are rejected.",
+      "不自动改类型或填默认值。format 仅作注释，不请求远程引用，重复键会被拒绝。",
+      "型の変換や既定値の追加は行いません。外部参照は取得せず、重複キーを拒否します。",
+    ],
+  },
+  {
+    id: "jsonl-converter",
+    category: "data",
+    icon: "ListTree",
+    titles: [
+      "JSONL / NDJSON Converter",
+      "JSONL / NDJSON 转换器",
+      "JSONL / NDJSON 変換",
+    ],
+    descriptions: [
+      "Convert JSON Lines to an array and arrays to NDJSON while preserving numeric tokens.",
+      "在逐行 JSON 与 JSON 数组间转换，保留数字原始文本。",
+      "数値トークンを保持して JSON Lines と配列を相互変換します。",
+    ],
+    sample: '{"id":9007199254740993,"name":"Ada"}\n{"id":2,"name":"Lin"}\n',
+    modes: [
+      ["jsonl-to-array", "JSONL → JSON array"],
+      ["array-to-jsonl", "JSON array → JSONL"],
+    ],
+    hint: [
+      "Every line must be JSON; interior blank lines fail. Paste or load up to 5 MB. Conversion holds the input and output in memory.",
+      "每行必须是有效 JSON，中间空行会报错。最多载入 5 MB，转换会在内存中保存输入和输出。",
+      "各行に JSON が必要です。途中の空行はエラーです。上限 5 MB、入力と出力をメモリに保持します。",
+    ],
+  },
+  {
+    id: "json-duplicate-key-checker",
+    category: "json",
+    icon: "CopyCheck",
+    titles: [
+      "JSON Duplicate Key Checker",
+      "JSON 重复键检查",
+      "JSON 重複キー検査",
+    ],
+    descriptions: [
+      "Find duplicate names in each JSON object with escaped JSON Pointer paths and exact offsets.",
+      "检查每个对象的重复键，提供 JSON Pointer 路径与原文偏移。",
+      "各オブジェクトの重複名を JSON Pointer と位置で報告します。",
+    ],
+    sample: '{"role":"reader","role":"admin","nested":{"a":1,"\\u0061":2}}',
+    hint: [
+      "Repeated names in different objects are independent. This checker reports duplicates without rewriting your input.",
+      "不同对象里的同名键独立处理，结果报告不会改写输入。",
+      "別のオブジェクトの同名キーは別扱いです。入力を書き換えずに報告します。",
+    ],
+  },
+  {
+    id: "http-json-response-inspector",
+    category: "frontend",
+    icon: "Network",
+    titles: [
+      "HTTP JSON Response Inspector",
+      "HTTP JSON 响应检查",
+      "HTTP JSON レスポンス検査",
+    ],
+    descriptions: [
+      "Inspect pasted status, headers and body to explain HTML responses, redirects and empty JSON errors.",
+      "粘贴 HTTP 状态、响应头和正文，检查 HTML、重定向或空响应。",
+      "貼り付けた HTTP レスポンスの HTML、リダイレクトと空本文を確認します。",
+    ],
+    sample:
+      "HTTP/1.1 200 OK\nContent-Type: text/html\n\n<!DOCTYPE html><title>Sign in</title>",
+    hint: [
+      "Paste an HTTP response with a blank line before its body. No URL is contacted. Inspect the redirect chain separately in DevTools.",
+      "粘贴 HTTP 响应，头和正文间保留空行。工具不请求网址，重定向链请在开发者工具中查看。",
+      "ヘッダーと本文の間に空行を入れます。URL に接続せず、貼り付けたレスポンスだけを解析します。",
+    ],
+  },
+  {
+    id: "json-prompt-generator",
+    category: "json",
+    icon: "MessageSquareCode",
+    titles: [
+      "JSON Prompt Generator",
+      "JSON 提示词生成器",
+      "JSON プロンプト生成",
+    ],
+    descriptions: [
+      "Build a schema-based JSON output prompt locally for your AI task and validate the response separately.",
+      "按任务和 Schema 在本地构建 JSON 输出提示词，再单独校验模型结果。",
+      "タスクとスキーマから JSON 出力プロンプトをローカルで作成します。",
+    ],
+    sample: "Extract the product name and price from the supplied description.",
+    extra: json({
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        price: { type: ["number", "null"] },
+      },
+      required: ["name", "price"],
+      additionalProperties: false,
+    }),
+    extraLabel: ["Output JSON Schema", "输出 JSON Schema", "出力 JSON Schema"],
+    hint: [
+      "Builds instructions; it does not call a model. Paste the prompt into your chosen model and validate its returned JSON.",
+      "工具构建提示词，不调用模型。将提示词交给所选模型后，再校验其输出。",
+      "指示文を作成します。モデルは呼び出しません。返された JSON を別途検証してください。",
+    ],
+  },
+  {
+    id: "json-fixture-generator",
+    category: "data",
+    icon: "Database",
+    titles: [
+      "JSON Test Data Generator",
+      "JSON 测试数据生成器",
+      "JSON テストデータ生成",
+    ],
+    descriptions: [
+      "Generate deterministic synthetic JSON records with string IDs for local parsing and load tests.",
+      "生成带字符串 ID 的确定性 JSON 假数据，用于解析与负载测试。",
+      "文字列 ID の合成 JSON を生成し、解析テストに使用できます。",
+    ],
+    sample: json({ records: 100, startId: "9007199254740993" }),
+    hint: [
+      "Synthetic records only, 1–50,000 rows. IDs are strings. Increase gradually and use a streaming program for larger files.",
+      "仅生成假数据，支持 1–50,000 行，ID 为字符串。更大的文件请用流式脚本生成。",
+      "合成データを 1〜50,000 行生成します。大きなファイルはストリーミングプログラムを使用してください。",
+    ],
+  },
+  {
+    id: "jsonb-query-builder",
+    category: "data",
+    icon: "TableProperties",
+    titles: [
+      "PostgreSQL JSONB CRUD Builder",
+      "PostgreSQL JSONB CRUD 模板",
+      "PostgreSQL JSONB CRUD テンプレート",
+    ],
+    descriptions: [
+      "Build parameterized PostgreSQL CRUD templates and JSON parameters for custom fields.",
+      "为自定义字段生成 PostgreSQL 参数化 CRUD 模板和独立参数。",
+      "カスタムフィールド用の PostgreSQL CRUD と独立したパラメータを生成します。",
+    ],
+    sample: '{"plan":"starter","seats":3}',
+    hint: [
+      "Generates SQL and separate parameters. It does not connect to a database. Patch uses a top-level merge; validate allowed fields server-side.",
+      "生成 SQL 和独立参数，不连接数据库。更新仅合并顶层字段，服务端仍需校验允许的字段。",
+      "SQL とパラメータを作成します。DB 接続は行わず、更新はトップレベルのマージです。",
+    ],
+  },
+];
+export const developerToolIds = new Set(developerTools.map((t) => t.id));

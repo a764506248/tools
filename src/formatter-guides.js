@@ -546,3 +546,35 @@ JSON.stringify(JSON.parse(raw))
     ],
   },
 ];
+
+// English additions retain the established canonical URLs and translated entries.
+formatterGuides.find(
+  (g) => g.slug === "format-json-large-integers",
+).localized[0].updated = "2026-12-18";
+formatterGuides.find(
+  (g) => g.slug === "format-json-large-integers",
+).localized[0].extraSections = [
+  {
+    heading: "Compare raw digits before and after a parse",
+    paragraphs: [
+      "I keep the raw JSON token visible when comparing formatters. The literal 9007199254740993 is valid JSON, but an ordinary JavaScript Number parse can already change its last digit. Converting that rounded value to BigInt afterward cannot recover the original token. Formatting source text and performing arithmetic are different operations.",
+      "The lossless formatter keeps the original numeric spelling, including exponent notation and duplicate member names, while adding indentation. The JSONL converter uses the same principle when framing complete records. When a workflow actually needs parsed application values, I choose a string-ID contract or a suitable lossless parser and test every consumer in the round trip.",
+      "I also distinguish this issue from JSON.stringify refusing a JavaScript BigInt value. That exception needs a deliberate serialization representation, such as a field-specific decimal string. A test should compare the received identifier with the source digits, not merely check that parsing succeeded. The companion BigInt serialization guide includes a runnable replacer and the boundary cases.",
+    ],
+  },
+];
+formatterGuides.find(
+  (g) => g.slug === "format-escaped-json-string",
+).localized[0].updated = "2026-12-18";
+formatterGuides.find(
+  (g) => g.slug === "format-escaped-json-string",
+).localized[0].extraSections = [
+  {
+    heading: "Stop after the intended encoding layer",
+    paragraphs: [
+      "I check the type returned by each decode before applying another transformation. A JSON string containing object-shaped text requires one parse to read that string, and a separate parse if the application contract says its contents are another JSON document. A normal object containing a backslash in a path or an escaped newline does not imply that an extra document layer exists.",
+      "For a small test I preserve an identifier such as 007 as a quoted string and compare it after decoding. I also keep a literal backslash-containing value. Deleting all backslashes with a regular expression can damage those values even when the output looks easier to read. The correct operation follows the producer’s encoding boundary.",
+      "After unwrapping the intended layer, run a syntax check and inspect the resulting value type. If an API expects an object and the decoded result is still a string, document the producer’s double-encoding behavior instead of silently adding an unlimited decode loop. For a response that starts with HTML, use the HTTP response diagnosis; unescaping cannot turn a login page into the expected API data.",
+    ],
+  },
+];

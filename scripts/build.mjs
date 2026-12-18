@@ -1,3 +1,6 @@
+import { developerGuides } from "../src/developer-guides.js";
+import { marked } from "marked";
+import { developerTools } from "../src/developer-tool-config.js";
 import { jwtGuides, jwtGuideSlugs } from "../src/jwt-guides.js";
 import { planned } from "../src/roadmap.js";
 import { sharingSchema } from "../src/sharing.js";
@@ -15,9 +18,81 @@ const read = (file) =>
     .trim()
     .split(/\r?\n/)
     .map((row) => row.split("|"));
-const tools = read("src/tools.txt"),
+const tools = [
+    ...read("src/tools.txt"),
+    ...developerTools.map((tool) => [
+      tool.id,
+      tool.category,
+      tool.icon,
+      ...tool.titles,
+      ...tool.descriptions,
+      tool.titles[0].toLowerCase(),
+    ]),
+  ],
   guides = read("src/guides.txt");
-const book = readHandbook(fs.readFileSync("src/handbook.txt", "utf8"), tools);
+const book = readHandbook(
+  fs.readFileSync("src/handbook.txt", "utf8"),
+  read("src/tools.txt"),
+);
+for (const tool of developerTools) {
+  book.set(tool.id, {
+    next: tool.category === "frontend" ? "jwt-decoder" : "json-formatter",
+    localized: tool.titles.map((title, i) => ({
+      intro: tool.descriptions[i],
+      steps:
+        i === 0
+          ? [
+              "Load the public sample or paste a small synthetic input.",
+              "Review the settings and click Run. Compare the result with the original input.",
+              "Save the output after checking the reported limits and verification scope.",
+            ]
+          : i === 1
+            ? [
+                "填入公开示例或粘贴测试内容。",
+                "核对设置后点击运行，对照原文检查结果。",
+                "确认页面提示的范围和限制后再保存输出。",
+              ]
+            : [
+                "公開サンプルかテスト入力を読み込みます。",
+                "設定を確認し、実行して元の入力と比較します。",
+                "処理の範囲と制限を確認して結果を保存します。",
+              ],
+      example: tool.sample,
+      faq: [
+        [
+          i === 0
+            ? "How do I use " + title + "?"
+            : i === 1
+              ? title + "如何处理输入？"
+              : title + "の使い方は？",
+          tool.hint[i],
+        ],
+        [
+          i === 0
+            ? "What input limits apply to " + title + "?"
+            : i === 1
+              ? title + "的输入限制是什么？"
+              : title + "の入力制限は？",
+          i === 0
+            ? "The workbench accepts 5 MB input, 1 MB settings and a 15-second processing window. Network services and application authorization require separate checks."
+            : i === 1
+              ? "输入上限 5 MB，设置上限 1 MB，处理上限 15 秒。网络服务和应用权限需另行检查。"
+              : "入力 5 MB、設定 1 MB、処理 15 秒が上限です。",
+        ],
+      ],
+      ...(i === 0
+        ? {
+            story: {
+              heading: title + " worked example",
+              first: tool.hint[0],
+              second:
+                "Use the accompanying guides for reproducible cases, expected output and boundary conditions.",
+            },
+          }
+        : {}),
+    })),
+  });
+}
 for (const [id, heading, first, second] of read("src/cases.txt")) {
   const record = book.get(id)?.localized[0];
   if (
@@ -213,6 +288,55 @@ for (const [n, article] of jwtGuides.entries()) {
     guides.length + formatterGuides.length + n,
   );
 }
+for (const [n, guide] of developerGuides.entries()) {
+  const markdown = fs.readFileSync(
+    "content/developer-guides/" + guide.slug + ".md",
+    "utf8",
+  );
+  const headings = [];
+  const renderer = new marked.Renderer();
+  renderer.heading = ({ depth, text, tokens }) => {
+    const id = text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    if (depth === 2) headings.push({ id, text });
+    return `<h${depth} id="${id}">${marked.parseInline(text)}</h${depth}>`;
+  };
+  const html = marked.parse(markdown, { renderer });
+  if (
+    guide.title.length > 75 ||
+    guide.description.length > 160 ||
+    !tools.some((t) => t[0] === guide.tool) ||
+    headings.length < 3
+  )
+    throw Error("Invalid developer guide: " + guide.slug);
+  const references = new Set([
+    ...guideSlugs,
+    ...jwtGuideSlugs,
+    ...developerGuides.map((g) => g.slug),
+  ]);
+  if (guide.related.some((id) => !references.has(id)))
+    throw Error("Missing related guide: " + guide.slug);
+  for (const term of guide.terms)
+    keywords.set(term, "/guides/" + guide.slug + "/");
+  add(
+    "en",
+    "/guides/" + guide.slug + "/",
+    "guides",
+    guide.slug,
+    guide.title,
+    guide.description,
+    guide.tool.startsWith("jwt") || guide.tool.startsWith("sd-jwt")
+      ? "frontend"
+      : "json",
+    "BookOpen",
+    JSON.stringify({ ...guide, html, headings }),
+    guide.tool,
+    guide.terms.join(" "),
+    1000 + n,
+  );
+}
 for (const [k, path] of keywords)
   sql.push(
     "INSERT OR REPLACE INTO xxf_keywords VALUES (" +
@@ -328,6 +452,7 @@ await build({
     regex: "src/regex.js",
     "json-query": "src/json-query-worker.js",
     "png-compressor": "src/png-compressor-worker.js",
+    "developer-worker": "src/developer-worker.js",
   },
   outdir: "dist",
   platform: "browser",
@@ -342,7 +467,8 @@ console.log(
     " tools in catalog (image hosting requires IMAGES), " +
     (guides.length +
       formatterGuides.length +
-      jwtGuides.filter((g) => !g.existing).length) +
+      jwtGuides.filter((g) => !g.existing).length +
+      developerGuides.length) +
     " guides, " +
     keywords.size +
     " keywords, " +

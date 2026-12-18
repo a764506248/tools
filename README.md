@@ -34,7 +34,7 @@ SELECT COUNT(*) FROM xxf_keywords;
 
 ## 短链接与图床
 
-默认保留 64 款已发布工具，主入口展示其中 20 款 JSON 与 JWT 工具。短链按顺序写入 5 个 D1 库。图床内容保留在目录数据中，未绑定 R2 时隐藏工具页、上传接口、图片链接、全站入口和地图记录。
+目录包含 129 款工具，未绑定 R2 时公开 128 款。主入口展示全部工具分类。短链按顺序写入 5 个 D1 库。图床内容保留在目录数据中，未绑定 R2 时隐藏工具页、上传接口、图片链接、全站入口和地图记录。
 
 - 短链先写原库 `DB`，再按绑定编号从 `LINKS_2` 写到 `LINKS_5`。新增库只存短链相关数据，首次使用时自动建表。原库仍负责站点目录和密钥。原有 10 位短码指向原库，11 位短码的首位是库号。上线后请勿交换绑定次序或删除旧库。
 - 写入前读取 D1 返回的 `meta.size_after`，达到 `LINK_DB_LIMIT_BYTES`（默认 475,000,000 字节）或遇到明确的单库已满错误时尝试下一库。阈值给目录和配额留出空间，并发写入可能略超阈值。五库都达到阈值时暂停创建，旧链接仍可读取。账户级存储或读写配额耗尽时切库无效，详见 [D1 限制](https://developers.cloudflare.com/d1/platform/limits/)。
@@ -134,3 +134,11 @@ npm run dev
 JSONPath 可在首页或 Formatter 中选择对应模式，也可直接访问 `/#mode=query`。查询支持标准路径、递归、通配符、切片与条件筛选。输入上限为 1 MiB，超时 3 秒，结果上限 10,000 项。查询输出保留原始数字，数值筛选仍采用 JavaScript 精度。输入、搜索及编辑不会自动保存或上传。
 
 运行 `TEST_ORIGIN=http://localhost:8787 node scripts/check-json-workspace.mjs` 可复查新增工作流。
+
+## JWT / JSON 长尾教程与功能
+
+新增 26 篇英文教程并增强 6 篇已有教程，原始 50 个长尾词按搜索意图对应 1–2 个页面，映射见 [关键词覆盖表](docs/seo-keyword-coverage.json)。新工具有 JWT 签名与声明验证、SD-JWT 验证、JSON 修复、Schema 校验、JSONL 转换、重复键检查、HTTP 响应检查、JSON 提示词构建、测试数据生成和 PostgreSQL JSONB CRUD 模板。JSONPath 测试器支持 RFC 9535 筛选，CSV 支持按 JSON Pointer 展开对象列。
+
+教程正文在 content/developer-guides，元数据在 src/developer-guides.js。构建时生成数据库记录与文章正文，自动加入指南目录、关联工具、Canonical、英文 hreflang、TechArticle、BreadcrumbList 和 Sitemap。
+
+npm test 检查核心处理、原始词覆盖、文章元数据、内链、公开示例及可执行代码。启动本地服务后执行 scripts/check-developer-workbench.mjs，核对三语工具、26 个文章示例链接、手机布局和取消操作。公开合成测试凭据不含私钥，签名策略的 now 是用于复现的固定秒级时间。SD-JWT 覆盖 RFC 9901 核心与配置的持有人绑定，凭证状态与 VC 配置需另行验证。JSONB 模板测试在本地 PGlite 引擎执行 SQL，Java 应用需运行自己的 JDBC 集成测试。

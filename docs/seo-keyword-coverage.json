@@ -1,0 +1,395 @@
+{
+  "date": "2026-12-18",
+  "language": "en",
+  "source": "https://github.com/a764506248/dailyRoot/blob/main/observations/2026-12-18/1400/jwt-json-keywords.md",
+  "policy": "Each original long-tail phrase maps to one or two substantial articles. Synonyms share a canonical guide; distinct tasks have separate examples.",
+  "keywords": [
+    {
+      "keyword": "jwt jwks kid not found",
+      "intent": "1",
+      "articles": [
+        "/guides/jwt-kid-not-found-jwks/",
+        "/guides/jwt-jwks-cache-key-rotation/"
+      ]
+    },
+    {
+      "keyword": "jwt kid not found",
+      "intent": "1",
+      "articles": [
+        "/guides/jwt-kid-not-found-jwks/",
+        "/guides/jwt-jwks-cache-key-rotation/"
+      ]
+    },
+    {
+      "keyword": "no matching key found in jwks",
+      "intent": "1",
+      "articles": [
+        "/guides/jwt-kid-not-found-jwks/",
+        "/guides/jwt-jwks-cache-key-rotation/"
+      ]
+    },
+    {
+      "keyword": "Unable to find a signing key that matches",
+      "intent": "1",
+      "articles": [
+        "/guides/jwt-kid-not-found-jwks/",
+        "/guides/jwt-jwks-cache-key-rotation/"
+      ]
+    },
+    {
+      "keyword": "jwks cache key rotation",
+      "intent": "1",
+      "articles": [
+        "/guides/jwt-kid-not-found-jwks/",
+        "/guides/jwt-jwks-cache-key-rotation/"
+      ]
+    },
+    {
+      "keyword": "unexpected token in json at position 0",
+      "intent": "2",
+      "articles": [
+        "/guides/unexpected-token-json-html-response/",
+        "/guides/json-empty-response-204/"
+      ]
+    },
+    {
+      "keyword": "Unexpected token < in JSON at position 0",
+      "intent": "2",
+      "articles": [
+        "/guides/unexpected-token-json-html-response/",
+        "/guides/json-empty-response-204/"
+      ]
+    },
+    {
+      "keyword": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+      "intent": "2",
+      "articles": [
+        "/guides/unexpected-token-json-html-response/",
+        "/guides/json-empty-response-204/"
+      ]
+    },
+    {
+      "keyword": "fetch returns html instead of json",
+      "intent": "2",
+      "articles": [
+        "/guides/unexpected-token-json-html-response/",
+        "/guides/json-empty-response-204/"
+      ]
+    },
+    {
+      "keyword": "repair json llm output",
+      "intent": "3",
+      "articles": [
+        "/guides/repair-llm-json-output/",
+        "/guides/json-repair-vs-schema-validation/"
+      ]
+    },
+    {
+      "keyword": "repair malformed json from llm",
+      "intent": "3",
+      "articles": [
+        "/guides/repair-llm-json-output/",
+        "/guides/json-repair-vs-schema-validation/"
+      ]
+    },
+    {
+      "keyword": "fix invalid json from chatgpt",
+      "intent": "3",
+      "articles": [
+        "/guides/repair-llm-json-output/",
+        "/guides/json-repair-vs-schema-validation/"
+      ]
+    },
+    {
+      "keyword": "json repair vs schema validation",
+      "intent": "3",
+      "articles": [
+        "/guides/repair-llm-json-output/",
+        "/guides/json-repair-vs-schema-validation/"
+      ]
+    },
+    {
+      "keyword": "jwt audience invalid",
+      "intent": "JWT受众错误",
+      "articles": [
+        "/guides/jwt-audience-invalid/",
+        "/guides/access-token-vs-id-token/"
+      ]
+    },
+    {
+      "keyword": "invalid audience jwt",
+      "intent": "JWT受众错误",
+      "articles": [
+        "/guides/jwt-audience-invalid/",
+        "/guides/access-token-vs-id-token/"
+      ]
+    },
+    {
+      "keyword": "access token vs id token",
+      "intent": "JWT受众错误",
+      "articles": [
+        "/guides/jwt-audience-invalid/",
+        "/guides/access-token-vs-id-token/"
+      ]
+    },
+    {
+      "keyword": "jwt issuer invalid",
+      "intent": "JWT签发方错误",
+      "articles": [
+        "/guides/jwt-issuer-mismatch/"
+      ]
+    },
+    {
+      "keyword": "jwt issuer mismatch",
+      "intent": "JWT签发方错误",
+      "articles": [
+        "/guides/jwt-issuer-mismatch/"
+      ]
+    },
+    {
+      "keyword": "invalid signature jwt",
+      "intent": "JWT签名错误",
+      "articles": [
+        "/guides/jwt-invalid-signature-hs256-rs256/",
+        "/guides/jwt-decode-vs-verify/"
+      ]
+    },
+    {
+      "keyword": "HS256 vs RS256 verification",
+      "intent": "JWT签名错误",
+      "articles": [
+        "/guides/jwt-invalid-signature-hs256-rs256/",
+        "/guides/jwt-decode-vs-verify/"
+      ]
+    },
+    {
+      "keyword": "jwt expired but not expired",
+      "intent": "JWT时间",
+      "articles": [
+        "/guides/jwt-clock-skew-nbf/",
+        "/guides/read-jwt-expiration/"
+      ]
+    },
+    {
+      "keyword": "jwt clock skew",
+      "intent": "JWT时间",
+      "articles": [
+        "/guides/jwt-clock-skew-nbf/",
+        "/guides/read-jwt-expiration/"
+      ]
+    },
+    {
+      "keyword": "nbf token not active",
+      "intent": "JWT时间",
+      "articles": [
+        "/guides/jwt-clock-skew-nbf/",
+        "/guides/read-jwt-expiration/"
+      ]
+    },
+    {
+      "keyword": "decode jwt without secret",
+      "intent": "JWT秘密与解码",
+      "articles": [
+        "/guides/can-a-jwt-be-decoded/",
+        "/guides/decode-jwt-python/"
+      ]
+    },
+    {
+      "keyword": "jwt decoder without secret key",
+      "intent": "JWT秘密与解码",
+      "articles": [
+        "/guides/can-a-jwt-be-decoded/",
+        "/guides/decode-jwt-python/"
+      ]
+    },
+    {
+      "keyword": "pyjwt decode without secret",
+      "intent": "JWT秘密与解码",
+      "articles": [
+        "/guides/decode-jwt-python/",
+        "/guides/can-a-jwt-be-decoded/"
+      ]
+    },
+    {
+      "keyword": "sd-jwt verifier",
+      "intent": "SD-JWT",
+      "articles": [
+        "/guides/sd-jwt-vs-jwt/",
+        "/guides/verify-sd-jwt-disclosures-key-binding/"
+      ]
+    },
+    {
+      "keyword": "sd-jwt vs jwt",
+      "intent": "SD-JWT",
+      "articles": [
+        "/guides/sd-jwt-vs-jwt/",
+        "/guides/verify-sd-jwt-disclosures-key-binding/"
+      ]
+    },
+    {
+      "keyword": "jsonpath filter not working",
+      "intent": "JSONPath过滤",
+      "articles": [
+        "/guides/jsonpath-filter-not-working/",
+        "/guides/jsonpath-property-name-dot/"
+      ]
+    },
+    {
+      "keyword": "jsonpath filter array of objects",
+      "intent": "JSONPath过滤",
+      "articles": [
+        "/guides/jsonpath-filter-not-working/",
+        "/guides/jsonpath-property-name-dot/"
+      ]
+    },
+    {
+      "keyword": "jsonpath property name with dot",
+      "intent": "JSONPath过滤",
+      "articles": [
+        "/guides/jsonpath-filter-not-working/",
+        "/guides/jsonpath-property-name-dot/"
+      ]
+    },
+    {
+      "keyword": "jsonl vs json",
+      "intent": "JSONL",
+      "articles": [
+        "/guides/jsonl-vs-json/",
+        "/guides/convert-jsonl-json-array/"
+      ]
+    },
+    {
+      "keyword": "ndjson vs json",
+      "intent": "JSONL",
+      "articles": [
+        "/guides/jsonl-vs-json/",
+        "/guides/convert-jsonl-json-array/"
+      ]
+    },
+    {
+      "keyword": "convert jsonl to json array",
+      "intent": "JSONL",
+      "articles": [
+        "/guides/jsonl-vs-json/",
+        "/guides/convert-jsonl-json-array/"
+      ]
+    },
+    {
+      "keyword": "json to csv nested objects",
+      "intent": "JSON到表格",
+      "articles": [
+        "/guides/flatten-json-to-csv-nested-objects/"
+      ]
+    },
+    {
+      "keyword": "flatten json array to csv",
+      "intent": "JSON到表格",
+      "articles": [
+        "/guides/flatten-json-to-csv-nested-objects/"
+      ]
+    },
+    {
+      "keyword": "json duplicate keys",
+      "intent": "JSON重复键",
+      "articles": [
+        "/guides/json-duplicate-keys-parser/"
+      ]
+    },
+    {
+      "keyword": "json parser duplicate keys last value",
+      "intent": "JSON重复键",
+      "articles": [
+        "/guides/json-duplicate-keys-parser/"
+      ]
+    },
+    {
+      "keyword": "json schema required vs null",
+      "intent": "JSON Schema",
+      "articles": [
+        "/guides/json-schema-required-null/",
+        "/guides/json-schema-additionalproperties/"
+      ]
+    },
+    {
+      "keyword": "json schema additionalproperties false",
+      "intent": "JSON Schema",
+      "articles": [
+        "/guides/json-schema-required-null/",
+        "/guides/json-schema-additionalproperties/"
+      ]
+    },
+    {
+      "keyword": "json formatter bigint",
+      "intent": "JSON大整数",
+      "articles": [
+        "/guides/format-json-large-integers/",
+        "/guides/json-stringify-bigint-error/"
+      ]
+    },
+    {
+      "keyword": "json parse large number precision loss",
+      "intent": "JSON大整数",
+      "articles": [
+        "/guides/format-json-large-integers/",
+        "/guides/json-stringify-bigint-error/"
+      ]
+    },
+    {
+      "keyword": "Do not know how to serialize a BigInt",
+      "intent": "JSON大整数",
+      "articles": [
+        "/guides/format-json-large-integers/",
+        "/guides/json-stringify-bigint-error/"
+      ]
+    },
+    {
+      "keyword": "pretty print double encoded json",
+      "intent": "JSON转义",
+      "articles": [
+        "/guides/format-escaped-json-string/"
+      ]
+    },
+    {
+      "keyword": "json formatter remove backslashes",
+      "intent": "JSON转义",
+      "articles": [
+        "/guides/format-escaped-json-string/"
+      ]
+    },
+    {
+      "keyword": "ai json",
+      "intent": "AI JSON提示词",
+      "articles": [
+        "/guides/json-prompt-generator-schema/"
+      ]
+    },
+    {
+      "keyword": "json prompt generator",
+      "intent": "AI JSON提示词",
+      "articles": [
+        "/guides/json-prompt-generator-schema/"
+      ]
+    },
+    {
+      "keyword": "give me every huge json file",
+      "intent": "托管相关词",
+      "articles": [
+        "/guides/generate-large-json-test-files/"
+      ]
+    },
+    {
+      "keyword": "java postgresql crud with \"custom fields\" jsonb column",
+      "intent": "托管相关词",
+      "articles": [
+        "/guides/java-postgresql-jsonb-custom-fields-crud/"
+      ]
+    },
+    {
+      "keyword": "oot majora's mask combo randomizer spoiler log json",
+      "intent": "托管相关词",
+      "articles": [
+        "/guides/inspect-randomizer-spoiler-log-json/"
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@ export function jwtArticle(item, esc, icon) {
     `<figure><figcaption>${icon("Code", 17)}${esc(title)}</figcaption><pre><code>${esc(code)}</code></pre></figure>`;
   return `<div class="reading lesson"><article class="manual">
     <h1>${esc(a.title)}</h1>
-    <div class="byline"><a href="/about/">binorytools</a> · <time datetime="2026-12-16">2026-12-16</time></div>
+    <div class="byline"><a href="/about/">binorytools</a> · <time datetime="2026-12-16">2026-12-16</time>${a.updated ? ` · Updated <time datetime="${a.updated}">${a.updated}</time>` : ""}</div>
     <p>${inline(a.lead)}</p>
     ${fig("Synthetic JWT with a demo signature", jwtSample)}
     <a class="next-tool" href="/tools/jwt-decoder/#jwt-example=${a.slug}">Try this example in JWT Decoder ${icon("ArrowRight", 16)}</a>
@@ -21,6 +21,7 @@ export function jwtArticle(item, esc, icon) {
         .map((x) => (x === "jwt" ? "JWT" : x === "json" ? "JSON" : x))
         .join(" "),
     )} ${icon("ArrowRight", 16)}</a></section>
+    <a class="next-tool" href="/tools/jwt-verifier/">Signature & claims verifier ${icon("ArrowRight", 16)}</a>
     <section><h2>Related JWT guides</h2>${a.related
       .map((id) => {
         const g = jwtGuides.find((g) => g.slug === id);

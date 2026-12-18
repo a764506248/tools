@@ -1,0 +1,26 @@
+export function developerArticle(item, rows, esc, icon) {
+  const article = JSON.parse(item.example);
+  const toolLink = (id) => {
+    const tool = rows.find((row) => row.kind === "tools" && row.slug === id);
+    return tool
+      ? `<a class="next-tool" href="/tools/${id}/${id === article.tool ? `#case=${article.slug}` : ""}">${esc(tool.title)} ${icon("ArrowRight", 16)}</a>`
+      : "";
+  };
+  return `<div class="reading lesson"><article class="manual">
+    <h1>${esc(article.title)}</h1><div class="byline"><a href="/about/">binorytools</a> · <time datetime="${article.date}">${article.date}</time></div>
+    <nav class="guide-toc" aria-label="On this page">${article.headings.map((heading) => `<a href="#${heading.id}">${esc(heading.text)}</a>`).join("")}</nav>
+    ${article.html}
+    <p class="note">Worked examples checked on ${article.date} with Node.js 26.5.0 and Chrome 159. Synthetic fixtures and regression checks are available in the <a href="https://github.com/a764506248/tools/blob/main/tests/developer-tools.test.mjs">test source</a>. ${article.tool === "jsonb-query-builder" ? "PostgreSQL statements use a local PGlite test engine. JDBC integration depends on the receiving Java application." : ""}</p>
+    <section><h2>Try the worked example</h2>${toolLink(article.tool)}</section>
+    </article><aside><div class="reader-links"><section><h2>Tools for this guide</h2>${[article.tool, ...article.tools].map(toolLink).join("")}</section>
+    <section><h2>Related guides</h2>${article.related
+      .map((id) => {
+        const guide = rows.find(
+          (row) => row.kind === "guides" && row.slug === id,
+        );
+        return guide
+          ? `<a class="next-tool" href="${guide.path}">${esc(guide.title)}</a>`
+          : "";
+      })
+      .join("")}</section></div></aside></div>`;
+}

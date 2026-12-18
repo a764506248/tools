@@ -3409,3 +3409,47 @@ body:has(main.landing) {
     width: 100%;
   }
 }
+.guide-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.guide-toc a {
+  color: var(--accent);
+}
+.manual table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.manual th,
+.manual td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.manual th {
+  background: var(--sub);
+}
+.manual > pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sub);
+  line-height: 1.6;
+}
+.manual > pre code {
+  font-size: 13px;
+  white-space: pre;
+}

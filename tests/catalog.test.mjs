@@ -1,3 +1,5 @@
+import { developerTools } from "../src/developer-tool-config.js";
+import { developerGuides } from "../src/developer-guides.js";
 import { jwtGuides } from "../src/jwt-guides.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -67,8 +69,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const root = origin + (lang === "en" ? "" : "/" + lang);
     for (const [kind, n] of Object.entries({
       pages: 6,
-      tools: 119,
-      guides: lang === "en" ? 37 : 31,
+      tools: 119 + developerTools.length,
+      guides: lang === "en" ? 37 + developerGuides.length : 31,
     })) {
       const map = origin + `/sitemap-${lang}-${kind}.xml`;
       assert.ok(maps.includes(map), map);
@@ -95,8 +97,14 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   }
   assert.equal((await fetch("/sitemap-fr-tools.xml")).status, 404);
   assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
-  assert.equal(urls.length, 474);
-  assert.equal(new Set(urls).size, 474);
+  assert.equal(
+    urls.length,
+    474 + developerTools.length * 3 + developerGuides.length,
+  );
+  assert.equal(
+    new Set(urls).size,
+    474 + developerTools.length * 3 + developerGuides.length,
+  );
   const titles = new Set();
   const edges = new Map();
   const intros = new Set(),
@@ -154,9 +162,11 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       assert.ok(footer.includes('href="' + prefix + path + '"'), url);
     }
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
-    const englishOnly = jwtGuides.some(
-      (g) => !g.existing && url === origin + "/guides/" + g.slug + "/",
-    );
+    const englishOnly =
+      developerGuides.some((g) => url === origin + "/guides/" + g.slug + "/") ||
+      jwtGuides.some(
+        (g) => !g.existing && url === origin + "/guides/" + g.slug + "/",
+      );
     assert.equal(html.match(/hreflang=/g)?.length, englishOnly ? 2 : 4);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
     const blocks = Array.from(
@@ -345,8 +355,8 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         assert.ok(urls.includes(origin + href), href);
     }
   }
-  assert.equal(intros.size, 357);
-  assert.equal(questions.size, 714);
+  assert.equal(intros.size, 357 + developerTools.length * 3);
+  assert.equal(questions.size, 714 + developerTools.length * 6);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -379,7 +389,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     const xml = await (
       await withoutImages("/sitemap-" + lang + "-tools.xml")
     ).text();
-    assert.equal(parser.parse(xml).urlset.url.length, 118);
+    assert.equal(
+      parser.parse(xml).urlset.url.length,
+      118 + developerTools.length,
+    );
     assert.doesNotMatch(xml, /image-hosting|workers\.dev/);
     for (const path of [
       "/",
@@ -402,7 +415,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       );
       if (path === "/") {
         const nav = html.match(/<nav>(.*?)<\/nav>/s)[1];
-        assert.equal(nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length, 118);
+        assert.equal(
+          nav.match(/href="[^"#]*\/tools\/[\w-]+\/"/g)?.length,
+          118 + developerTools.length,
+        );
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
         assert.equal(shortcuts.match(/<a href=/g)?.length, 36);
         assert.ok(

@@ -1,3 +1,4 @@
+import { developerToolIds } from "./developer-tool-config.js";
 import { jwtSample, jwtExampleSlugs } from "./jwt-samples.js";
 import { convert } from "./convert.js";
 const jwt =
@@ -96,6 +97,10 @@ export const sampleFor = (id) =>
     ? '[{"name":"Ada","id":1},{"name":"Lin","id":2}]'
     : "Hello, 世界!");
 export function setup(el, t, $) {
+  if (developerToolIds.has(el.dataset.tool)) {
+    import("./developer-client.js").then(module => module.setup(el, t));
+    return;
+  }
   const id = el.dataset.tool;
   const manual = [
     "m3u8-player",
@@ -338,6 +343,10 @@ export function setup(el, t, $) {
     options = number(t("Rounds", "轮数", "ラウンド"), 10, 12, 4);
   if (id === "photo-collage-maker")
     options = number(t("Columns", "列数", "列数"), 2, 16);
+  if (id === "json-to-csv")
+    options = '<label>' + t("Nested objects", "嵌套对象", "入れ子のオブジェクト") + '<select id="mode">' +
+      option("preserve", t("Keep JSON cells", "保留为 JSON 单元格", "JSON セルを保持")) +
+      option("flatten", t("Flatten with JSON Pointer headers", "按 JSON Pointer 展开列", "JSON Pointer の列に展開")) + '</select></label>';
   if (id === "image-compressor")
     options =
       number(t("Max width", "最大宽度", "最大幅"), 1280, 4096) +
@@ -397,7 +406,7 @@ export function setup(el, t, $) {
     player,
     timer,
     job,
-    filename = "output.txt",
+    filename = id === "json-to-csv" ? "output.csv" : "output.txt",
     revision = 0;
 
   function clearResult() {
@@ -699,4 +708,14 @@ export function setup(el, t, $) {
     src.value = src.defaultValue = jwtSample;
   if (src && !src.defaultValue) sample();
   else update();
+  const caseId = location.hash.match(/^#case=([a-z0-9-]+)$/)?.[1];
+  if (caseId) import("./developer-cases.js").then(({ developerCases }) => {
+    const example = developerCases[caseId];
+    if (!example || !src) return;
+    reset(); src.value = example.source;
+    if (extra && example.extra !== undefined) extra.value = example.extra;
+    if (mode && example.mode) mode.value = example.mode;
+    el.dataset.caseReady = caseId;
+    update();
+  });
 }

@@ -1269,7 +1269,8 @@ async function webrtcGather(servers, signal, timeoutMs) {
   pc.close();
   return list;
 }
-async function table(id, x) {
+async function table(id, x, flatten = false) {
+  if (flatten) x = (await import("./developer-tools.js")).flattenRecords(x);
   const list = Array.isArray(x) ? x : [x];
   if (!list.length || list.some((item) => type(item) !== "object"))
     throw Error('[{ "key": "value" }]');
@@ -1469,7 +1470,7 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     case "json-to-csv":
     case "json-to-html-table":
     case "json-to-markdown-table":
-      return table(id, json());
+      return table(id, json(), o.mode === "flatten");
     case "csv-to-json": {
       const { data, errors } = (await import("papaparse")).default.parse(s, {
         header: true,
@@ -1792,11 +1793,23 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     case "meta-tag-previewer":
       return metaPreview(s);
     case "jsonpath-tester": {
-      const { JSONPath } = await import("jsonpath-plus");
-      const path = (o.extra || "$").trim();
-      const value = json();
-      const result = JSONPath({ path, json: value, wrap: true, eval: false });
-      return pretty(result);
+      const expression = (o.extra || "$").trim();
+      if (typeof Worker === "undefined")
+        return (await import("./json-query.js")).queryJSON(s, expression).text;
+      return new Promise((resolve, reject) => {
+        const worker = new Worker("/json-query.js", { type: "module" });
+        const stop = () => { worker.terminate(); clearTimeout(timer); reject(o.signal.reason); };
+        const finish = (error, value) => {
+          clearTimeout(timer); worker.terminate();
+          o.signal?.removeEventListener("abort", stop);
+          error ? reject(Error(error)) : resolve(value);
+        };
+        const timer = setTimeout(() => finish("JSONPath processing timed out"), 5000);
+        o.signal?.addEventListener("abort", stop, { once: true });
+        worker.onerror = () => finish("JSONPath worker could not load");
+        worker.onmessage = ({ data }) => finish(data.error, data.text);
+        worker.postMessage({ source: s, expression });
+      });
     }
     case "webrtc-ice-test": {
       const urls = s.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean);

@@ -1,3 +1,5 @@
+import { developerGuideSlugs } from "./developer-guides.js";
+import { developerArticle } from "./developer-article.js";
 import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
 import { jwtArticle } from "./jwt-article.js";
 import { roadmap } from "./roadmap.js";
@@ -106,8 +108,13 @@ function render(origin, lang, path, rows) {
   const entry = item?.kind === "tools" ? JSON.parse(item.example) : null;
   const jwtEnglish =
     lang === "en" && item?.kind === "guides" && jwtGuideSlugs.has(item.slug);
+  const developerEnglish =
+    lang === "en" &&
+    item?.kind === "guides" &&
+    developerGuideSlugs.has(item.slug);
   const englishOnly =
-    jwtEnglish && !jwtGuides.find((g) => g.slug === item.slug).existing;
+    developerEnglish ||
+    (jwtEnglish && !jwtGuides.find((g) => g.slug === item.slug).existing);
   const pageLanguages = englishOnly ? ["en"] : Object.keys(tags);
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
@@ -405,6 +412,12 @@ function render(origin, lang, path, rows) {
     "JSON 整形ガイド",
   );
   const directory = () =>
+    (lang === "en"
+      ? section(
+          "JWT & JSON troubleshooting",
+          guideList(guides.filter((g) => developerGuideSlugs.has(g.slug))),
+        )
+      : "") +
     section(formatterLabel, guideList(guides.filter(isFormatterGuide))) +
     (lang === "en"
       ? section(
@@ -418,7 +431,10 @@ function render(origin, lang, path, rows) {
         guides.filter(
           (g) =>
             !isFormatterGuide(g) &&
-            !(lang === "en" && jwtGuideSlugs.has(g.slug)),
+            !(
+              lang === "en" &&
+              (jwtGuideSlugs.has(g.slug) || developerGuideSlugs.has(g.slug))
+            ),
         ),
       ),
     );
@@ -436,13 +452,14 @@ function render(origin, lang, path, rows) {
     <div class="reading lesson">
       <article class="manual">
         <h1>${esc(title)}</h1>
-        <div class="byline"><a href="${root}/about/">${brand}</a> · <time datetime="2026-12-15">2026-12-15</time></div>
+        <div class="byline"><a href="${root}/about/">${brand}</a> · <time datetime="2026-12-15">2026-12-15</time>${data.updated ? ` · Updated <time datetime="${data.updated}">${data.updated}</time>` : ""}</div>
         <p>${inline(data.lead)}</p>
         ${figure(l("Sample input", "输入示例", "入力例"), data.sample)}
         <a class="next-tool" href="${root + formatter.path}#example=${item.slug}">${l("Try this example in JSON Formatter", "在 JSON 格式化工具中试这个示例", "この例を JSON 整形で試す")} ${icon("ArrowRight", 16)}</a>
         <section><h2>${esc(data.step)}</h2><p>${inline(data.action)}</p>
         ${figure(data.caption, data.code)}</section>
         <section><h2>${esc(data.check)}</h2><p>${inline(data.conclusion)}</p></section>
+        ${(data.extraSections || []).map((s) => `<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${inline(p)}</p>`).join("")}</section>`).join("")}
         <div class="references">${l("References", "参考资料", "参考資料")}
           ${data.sources.map(([name, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(name)} ${icon("ArrowUpRight", 14)}</a>`).join("")}
         </div>
@@ -613,6 +630,8 @@ ${upcoming}
 ${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
 ${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
+  } else if (developerEnglish) {
+    body = crumb("/guides/") + developerArticle(item, rows, esc, icon);
   } else if (jwtEnglish) {
     body = crumb("/guides/") + jwtArticle(item, esc, icon);
   } else if (item && isFormatterGuide(item)) {
@@ -672,9 +691,18 @@ ${section(
     publisher,
     isPartOf: { "@id": siteId },
     ...(item?.kind === "guides" ? { headline: title } : {}),
-    ...(item && (isFormatterGuide(item) || jwtEnglish)
+    ...(item && (isFormatterGuide(item) || jwtEnglish || developerEnglish)
       ? {
-          datePublished: jwtEnglish ? "2026-12-16" : "2026-12-15",
+          datePublished: developerEnglish
+            ? "2026-12-18"
+            : jwtEnglish
+              ? "2026-12-16"
+              : "2026-12-15",
+          ...(developerEnglish
+            ? { dateModified: "2026-12-18" }
+            : JSON.parse(item.example).updated
+              ? { dateModified: JSON.parse(item.example).updated }
+              : {}),
           author: publisher,
           mainEntityOfPage: url,
           image: origin + "/share.png",

@@ -759,5 +759,12 @@ export function setup(el, t, $) {
   };
   const hashMode = location.hash.match(/^#mode=(tree|query|format)$/)?.[1];
   changeMode(hashMode || mode);
+  const caseId = location.hash.match(/^#case=([a-z0-9-]+)$/)?.[1];
+  if (caseId) import("./developer-cases.js").then(({ developerCases }) => {
+    const example = developerCases[caseId];
+    if (!example) return;
+    replace(example.source);
+    el.dataset.caseReady = caseId;
+  });
   el.dataset.ready = "true";
 }

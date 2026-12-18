@@ -7,6 +7,7 @@ const section = (heading, paragraphs, code) => ({ heading, paragraphs, code });
 export const jwtGuides = [
   {
     slug: "can-a-jwt-be-decoded",
+    updated: "2026-12-18",
     existing: true,
     title: "Decode a JWT Without a Secret or Public Key",
     description:
@@ -35,6 +36,11 @@ export const jwtGuides = [
       section("Keep the example separate from a live credential", [
         "Use the built-in sample when sharing screenshots. This decoder handles pasted tokens in the browser, and the sample button only loads the public fixture. A screenshot or copied output can still reveal the contents you displayed. Replace a real subject, email address or tenant ID with test data when reproducing an issue.",
       ]),
+      section("Compare inspection with a signed verification fixture", [
+        "I keep two different public fixtures for this comparison. The decoder example uses a demonstration signature, which is enough to inspect its Base64URL header and UTF-8 payload. The verifier has a separately signed synthetic token and an explicit key, issuer, audience and clock policy. A successful inspection of the first fixture is expected even though it cannot prove a signature.",
+        "When I reproduce the boundary, I first read the original claims, then change the verifier’s expected audience while retaining its signed token. The verification fails without changing the displayed claim values. This gives the phrase `decode jwt without secret` a precise scope: reading a representation requires no signing secret, while accepting a request requires the application’s trusted verification policy.",
+        "For a shared report I retain the original compact test token, the tool operation, expected claims and the exact observed result. I do not reconstruct signed input by pretty-printing the payload. JSON formatting can change the encoded bytes, so a re-encoded payload with the old signature is a different test case.",
+      ]),
     ],
     sources: [
       ["RFC 7519 · JWT representation", rfc + "#section-3"],
@@ -46,6 +52,7 @@ export const jwtGuides = [
   },
   {
     slug: "read-jwt-expiration",
+    updated: "2026-12-18",
     existing: true,
     title: "Check JWT Expiration and Convert exp to a UTC Date",
     description:
@@ -74,6 +81,11 @@ export const jwtGuides = [
       ]),
       section("A remaining lifetime does not settle a 401", [
         "If the dates look right, compare the intended issuer and audience with your application configuration. A server can also reject a revoked session or a bad signature. Record the UTC comparison in the bug report, then inspect the server’s validation result. Do not change expiration checks merely to make a failing test token pass.",
+      ]),
+      section("Replay a boundary instead of trusting a countdown", [
+        "I write down the exp value and the clock used by the verifier before deciding whether the token should be accepted. A browser countdown describes that browser’s calculation. A service can have another clock or an explicit tolerance, so I compare the server’s UTC timestamp at the failing request as well.",
+        "With a fixed signed test token, I move only the verifier’s now setting across exp and then across nbf. The first change tests expiration and the second tests the earliest acceptance time. A small explicitly configured tolerance changes the boundary; it does not refresh the token or correct an audience mismatch. This is why I keep time, key and recipient tests independent.",
+        "For a useful regression record I preserve a just-before and a just-after case, the selected tolerance and the exact error. I also test an absent or incorrectly typed claim according to the issuer contract. Iat is not a universal replacement for an expiration rule, and a date that looks plausible in local time should still be compared in UTC.",
       ]),
     ],
     sources: [
@@ -142,6 +154,7 @@ export const jwtGuides = [
   },
   {
     slug: "decode-jwt-python",
+    updated: "2026-12-18",
     title: "Decode a JWT in Python Without Verifying the Signature",
     description:
       "Inspect a test JWT with PyJWT, compare the payload with an online decoder and understand the limits of disabling signature verification.",
@@ -180,6 +193,11 @@ print(json.dumps({'header': header, 'payload': payload},
       section("Return to a verified decode in application code", [
         "Use PyJWT’s verified decode with a trusted key and configured algorithms when implementing authentication. Configure the intended audience and issuer for that application as well. Keep this inspection script outside the request-handling path so its options cannot silently become the service’s validation policy.",
         "For an issue report, copy only a synthetic example and its observed output. A token entered through a terminal can remain visible in terminal history or screen recordings even when it was not included in the shell command.",
+      ]),
+      section("Keep an unverified Python inspection reproducible", [
+        "I compare the Python output with the same public fixture used in the browser, including its Unicode name and fixed timestamps. I record which package provides the jwt import and its version. A similarly named package or a different options object can make two short examples appear equivalent while they perform different checks.",
+        "The `pyjwt decode without secret` workflow deliberately opts out of establishing a signature. Keep that option in an inspection script instead of copying it into the request-acceptance path. To investigate an actual rejection, obtain the verifier’s error code and supply its expected issuer, audience, algorithm and trusted key in a separate verified test.",
+        "The browser’s new verification workbench can reproduce wrong-audience, wrong-issuer and temporal failures with a signed synthetic sample. Its displayed fixed clock is part of the reproduction. The Python integration still needs to run its own library and environment tests; a matching decoded dictionary does not establish that both systems validated the same policy.",
       ]),
     ],
     sources: [
@@ -239,6 +257,7 @@ print(json.dumps({'header': header, 'payload': payload},
   },
   {
     slug: "jwt-decode-vs-verify",
+    updated: "2026-12-18",
     title: "JWT Decode vs Verify – Why a Readable Token Can Fail",
     description:
       "Learn why a JWT decoder can read a token that fails signature verification. Follow a test case from payload inspection to application checks.",
@@ -272,6 +291,14 @@ print(json.dumps({'header': header, 'payload': payload},
         "Describe which stage rejected the request and which environment produced it. Include a synthetic reproduction, the expected issuer and audience, the relevant UTC comparison and the library error name. A screenshot showing readable JSON alone cannot identify why an API rejected a token.",
         "binorytools currently decodes the header and payload and compares numeric timestamps. It does not verify HS256 or RS256 signatures. Use your application’s verification workflow to establish whether the token can be accepted.",
       ]),
+      section(
+        "Exercise a verification failure without changing decoded claims",
+        [
+          "I use the signature-and-claims verifier’s public sample to make this distinction observable. It contains a real synthetic HS256 signature and trusted settings for a test issuer and audience. Running the unchanged sample succeeds. Changing only the expected audience fails, while the original header and payload remain readable in the decoder.",
+          "I then restore the audience and change the test secret. This tests signature failure independently. For an RSA-signed fixture I distinguish a missing kid in the supplied JWKS from an eligible but unrelated public key. The first prevents selection; the second allows a cryptographic attempt that should fail. A generic application message may conceal that difference, so record the library error as well.",
+          "The workbench reports the scope of its successful result and the UTC validation clock. Application authorization, token revocation and account state remain service-specific checks. In a report I name the operation actually performed—inspection, signature validation or claim-policy validation—so a screenshot of readable JSON cannot substitute for an acceptance test.",
+        ],
+      ),
     ],
     sources: [
       [
