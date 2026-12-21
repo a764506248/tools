@@ -505,6 +505,22 @@ await sharp("scripts/share.svg")
   .composite([{ input: mark, left: 78, top: 86 }])
   .png()
   .toFile("dist/binorytools-json.png");
+const humanityArt = await sharp("public/declaude-humanity.webp")
+  .resize(650, 630, { fit: "cover", position: "centre" })
+  .toBuffer();
+await sharp({
+  create: { width: 1200, height: 630, channels: 3, background: "#101218" },
+})
+  .composite([
+    { input: humanityArt, left: 550, top: 0 },
+    {
+      input: Buffer.from(fs.readFileSync("scripts/declaude-share.svg")),
+      left: 0,
+      top: 0,
+    },
+  ])
+  .png()
+  .toFile("dist/declaude-share-v1.png");
 await sharp("public/toolbox.svg", { density: 120 })
   .resize({ width: 610 })
   .extend({

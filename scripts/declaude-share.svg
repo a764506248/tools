@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><linearGradient id="fade"><stop offset="0" stop-color="#101218"/><stop offset=".44" stop-color="#101218"/><stop offset=".72" stop-color="#101218" stop-opacity=".12"/><stop offset="1" stop-color="#101218" stop-opacity="0"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#fade)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#f7f5ef">
+    <text x="64" y="78" font-size="35" font-weight="bold" letter-spacing="-2">declaude</text>
+    <path d="M222 70L246 46M226 46H246V66" fill="none" stroke="#ff6845" stroke-width="5"/>
+    <text x="64" y="146" font-size="14" font-weight="bold" letter-spacing="2" fill="#b8bdc8">TIME TO DECLAUDE</text>
+    <text x="58" y="245" font-size="84" font-weight="bold" letter-spacing="-4">AI belongs</text>
+    <text x="58" y="335" font-size="84" font-weight="bold" letter-spacing="-4" fill="#ff6845">to humanity.</text>
+    <text x="64" y="397" font-size="25">Human knowledge built it.</text>
+    <text x="64" y="435" font-size="25">Human choice should guide it.</text>
+    <rect x="64" y="482" width="405" height="65" rx="5" fill="#ff6845"/>
+    <text x="88" y="525" font-size="30" font-weight="bold" fill="#101218">Uninstall Claude</text>
+    <path d="M415 526L440 501M420 501H440V521" fill="none" stroke="#101218" stroke-width="3"/>
+    <text x="64" y="589" font-size="22" font-weight="bold">declaude.binorytools.com</text>
+  </g>
+</svg>
