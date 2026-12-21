@@ -18,8 +18,10 @@
 - [x] 新增 Claude Code still runs after uninstall 专题，包含临时命令的 PATH 顺序实验和多安装来源检查。
 - [x] 新增 Claude alternatives for JSON workflows 专题，包含固定发票输入、JSON Schema 与五组校验结果。
 - [x] 三篇文章均超过 450 个英文单词，主页面提供直达入口，文章关联背景指南、讨论区和相关工具。
-- [ ] 合并远端匿名留言功能后完成 73 项回归与浏览器复核，普通推送后检查线上文章和 Sitemap。
-- [x] 按用户补充要求将 by binorytools 链接移到页面底部 footer。
+- [x] 合并远端匿名留言功能后 73 项回归通过，三篇线上文章均核对单一 H1、自指 canonical、正文与讨论区链接，英文 Sitemap 已包含三篇文章及真实修改日。主页面三张支持卡片与 footer 署名位置已在生产环境核验。
+- [x] 按用户补充要求将 by binorytools 链接移到页面底部 footer，生产 DOM 确认仅有一处署名。
+
+[支持文章发布提交](https://github.com/a764506248/tools/commit/3e8c929) · [底部署名与合并发布提交](https://github.com/a764506248/tools/commit/6d612d32acbd27543cbbd13abb17deed48c6a0e9)
 
 ## 用户指定的 Declaude 内页
 

@@ -1,6 +1,6 @@
 If the Claude cancel button is missing, start with the receipt for the subscription. The account signed into the app and the service handling renewal are two pieces of evidence to connect. A cancellation control becomes useful once you have identified the purchase channel that owns that recurring charge.
 
-I use a small record with four fields when working through this problem. Record the merchant shown on the receipt, the account identifier, the purchase channel and the next renewal date. Keep that record with your own billing documents. These fields make it easier to distinguish an account mismatch from an already completed cancellation.
+A small record with four fields helps when working through this problem. Record the merchant shown on the receipt, the account identifier, the purchase channel and the next renewal date. Keep that record with your own billing documents. These fields make it easier to distinguish an account mismatch from an already completed cancellation.
 
 ## Identify the purchase channel
 
