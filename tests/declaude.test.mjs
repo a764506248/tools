@@ -79,6 +79,20 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
   assert.match(html, /npm uninstall -g @anthropic-ai\/claude-code/);
   assert.match(html, /winget uninstall Anthropic.ClaudeCode/);
   assert.match(html, /data-copy-command/);
+  for (const slug of [
+    "claude-cancel-button-missing",
+    "claude-code-still-runs-after-uninstall",
+    "claude-alternatives-json-workflows",
+  ])
+    assert.ok(html.includes(`href="https://binorytools.com/guides/${slug}/"`));
+  for (const term of [
+    "time to declaude",
+    "cancel claude",
+    "claude alternatives",
+    "claude boycott",
+    "anthropic boycott",
+  ])
+    assert.ok(html.toLowerCase().includes(term));
   assert.match(
     await (await call("/sitemap.xml")).text(),
     /<loc>https:\/\/declaude.binorytools.com\/<\/loc>/,

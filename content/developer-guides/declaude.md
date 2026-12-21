@@ -66,6 +66,8 @@ If you encounter valid JSON with the wrong fields, the existing [JSON repair and
 
 ## Questions readers ask
 
+For a specific problem, continue with [a missing Claude cancel button](/guides/claude-cancel-button-missing/), [a Claude Code command that remains after uninstall](/guides/claude-code-still-runs-after-uninstall/), or [a JSON workflow migration test](/guides/claude-alternatives-json-workflows/). Each guide develops the corresponding checks and links back to the community page.
+
 You can add an anonymous statement at the [Declaude community pledge counter](https://declaude.binorytools.com/). It records one pledge per browser cookie and displays the saved total. Its voting method is explained on the page.
 
 ### Where do I complete cancellation?

@@ -9,7 +9,16 @@
 - [x] 留言和回复保存到 D1，最新内容随服务端 HTML 输出，支持继续加载较早留言和回复。
 - [x] 自动测试覆盖会话轮换与过期、重复用户名、输入校验、并发重试、回复归属、HTML 转义、分页、限流和失败回滚，共 67 项测试通过。
 - [x] 本地真实浏览器验证注册、主留言、回复、公开阅读、退出和重新登录。
-- [ ] 普通推送后核对线上账号表单、公开留言接口、SEO 元数据、站点地图和部署结果。
+- [x] 已普通推送，Cloudflare 构建部署成功，线上账号表单、标题、描述、自指 canonical 与单一 H1 已核验。临时线上账号完成注册、退出和再次登录验证，随后清理测试账号记录。
+
+## Declaude 支持文章
+
+- [x] 主页面覆盖 declaude、time to declaude、cancel Claude、Claude alternatives、Claude boycott、Anthropic boycott，并在来源明确的说明中提到 Yann LeCun。
+- [x] 新增 Claude cancel button missing 专题，处理购买渠道、账号匹配和退订状态。
+- [x] 新增 Claude Code still runs after uninstall 专题，包含临时命令的 PATH 顺序实验和多安装来源检查。
+- [x] 新增 Claude alternatives for JSON workflows 专题，包含固定发票输入、JSON Schema 与五组校验结果。
+- [x] 三篇文章均超过 450 个英文单词，主页面提供直达入口，文章关联背景指南、讨论区和相关工具。
+- [ ] 完成 69 项回归与浏览器复核，普通推送后检查线上文章和 Sitemap。
 
 ## 用户指定的 Declaude 内页
 

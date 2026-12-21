@@ -56,6 +56,9 @@ const pageUpdates = {
   "/tools/json-to-zod/": "2026-12-21",
   "/tools/m3u8-player/": "2026-12-21",
   "/guides/declaude/": "2026-12-21",
+  "/guides/claude-cancel-button-missing/": "2026-12-21",
+  "/guides/claude-code-still-runs-after-uninstall/": "2026-12-21",
+  "/guides/claude-alternatives-json-workflows/": "2026-12-21",
 };
 // Keep every file at the root so each sitemap can cover its localized URLs.
 const sitemaps = Object.keys(tags).flatMap((lang) =>

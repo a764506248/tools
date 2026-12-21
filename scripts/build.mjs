@@ -429,7 +429,8 @@ for (const [n, guide] of developerGuides.entries()) {
   if (
     guide.title.length > 75 ||
     guide.description.length > 160 ||
-    !tools.some((t) => t[0] === guide.tool) ||
+    (!(guide.family === "reference" && !guide.tool) &&
+      !tools.some((t) => t[0] === guide.tool)) ||
     headings.length < 3
   )
     throw Error("Invalid developer guide: " + guide.slug);
@@ -451,8 +452,8 @@ for (const [n, guide] of developerGuides.entries()) {
     guide.description,
     guide.family === "media"
       ? "image"
-      : guide.tool.startsWith("jwt") ||
-          guide.tool.startsWith("sd-jwt") ||
+      : guide.tool?.startsWith("jwt") ||
+          guide.tool?.startsWith("sd-jwt") ||
           guide.family === "token" ||
           guide.tool === "mcp-config-validator"
         ? "frontend"
