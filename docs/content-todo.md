@@ -23,6 +23,15 @@
 
 [支持文章发布提交](https://github.com/a764506248/tools/commit/3e8c929) · [底部署名与合并发布提交](https://github.com/a764506248/tools/commit/6d612d32acbd27543cbbd13abb17deed48c6a0e9)
 
+## Declaude 子域名内容与站点地图调整
+
+- [x] 根据用户补充要求，将事件背景、退订按钮缺失、卸载后仍能运行三篇文章归属到 Declaude 子域名。
+- [x] 子站首页直接链接三篇内页，内页互链并连接投票与讨论入口，旧主域名文章地址通过 301 转向对应子域名地址。
+- [x] 子站 Sitemap 包含首页和三篇文章共四个 URL，文章具备自指 canonical、独立描述、Article 与 BreadcrumbList 结构化数据。
+- [x] 按现有子站样式统一米白背景、Inter 字体、橙色标识、卡片与 footer。桌面双栏阅读，390 像素手机布局实测页面宽度与内容宽度一致，代码块内部横向滚动。
+- [x] 将首页与背景文章聚焦到 Declaude 事件、退订、数据导出、卸载及社区讨论，支持文章入口采用对应问题主题。
+- [ ] 普通推送后核验线上四个 URL、正文入口、迁移跳转和 sitemap，重新提交 Search Console 并记录实际处理结果。
+
 ## 用户指定的 Declaude 内页
 
 用户后续指定以 declaude.binorytools.com 承载独立投票页。已完成的英文指南作为事件背景和官方退订说明入口。

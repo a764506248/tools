@@ -1,5 +1,5 @@
 import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
-import { declaudeHost, handleDeclaude } from "./declaude.js";
+import { declaudeHost, declaudeGuides, handleDeclaude } from "./declaude.js";
 import { cleanCommunity } from "./declaude-community.js";
 import { tokenGuideSlugs } from "./token-guides.js";
 import { developerGuideSlugs, referenceGuideSlugs } from "./developer-guides.js";
@@ -55,9 +55,6 @@ const pageUpdates = {
   "/tools/": "2026-12-21",
   "/tools/json-to-zod/": "2026-12-21",
   "/tools/m3u8-player/": "2026-12-21",
-  "/guides/declaude/": "2026-12-21",
-  "/guides/claude-cancel-button-missing/": "2026-12-21",
-  "/guides/claude-code-still-runs-after-uninstall/": "2026-12-21",
   "/guides/claude-alternatives-json-workflows/": "2026-12-21",
 };
 // Keep every file at the root so each sitemap can cover its localized URLs.
@@ -93,9 +90,11 @@ const colors = {
 };
 // Retain the full D1 catalog so adding the IMAGES binding restores the tool.
 function publishedRows(rows, env) {
-  return env.IMAGES
-    ? rows
-    : rows.filter((row) => row.path !== "/tools/image-hosting/");
+  return rows.filter(
+    (row) =>
+      (env.IMAGES || row.path !== "/tools/image-hosting/") &&
+      !declaudeGuides.some((guide) => row.path === `/guides/${guide.slug}/`),
+  );
 }
 function render(origin, lang, path, rows) {
   const l = (a, b, c) => ({ en: a, zh: b, ja: c })[lang];
@@ -848,6 +847,16 @@ export default {
       return handleSharing(req, env, origin, ensureCatalog);
     if (!["GET", "HEAD"].includes(req.method))
       return new Response(null, { status: 405 });
+    const movedGuide = declaudeGuides.find(
+      (guide) =>
+        url.pathname === `/guides/${guide.slug}/` ||
+        url.pathname === `/guides/${guide.slug}`,
+    );
+    if (movedGuide)
+      return Response.redirect(
+        `https://${declaudeHost}/guides/${movedGuide.slug}/${url.search}`,
+        301,
+      );
     if (url.protocol === "http:" && origin.startsWith("https://")) {
       const destination = new URL(origin);
       destination.pathname = url.pathname;

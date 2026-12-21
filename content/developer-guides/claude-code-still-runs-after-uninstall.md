@@ -63,6 +63,6 @@ An editor terminal can inherit an environment from the editor process. Compare i
 
 A terminal command and an editor integration are separate installation surfaces. Anthropic's documentation notes that the VS Code extension includes a private CLI copy for its panel. Its setup page also explains that integrations can recreate shared configuration directories when used. [Editor and installation documentation](https://code.claude.com/docs/en/troubleshoot-install#check-for-conflicting-installations) · [Configuration removal details](https://code.claude.com/docs/en/setup#remove-configuration-files).
 
-Inventory configuration and session material you want to retain before choosing any cleanup operation. If you are moving MCP configuration to another client, use the [client-format guide](/guides/mcp-config-validator-client-formats/) to inspect the destination wrapper and field types.
+Inventory configuration and session material you want to retain before choosing any cleanup operation. Record which Claude settings you backed up and which installation each remaining directory belongs to.
 
 Finally, repeat the same resolution commands in the intended terminal. Record the result alongside the package action you took. Subscription changes can be tracked through the [billing checklist](https://declaude.binorytools.com/#cancel), and the [community discussion](https://declaude.binorytools.com/#discussion) provides a place to describe a specific remaining path or error.

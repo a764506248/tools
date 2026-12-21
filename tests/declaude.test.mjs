@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
-import { declaudeSchema } from "../src/declaude.js";
+import { declaudeSchema, declaudeGuides } from "../src/declaude.js";
 
 const origin = "https://declaude.binorytools.com";
 const seed = JSON.parse(readFileSync("generated/seed.json", "utf8"));
@@ -90,13 +90,12 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
   for (const slug of [
     "claude-cancel-button-missing",
     "claude-code-still-runs-after-uninstall",
-    "claude-alternatives-json-workflows",
+    "declaude",
   ])
-    assert.ok(html.includes(`href="https://binorytools.com/guides/${slug}/"`));
+    assert.ok(html.includes(`href="/guides/${slug}/"`));
   for (const term of [
     "time to declaude",
     "cancel claude",
-    "claude alternatives",
     "claude boycott",
     "anthropic boycott",
   ])
@@ -121,6 +120,71 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
     await call("/declaude/", {}, "http://localhost:8793")
   ).text();
   assert.ok(local.includes('data-endpoint="/declaude/api/vote"'));
+});
+
+test("Declaude sitemap covers four focused, self-canonical pages with the shared visual shell", async () => {
+  const { call } = fixture();
+  const map = await (await call("/sitemap.xml")).text();
+  const urls = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(urls, [
+    origin + "/",
+    ...declaudeGuides.map((guide) => `${origin}/guides/${guide.slug}/`),
+  ]);
+  assert.equal(urls.length, 4);
+  const home = await (await call()).text();
+  assert.ok(!home.includes("claude-alternatives-json-workflows"));
+  assert.ok(!home.includes("JSON Schema"));
+  for (const guide of declaudeGuides) {
+    const path = `/guides/${guide.slug}/`;
+    const response = await call(path);
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
+    assert.ok(html.includes('href="/declaude.css"'));
+    assert.ok(html.includes('class="page guide-page"'));
+    assert.equal(html.match(/<h1>/g).length, 1);
+    assert.ok(html.includes('aria-label="On this page"'));
+    assert.ok(html.includes('href="/#discussion"'));
+    assert.ok(html.includes("Public sources reviewed on"));
+    assert.ok(!html.includes('src="/declaude.js"'));
+    assert.ok(!html.includes("/tools/"));
+    assert.ok(!html.includes("claude-alternatives-json-workflows"));
+    assert.ok(
+      !html.match(/<header>(.*?)<\/header>/s)[1].includes("by binorytools"),
+    );
+    assert.ok(
+      html.match(/<footer>(.*?)<\/footer>/s)[1].includes("by binorytools"),
+    );
+    const schema = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
+    );
+    assert.equal(schema["@graph"][0].mainEntityOfPage, origin + path);
+    assert.equal(schema["@graph"][0]["@type"], "Article");
+    assert.equal(schema["@graph"][0].datePublished, guide.date);
+    const head = await call(path, { method: "HEAD" });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), "");
+    assert.equal(head.headers.get("set-cookie"), null);
+    assert.equal((await call(path, { method: "POST" })).status, 405);
+    assert.equal(
+      (await call(path.slice(0, -1) + "?from=nav")).headers.get("location"),
+      origin + path + "?from=nav",
+    );
+    for (const match of html.matchAll(/href="(\/guides\/[^"#]+)"/g))
+      assert.equal((await call(match[1])).status, 200);
+    for (const match of html.matchAll(/href="#([^"]+)"/g))
+      assert.ok(html.includes(`id="${match[1]}"`), match[1]);
+    const local = await (
+      await call("/declaude" + path, {}, "http://127.0.0.1:8793")
+    ).text();
+    assert.ok(local.includes('href="/declaude/#discussion"'));
+    assert.ok(local.includes('href="/declaude/guides/'));
+  }
+  assert.equal(
+    (await call("/guides/claude-alternatives-json-workflows/")).status,
+    404,
+  );
+  assert.equal((await call("/guides/unknown/")).status, 404);
 });
 
 test("concurrent votes and retries add one pledge per browser and survive schema redeployment", async () => {

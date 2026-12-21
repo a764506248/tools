@@ -136,5 +136,10 @@ test("sitemap lastmod marks changed existing pages and preserves the public URL 
         );
     }
   }
-  assert.equal(count, 471 + developerTools.length * 3 + developerGuides.length);
+  assert.equal(
+    count,
+    471 +
+      developerTools.length * 3 +
+      developerGuides.filter((guide) => guide.site !== "declaude").length,
+  );
 });

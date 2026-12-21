@@ -71,6 +71,7 @@ test("new guides have distinct long-form content, runnable links and truthful En
         guide.fixtures?.length ||
         developerCases[guide.slug],
     );
+    if (guide.site === "declaude") continue;
     const path = "/guides/" + guide.slug + "/";
     const res = await request(path);
     assert.equal(res.status, 200);
@@ -111,72 +112,46 @@ test("new guides have distinct long-form content, runnable links and truthful En
       assert.equal((await request(match[1])).status, 200, match[1]);
   }
   const index = await (await request("/guides/")).text();
-  for (const g of developerGuides)
+  for (const g of developerGuides.filter((g) => g.site !== "declaude"))
     assert.ok(index.includes("/guides/" + g.slug + "/"));
   const sitemap = await (await request("/sitemap-en-guides.xml")).text();
-  for (const g of developerGuides)
+  for (const g of developerGuides.filter((g) => g.site !== "declaude"))
     assert.ok(sitemap.includes(origin + "/guides/" + g.slug + "/"));
 });
 
-test("Declaude reference guide has source review, working tool links and a portable synthetic note", async () => {
-  const guide = developerGuides.find((g) => g.slug === "declaude");
-  const markdown = fs.readFileSync(
-    "content/developer-guides/declaude.md",
-    "utf8",
-  );
-  const example = JSON.parse(markdown.match(/```json\n([\s\S]*?)\n```/)[1]);
-  assert.equal(example.expected.ticket_id, "0042");
-  assert.equal(example.expected.needs_reply, true);
-  assert.equal(guide.family, "reference");
-  const path = "/guides/declaude/";
-  const html = await (await request(path)).text();
-  assert.match(html, /Public sources reviewed on 2026-12-21/);
-  assert.match(html, /AI workflows<\/div>/);
-  assert.doesNotMatch(
-    html,
-    /Worked examples checked|Node\.js 26\.5\.0|#case=declaude/,
-  );
-  assert.ok(html.includes("/tools/json-viewer/#work"));
-  assert.ok(
-    html.includes(
-      "https://www.anthropic.com/news/expanding-safeguards-ai-research",
-    ),
-  );
-  assert.ok(
-    html.includes(
-      "https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription",
-    ),
-  );
+test("moved Declaude guides redirect to the subdomain and leave the main sitemap", async () => {
   const directory = await (await request("/guides/")).text();
-  assert.match(directory, /AI workflow guides/);
-  assert.equal(directory.match(/href="\/guides\/declaude\/"/g)?.length, 1);
-  const tool = await (await request("/tools/json-viewer/")).text();
-  assert.ok(tool.includes('href="' + path + '"'));
   const sitemap = await (await request("/sitemap-en-guides.xml")).text();
+  for (const guide of developerGuides.filter(
+    (guide) => guide.site === "declaude",
+  )) {
+    const path = `/guides/${guide.slug}/`;
+    for (const suffix of ["", "?from=old%20link"]) {
+      const response = await request(path + suffix);
+      assert.equal(response.status, 301);
+      assert.equal(
+        response.headers.get("location"),
+        `https://declaude.binorytools.com${path}${suffix}`,
+      );
+    }
+    assert.equal(
+      (await request(path.slice(0, -1))).headers.get("location"),
+      `https://declaude.binorytools.com${path}`,
+    );
+    assert.ok(!directory.includes(`href="${path}"`));
+    assert.ok(!sitemap.includes(origin + path));
+  }
+  const jsonGuide = await (
+    await request("/guides/claude-alternatives-json-workflows/")
+  ).text();
   assert.ok(
-    sitemap.includes(
-      `<loc>${origin + path}</loc><lastmod>${guide.date}</lastmod>`,
+    jsonGuide.includes(
+      'href="https://declaude.binorytools.com/guides/declaude/"',
     ),
   );
-});
-
-test("Declaude support guides connect specific search intents to the community and sitemap", async () => {
-  const slugs = [
-    "claude-cancel-button-missing",
-    "claude-code-still-runs-after-uninstall",
-    "claude-alternatives-json-workflows",
-  ];
-  for (const slug of slugs) {
-    const html = await (await request(`/guides/${slug}/`)).text();
-    assert.ok(
-      html.includes('href="https://declaude.binorytools.com/#discussion"'),
-    );
-    assert.ok(html.includes('href="/guides/declaude/"'));
-    if (slug !== "claude-alternatives-json-workflows") {
-      assert.ok(!html.includes("Tools for this guide"));
-      assert.ok(!html.includes("Try the related tool"));
-    }
-  }
+  assert.ok(
+    sitemap.includes(origin + "/guides/claude-alternatives-json-workflows/"),
+  );
 });
 
 test("support article fixtures reproduce PATH ordering and invoice validation outcomes", () => {

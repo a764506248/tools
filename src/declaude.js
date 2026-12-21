@@ -10,8 +10,13 @@ import {
   handleComments,
   loadComments,
 } from "./declaude-comments.js";
+import { developerGuides } from "./developer-guides.js";
+import { declaudeArticle } from "./declaude-article.js";
 
 export const declaudeHost = "declaude.binorytools.com";
+export const declaudeGuides = developerGuides.filter(
+  (guide) => guide.site === "declaude",
+);
 const canonical = `https://${declaudeHost}/`;
 const cookieName = "declaude-voter";
 const cookiePattern =
@@ -35,7 +40,7 @@ function page(total, voted, base, community, anonymous) {
     `<div class="command"><pre><code>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre><button class="copy-command" data-copy-command type="button">Copy command</button></div>`;
   const title = "Time to Declaude — Cancel Claude and Join the Discussion";
   const description =
-    "Join Declaude, discuss Claude alternatives, post messages and replies, and follow official steps to cancel Claude and uninstall its apps.";
+    "Join the Declaude pledge, share messages and replies, and follow official steps to cancel Claude, export your data and uninstall its apps.";
   const schema = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -69,7 +74,7 @@ function page(total, voted, base, community, anonymous) {
         <button id="pledge-button" data-endpoint="${base}/api/vote" ${voted ? "disabled" : ""}>${voted ? "Your pledge is recorded ✓" : "I refuse to use Claude"}<span aria-hidden="true">↗</span></button>
         <p class="status" id="pledge-status" role="status">${voted ? "Thanks. Your browser has already added one pledge." : "One anonymous pledge per browser."}</p>
       </section>
-      <nav class="read-more" aria-label="Leaving Claude"><a href="#comments">Anonymous comments ↓</a><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#alternatives">Claude alternatives ↓</a></nav>
+      <nav class="read-more" aria-label="Leaving Claude"><a href="#comments">Anonymous comments ↓</a><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#guides">Declaude guides ↓</a></nav>
       ${commentsSection(anonymous, base)}
       ${communityHtml(community, base)}
       <section class="guide-section" id="cancel">
@@ -100,9 +105,8 @@ function page(total, voted, base, community, anonymous) {
         </div>
         <p class="source-note">If the command still starts afterward, check for another installation. Settings and session-data cleanup are described in the <a href="https://code.claude.com/docs/en/setup#uninstall-claude-code">official Claude Code uninstall instructions</a>. Instructions reviewed December 21, 2026.</p>
       </section>
-      <section class="guide-section" id="alternatives"><h2>Claude alternatives to evaluate</h2><p>Compare a replacement with the tasks and expected results you already use. For JSON-producing developer workflows, these official resources explain the supported output formats.</p><div class="instruction-grid"><article class="alternative"><h3>OpenAI API</h3><p>Check structured output against your JSON Schema and handle incomplete responses in your application.</p><a href="https://developers.openai.com/api/docs/guides/structured-outputs">Structured output documentation ↗</a></article><article class="alternative"><h3>Gemini API</h3><p>Try your extraction task with a schema and verify the resulting field values.</p><a href="https://aistudio.google.com/docs/structured-output">Gemini output documentation ↗</a></article><article class="alternative"><h3>Ollama locally</h3><p>Evaluate a model on your own machine with a schema and record its response time and resource use.</p><a href="https://docs.ollama.com/capabilities/structured-outputs">Local output documentation ↗</a></article></div></section>
-      <section class="guide-section" id="guides"><h2>Troubleshooting and migration guides</h2><div class="instruction-grid"><article class="alternative"><h3>Claude cancel button missing</h3><p>Trace the receipt, account and payment provider to the right cancellation control.</p><a href="https://binorytools.com/guides/claude-cancel-button-missing/">Find the cancellation route ↗</a></article><article class="alternative"><h3>Claude Code still runs after uninstall</h3><p>Inspect shell resolution, package records and remaining installations.</p><a href="https://binorytools.com/guides/claude-code-still-runs-after-uninstall/">Check remaining commands ↗</a></article><article class="alternative"><h3>Claude alternatives for JSON workflows</h3><p>Compare a fixed invoice record, schema and failure cases across providers.</p><a href="https://binorytools.com/guides/claude-alternatives-json-workflows/">Test a workflow migration ↗</a></article></div></section>
-      <section class="context"><h2>What does Declaude mean?</h2><p>Declaude is being used as a call to leave Claude and move to other tools. The December 2026 discussion followed Anthropic's announcement about restricting LLM pretraining assistance in its next Opus model. Read the <a href="https://binorytools.com/guides/declaude/">background, sources and cancellation guide</a>.</p><h3>Why are people saying time to declaude?</h3><p>The phrase appears in coverage of the response to Anthropic's December 18 announcement. People discussing a Claude boycott use it when explaining cancellation or a change of tools. The background guide links the announcement and reporting. Share your own experience in the discussion above.</p><h3>What is the Anthropic boycott?</h3><p>Calls to boycott Anthropic and boycott Claude appear in discussion of the research policy. This page lets individuals record a personal pledge, describe their experience, and find the billing provider's cancellation process.</p><h3>Who said time to declaude?</h3><p>OfficeChai's December 20 report attributes the phrase to a Yann LeCun post dated December 19. The <a href="https://officechai.com/ai/declaude-anthropic/">report and linked original post</a> provide the context.</p></section>
+      <section class="guide-section" id="guides"><h2>Declaude guides</h2><div class="instruction-grid"><article class="alternative"><h3>What does time to declaude mean?</h3><p>Read the announcement, reported response and practical checklist for leaving Claude.</p><a href="${base}/guides/declaude/">Read the Declaude background ↗</a></article><article class="alternative"><h3>Claude cancel button missing</h3><p>Trace the receipt, account and payment provider to the right cancellation control.</p><a href="${base}/guides/claude-cancel-button-missing/">Find the cancellation route ↗</a></article><article class="alternative"><h3>Claude Code still runs after uninstall</h3><p>Inspect shell resolution, package records and remaining installations.</p><a href="${base}/guides/claude-code-still-runs-after-uninstall/">Check remaining commands ↗</a></article></div></section>
+      <section class="context"><h2>What does Declaude mean?</h2><p>Declaude is being used as a call to leave Claude and move to other tools. The December 2026 discussion followed Anthropic's announcement about restricting LLM pretraining assistance in its next Opus model. Read the <a href="${base}/guides/declaude/">background, sources and cancellation guide</a>.</p><h3>Why are people saying time to declaude?</h3><p>The phrase appears in coverage of the response to Anthropic's December 18 announcement. People discussing a Claude boycott use it when explaining cancellation or a change of tools. The background guide links the announcement and reporting. Share your own experience in the discussion above.</p><h3>What is the Anthropic boycott?</h3><p>Calls to boycott Anthropic and boycott Claude appear in discussion of the research policy. This page lets individuals record a personal pledge, describe their experience, and find the billing provider's cancellation process.</p><h3>Who said time to declaude?</h3><p>OfficeChai's December 20 report attributes the phrase to a Yann LeCun post dated December 19. The <a href="https://officechai.com/ai/declaude-anthropic/">report and linked original post</a> provide the context.</p></section>
     </main>
     <footer><details><summary>How voting works</summary><p>These are self-reported pledges. A random browser cookie prevents repeat clicks. Changing browsers or clearing cookies can allow another pledge. The total counts browser pledges, and personal identities are unverified. This page is independently operated by binorytools.</p></details><a class="owner" href="https://binorytools.com/">by binorytools</a></footer>
   </div></body></html>`;
@@ -147,10 +151,45 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
     );
   if (path === "/sitemap.xml" && ["GET", "HEAD"].includes(req.method))
     return respond(
-      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${canonical}</loc></url></urlset>`,
+      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${canonical}</loc></url>${declaudeGuides.map((guide) => `<url><loc>${canonical}guides/${guide.slug}/</loc><lastmod>${guide.date}</lastmod></url>`).join("")}</urlset>`,
       200,
       "application/xml",
     );
+  const guide = declaudeGuides.find(
+    (item) =>
+      path === `/guides/${item.slug}/` || path === `/guides/${item.slug}`,
+  );
+  if (guide) {
+    if (!["GET", "HEAD"].includes(req.method)) {
+      headers.Allow = "GET, HEAD";
+      return respond({ error: "Method not allowed." }, 405);
+    }
+    if (!path.endsWith("/")) {
+      url.pathname += "/";
+      return Response.redirect(url, 301);
+    }
+    try {
+      await ensureCatalog(env.DB);
+      const compiled = await env.DB.prepare(
+        "SELECT example FROM xxf_pages WHERE locale='en' AND path=?",
+      )
+        .bind(path)
+        .first("example");
+      if (!compiled) throw Error("Missing Declaude guide");
+      return respond(
+        declaudeArticle(JSON.parse(compiled), declaudeGuides, base, canonical),
+        200,
+        "text/html",
+      );
+    } catch {
+      headers["Retry-After"] = "10";
+      return respond(
+        "This guide is temporarily unavailable. Please try again shortly.",
+        503,
+        "text/plain",
+      );
+    }
+  }
   if (
     path.startsWith("/api/") &&
     path !== "/api/vote" &&

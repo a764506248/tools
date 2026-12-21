@@ -1,0 +1,69 @@
+const esc = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+
+export function declaudeArticle(article, guides, base, origin) {
+  const url = `${origin}guides/${article.slug}/`;
+  const schema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: article.title,
+        description: article.description,
+        mainEntityOfPage: url,
+        datePublished: article.date,
+        dateModified: article.date,
+        inLanguage: "en",
+        author: {
+          "@type": "Organization",
+          name: "binorytools",
+          url: "https://binorytools.com/",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Declaude", item: origin },
+          { "@type": "ListItem", position: 2, name: article.title, item: url },
+        ],
+      },
+    ],
+  }).replaceAll("<", "\\u003c");
+  // Markdown is compiled from the repository. Keep local previews within the subsite.
+  const body = article.html.replaceAll(
+    'href="/guides/',
+    `href="${base}/guides/`,
+  );
+  return `<!doctype html><html lang="en"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${esc(article.title)} | Declaude</title><meta name="description" content="${esc(article.description)}">
+    <link rel="canonical" href="${url}"><link rel="icon" href="/favicon-32.png"><link rel="stylesheet" href="/declaude.css">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="Declaude">
+    <meta property="og:title" content="${esc(article.title)}"><meta property="og:description" content="${esc(article.description)}"><meta property="og:url" content="${url}">
+    <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(article.title)}"><meta name="twitter:description" content="${esc(article.description)}">
+    <script type="application/ld+json">${schema}</script>
+  </head><body><div class="page guide-page">
+    <header><a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a><a class="back-link" href="${base}/#guides">All guides ↗</a></header>
+    <main>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="${base}/">Declaude</a><span aria-hidden="true">/</span><span>Guide</span></nav>
+      <p class="eyebrow">Leaving Claude</p>
+      <h1>${esc(article.title)}</h1>
+      <p class="article-summary">${esc(article.description)}</p>
+      <p class="article-meta">Public sources reviewed on <time datetime="${article.date}">${article.date}</time></p>
+      <div class="article-layout"><article class="article-content">${body}<p class="source-note">Platform instructions follow the linked official help pages. Check the current account status and provider instructions when completing these steps.</p></article>
+      <aside><nav class="article-toc" aria-label="On this page"><h2>On this page</h2>${article.headings.map((heading) => `<a href="#${esc(heading.id)}">${esc(heading.text)}</a>`).join("")}</nav><a class="discussion-link" href="${base}/#discussion">Share your experience ↗</a></aside></div>
+      <section class="guide-section"><h2>Continue with Declaude</h2><div class="instruction-grid related-guides">${guides
+        .filter((guide) => guide.slug !== article.slug)
+        .map(
+          (guide) =>
+            `<article class="alternative"><h3><a href="${base}/guides/${guide.slug}/">${esc(guide.title)} ↗</a></h3><p>${esc(guide.description)}</p></article>`,
+        )
+        .join("")}</div></section>
+    </main>
+    <footer><p>Independent Declaude guides and community discussion.</p><a class="owner" href="https://binorytools.com/">by binorytools</a></footer>
+  </div></body></html>`;
+}

@@ -1,4 +1,4 @@
-**Declaude** is being used as a call to leave Claude, cancel a subscription, or move an AI workflow to another provider. The phrase **time to declaude** appeared in the December 2026 backlash to Anthropic's announcement about restricting LLM pretraining assistance. This guide explains the event, gives the official cancellation routes, and shows how to evaluate a replacement against the work you already do.
+**Declaude** is being used as a call to leave Claude, cancel a subscription, or stop using its apps. The phrase **time to declaude** appeared in the December 2026 backlash to Anthropic's announcement about restricting LLM pretraining assistance. This guide explains the event, gives the official cancellation routes, and connects the practical steps for leaving Claude.
 
 I checked the announcement, billing documentation and the two domains circulating with this keyword on December 21, 2026. The domains serve different purposes, which matters when choosing a search result.
 
@@ -26,58 +26,23 @@ Claude's official export route for individual accounts is Settings, Privacy, Exp
 
 Build a small inventory before choosing an import destination. List project instructions, reusable prompts, reference documents, expected response formats and integrations. For each item, record its source, local backup location and intended destination. Open a few representative records from the saved archive to confirm the material you depend on is available.
 
-## Which Claude alternatives should you evaluate?
+## Keep a record of your cancellation and uninstall
 
-Choose a replacement by the task it must complete. For a developer workflow producing JSON, the following official documentation gives concrete features to investigate.
+I use a short checklist to keep the account and device steps together. Start with the receipt, identify the billing provider, and save the final subscription status with its effective date. Then record the devices and terminals where Claude is installed. This gives each follow-up check a concrete starting point.
 
-| Option | Documented capability | Check with your own task |
-| --- | --- | --- |
-| OpenAI API | Structured Outputs with a supplied JSON Schema | Supported schema features, incomplete responses, error handling and the receiving application's validation |
-| Gemini API | Schema-based structured output | Your required properties, nested structures and SDK integration |
-| Ollama on a local machine | Structured output using a schema | Model behavior, available memory, response time and local integration |
+| Action | Evidence to keep |
+| --- | --- |
+| Request a data export | The downloaded archive and a few records you have opened successfully |
+| Cancel recurring billing | The provider, account, confirmation and effective end date |
+| Remove an app or CLI installation | The device, installation method and command-resolution result |
+| Share a Declaude experience | The specific issue, steps attempted and observed outcome |
 
-These entries are starting points for comparison. Record the exact product, model and settings used for each trial. [OpenAI documentation](https://developers.openai.com/api/docs/guides/structured-outputs) · [Gemini documentation](https://aistudio.google.com/docs/structured-output) · [Ollama documentation](https://docs.ollama.com/capabilities/structured-outputs).
+If cancellation controls are missing, follow the [Claude cancel button troubleshooting guide](/guides/claude-cancel-button-missing/). If a terminal command remains, use the [Claude Code uninstall checks](/guides/claude-code-still-runs-after-uninstall/). Each guide develops that problem with its own evidence and next checks.
 
-Use three representative tasks and one deliberately awkward input. Keep the input, expected answer and acceptance conditions together. For code changes, run the application's existing checks. For extraction, compare field values against the source text. Record observed results and actual usage alongside the provider's current terms and billing information.
+## How the Declaude pledge and discussion work
 
-## Keep a portable JSON workflow note
+The [Declaude community page](https://declaude.binorytools.com/) lets visitors record a pledge to stop using Claude. The counter saves one pledge per browser cookie. A visitor using another browser or clearing that cookie can add another pledge. Read the collection method when interpreting the displayed total.
 
-The following synthetic note makes a JSON-output task easier to repeat across products. It describes an application acceptance check and can be inspected independently of any model account.
+The same page provides anonymous comments and account-based messages with replies. A helpful report names the app or purchase channel involved, describes the exact problem, and records what happened after each attempted step. Keep account identifiers, receipts and payment details in your own records. A public description can give enough context with the provider name and status text alone.
 
-```json
-{
-  "task": "extract a support ticket",
-  "input": "Case 0042 needs a reply by Friday.",
-  "expected": {
-    "ticket_id": "0042",
-    "needs_reply": true
-  },
-  "checks": [
-    "ticket_id preserves its leading zeros",
-    "needs_reply is a boolean",
-    "output passes the application schema"
-  ]
-}
-```
-
-Paste this note into the [JSON Viewer](/tools/json-viewer/#work) and expand `expected`. Check that `ticket_id` is the string `0042` and `needs_reply` is a boolean. Keep a copy of the actual output from each trial, then use [JSON Diff](/tools/json-diff/) to compare its fields with the expected object. The [JSON Validator](/tools/json-validator/) checks syntax. Your application schema and task-specific checks establish whether the resulting values are acceptable.
-
-If you encounter valid JSON with the wrong fields, the existing [JSON repair and schema validation guide](/guides/json-repair-vs-schema-validation/) explains the validation stages. If your workflow includes MCP servers, use the [client configuration guide](/guides/mcp-config-validator-client-formats/) when moving the configuration to another supported client. Preserve the same acceptance conditions while checking each client's format.
-
-## Questions readers ask
-
-For a specific problem, continue with [a missing Claude cancel button](/guides/claude-cancel-button-missing/), [a Claude Code command that remains after uninstall](/guides/claude-code-still-runs-after-uninstall/), or [a JSON workflow migration test](/guides/claude-alternatives-json-workflows/). Each guide develops the corresponding checks and links back to the community page.
-
-You can add an anonymous statement at the [Declaude community pledge counter](https://declaude.binorytools.com/). It records one pledge per browser cookie and displays the saved total. Its voting method is explained on the page.
-
-### Where do I complete cancellation?
-
-Use the billing service attached to your subscription. Claude's official help page links the web, Apple and Google routes in the cancellation section above.
-
-### How should I interpret a cancellation counter?
-
-Read its collection method and labels. DumpClaude describes participant reports and estimated annual amounts. Assess the scope of those records before using a counter to describe the event.
-
-### What should I carry to a new assistant?
-
-Start with the instructions, source documents and expected results needed for your next task. Keep a local inventory, check the destination's supported import format, and rerun the same acceptance checks after transferring the material.
+A pledge records the visitor's stated intention. Subscription status comes from the billing provider's confirmation. If you decide to leave Claude, complete the billing and device checks above and retain their results. You can then describe your experience in the [Declaude discussion](https://declaude.binorytools.com/#discussion).

@@ -13,10 +13,11 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
 export const developerGuides = [
   {
     slug: "declaude",
-    title: "Declaude Meaning, Claude Cancellation and Alternatives",
+    site: "declaude",
+    title: "Declaude Meaning — Why People Say Time to Declaude",
     description:
-      "What declaude and time to declaude mean, what Anthropic announced, how to cancel Claude, and how to compare alternatives with your existing workflow.",
-    tool: "json-viewer",
+      "Understand Declaude, the Anthropic announcement and reported boycott. Follow official Claude cancellation and export steps before leaving.",
+    tool: null,
     terms: [
       "declaude",
       "declaude meaning",
@@ -27,16 +28,14 @@ export const developerGuides = [
     related: [
       "claude-cancel-button-missing",
       "claude-code-still-runs-after-uninstall",
-      "claude-alternatives-json-workflows",
-      "json-repair-vs-schema-validation",
-      "mcp-config-validator-client-formats",
     ],
-    tools: ["json-validator", "json-diff"],
+    tools: [],
     date: "2026-12-21",
     family: "reference",
   },
   {
     slug: "claude-cancel-button-missing",
+    site: "declaude",
     title: "Claude Cancel Button Missing — Find the Right Billing Account",
     description:
       "Find the account and billing provider responsible for a Claude subscription. Check missing cancellation controls and record a confirmed end date.",
@@ -53,6 +52,7 @@ export const developerGuides = [
   },
   {
     slug: "claude-code-still-runs-after-uninstall",
+    site: "declaude",
     title: "Claude Code Still Runs After Uninstall — Check Other Installs",
     description:
       "Diagnose a remaining claude command with shell resolution, package records and separate terminal checks. Reproduce PATH ordering with temporary fixtures.",
@@ -62,7 +62,7 @@ export const developerGuides = [
       "claude code still works after uninstall",
       "uninstall claude code multiple installations",
     ],
-    related: ["declaude", "mcp-config-validator-client-formats"],
+    related: ["declaude", "claude-cancel-button-missing"],
     tools: [],
     date: "2026-12-21",
     family: "reference",

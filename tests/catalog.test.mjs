@@ -70,7 +70,11 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     for (const [kind, n] of Object.entries({
       pages: 6,
       tools: 119 + developerTools.length,
-      guides: lang === "en" ? 37 + developerGuides.length : 31,
+      guides:
+        lang === "en"
+          ? 37 +
+            developerGuides.filter((guide) => guide.site !== "declaude").length
+          : 31,
     })) {
       const map = origin + `/sitemap-${lang}-${kind}.xml`;
       assert.ok(maps.includes(map), map);
@@ -99,11 +103,15 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   assert.equal((await fetch("/sitemap-zh-private.xml")).status, 404);
   assert.equal(
     urls.length,
-    474 + developerTools.length * 3 + developerGuides.length,
+    474 +
+      developerTools.length * 3 +
+      developerGuides.filter((guide) => guide.site !== "declaude").length,
   );
   assert.equal(
     new Set(urls).size,
-    474 + developerTools.length * 3 + developerGuides.length,
+    474 +
+      developerTools.length * 3 +
+      developerGuides.filter((guide) => guide.site !== "declaude").length,
   );
   const titles = new Set();
   const edges = new Map();
@@ -351,7 +359,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     assert.equal(html.match(/<h1>/g)?.length, 1);
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)"/g)) {
       if (href.startsWith("/fixtures/")) {
-        assert.deepEqual(readFileSync("dist" + href), readFileSync("public" + href));
+        assert.deepEqual(
+          readFileSync("dist" + href),
+          readFileSync("public" + href),
+        );
         continue;
       }
       if (href !== "/sitemap.xml") outgoing.push(origin + href);
@@ -425,9 +436,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         );
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
         assert.equal(shortcuts.match(/<a href=/g)?.length, 36);
-        assert.ok(
-          shortcuts.startsWith(`<a href="${root}/tools/json-to-zod/"`),
-        );
+        assert.ok(shortcuts.startsWith(`<a href="${root}/tools/json-to-zod/"`));
         assert.ok(html.includes("JSONPath"));
         const summary = html.match(
           /<meta name="description" content="([^"]+)"/,

@@ -460,6 +460,137 @@ footer > a {
 [hidden] {
   display: none !important;
 }
+.guide-page .back-link,
+.breadcrumb {
+  color: #68645a;
+  font-size: 13px;
+}
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.guide-page h1 {
+  font-size: clamp(38px, 5.5vw, 66px);
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+  max-width: 930px;
+}
+.article-summary {
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #68645a;
+  margin: 24px 0 18px;
+}
+.article-meta {
+  font-size: 12px;
+  color: #68645a;
+  margin: 0 0 34px;
+}
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(180px, 1fr);
+  gap: 48px;
+  border-top: 1px solid #d8d5cc;
+  padding-top: 30px;
+  align-items: start;
+}
+.article-content {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.article-content > :first-child {
+  margin-top: 0;
+}
+.article-content h2 {
+  font-size: 27px;
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+  margin: 36px 0 16px;
+  scroll-margin-top: 24px;
+}
+.article-content h3 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.article-content a {
+  text-decoration: underline;
+  text-decoration-color: #b9afa0;
+  text-underline-offset: 4px;
+}
+.article-content a:hover,
+.article-toc a:hover {
+  color: #b5371c;
+}
+.article-content pre {
+  background: #eeece4;
+  padding: 20px;
+  border-radius: 4px;
+  overflow-x: auto;
+  line-height: 1.65;
+  font-size: 13px;
+}
+.article-content :not(pre) > code {
+  background: #eeece4;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+.article-content table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+}
+.article-content th,
+.article-content td {
+  border-bottom: 1px solid #d8d5cc;
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.article-content th {
+  background: #eeece4;
+}
+.article-toc {
+  display: grid;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid #d8d5cc;
+  border-radius: 5px;
+}
+.article-toc h2 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.article-toc a {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #68645a;
+}
+.discussion-link {
+  display: block;
+  color: #b5371c;
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.related-guides {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.related-guides h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.guide-page footer p {
+  margin: 0;
+}
 @media (max-width: 1000px) {
   .page {
     padding: 25px 30px;
@@ -479,6 +610,24 @@ footer > a {
   }
 }
 @media (max-width: 760px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .article-layout aside {
+    grid-row: 1;
+  }
+  .article-toc {
+    padding: 18px;
+    gap: 10px;
+  }
+  .guide-page h1 {
+    font-size: clamp(36px, 9vw, 54px);
+    letter-spacing: -1.5px;
+  }
+  .article-summary {
+    font-size: 16px;
+  }
   .account-fields {
     grid-template-columns: 1fr;
   }
