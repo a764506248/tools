@@ -78,6 +78,11 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
     /HttpOnly; SameSite=Lax; Max-Age=31536000; Secure/,
   );
   assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.match(html, /id="comment-form"/);
+  assert.doesNotMatch(
+    html,
+    /#discussion|id="discussion"|community-account|Messages &amp; replies|Declaude community messages/,
+  );
   assert.match(html, /id="cancel"/);
   assert.match(html, /id="uninstall"/);
   assert.match(html, /Apple App Store/);
@@ -145,7 +150,7 @@ test("Declaude sitemap covers five focused, self-canonical pages with the shared
     assert.ok(html.includes('class="page guide-page"'));
     assert.equal(html.match(/<h1>/g).length, 1);
     assert.ok(html.includes('aria-label="On this page"'));
-    assert.ok(html.includes('href="/#discussion"'));
+    assert.ok(html.includes('href="/#comments"'));
     assert.ok(html.includes("Public sources reviewed on"));
     assert.ok(!html.includes('src="/declaude.js"'));
     assert.ok(!html.includes("/tools/"));
@@ -178,7 +183,7 @@ test("Declaude sitemap covers five focused, self-canonical pages with the shared
     const local = await (
       await call("/declaude" + path, {}, "http://127.0.0.1:8793")
     ).text();
-    assert.ok(local.includes('href="/declaude/#discussion"'));
+    assert.ok(local.includes('href="/declaude/#comments"'));
     assert.ok(local.includes('href="/declaude/guides/'));
   }
   assert.equal(
@@ -489,7 +494,14 @@ test("messages and replies are idempotent, escaped in server HTML and deletable 
     ).status,
     400,
   );
-  const html = await (await call("/", { headers: { Cookie: writer } })).text();
+  const auth = { headers: { Cookie: writer } };
+  const home = await (await call("/", auth)).text();
+  assert.doesNotMatch(
+    home,
+    /community-message|community-logout|data-reply=|I am comparing my existing workflows/,
+  );
+  assert.match(home, /id="comment-form"/);
+  const { html } = await (await call("/api/comments", auth)).json();
   assert.match(html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script>alert\(/);
   assert.ok(html.includes("I am comparing my existing workflows."));
@@ -518,7 +530,7 @@ test("messages and replies are idempotent, escaped in server HTML and deletable 
     ).status,
     200,
   );
-  const removed = await (await call("/")).text();
+  const { html: removed } = await (await call("/api/comments")).json();
   assert.match(removed, /This message was removed by its author/);
   assert.ok(removed.includes("I am comparing my existing workflows."));
   assert.ok(!removed.includes("Leaving Claude &lt;script&gt;"));

@@ -152,18 +152,6 @@ async function comments(db, user, parent = null, before = null, limit = 20) {
   };
 }
 
-export async function communityState(req, db, local) {
-  const user = await account(req, db, local);
-  const feed = await comments(db, user);
-  const threads = await Promise.all(
-    feed.comments.map(async (post) => ({
-      ...post,
-      replies: await comments(db, user, post.id, null, 3),
-    })),
-  );
-  return { user, comments: threads, next: feed.next };
-}
-
 export async function cleanCommunity(db, now) {
   for (const table of ["declaude_sessions", "declaude_limits"]) {
     try {
@@ -184,17 +172,6 @@ function postHtml(post, user, reply = false) {
       ? `<form class="reply-form" data-parent="${post.id}" method="post" hidden><label>Reply to @${escape(post.username)}<textarea name="body" maxlength="1500" minlength="1" required></textarea></label><button type="submit">Post reply</button><button type="button" data-close-reply>Cancel</button><p role="status"></p></form>`
       : "";
   return `<article class="community-post${reply ? " comment-reply" : ""}" id="comment-${post.id}" data-comment-id="${post.id}"><header><strong>@${escape(post.username)}</strong><time datetime="${time}">${time.slice(0, 10)}</time></header><p class="comment-body">${escape(post.body)}</p>${actions}${replyForm}${!reply ? `<div class="replies">${post.replies.comments.map((item) => postHtml(item, user, true)).join("")}</div>${post.replies.next ? `<button type="button" data-more-replies="${post.id}" data-cursor="${post.replies.next}">More replies</button>` : ""}` : ""}</article>`;
-}
-
-export function communityHtml(state, base) {
-  const { user } = state;
-  return `<section class="guide-section community" id="discussion" data-api="${base}/api">
-    <h2>Declaude community messages and comments</h2><p>Share why you are leaving, ask about cancelling Claude, or discuss a Claude alternative. Replies appear under each message. Your username and message are public.</p>
-    <div class="account-panel">${user ? `<p>Signed in as <strong>@${escape(user.username)}</strong></p><button id="community-logout" type="button">Sign out</button>` : `<form id="community-account" method="post" action="${base}/api/account/login"><h3>Declaude community account</h3><div class="account-fields"><label>Username<input name="username" autocomplete="username" pattern="[a-zA-Z0-9_]{3,24}" minlength="3" maxlength="24" required></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label></div><p class="field-help">Use 3–24 letters, numbers or underscores for your public username. Choose a new community password with at least 12 characters.</p><div class="account-buttons"><button name="action" value="login" type="submit">Sign in</button><button name="action" value="register" type="submit">Create account</button></div><p role="status"></p></form>`}</div>
-    ${user ? `<form id="community-message" method="post" action="${base}/api/comments"><label>Your message<textarea name="body" minlength="1" maxlength="1500" required></textarea></label><button type="submit">Post message</button><p role="status"></p></form>` : `<p class="field-help">Sign in to post a message or reply.</p>`}
-    <p id="community-status" role="status"></p><div id="community-comments">${state.comments.length ? state.comments.map((post) => postHtml(post, user)).join("") : `<p class="empty-comments">No messages yet.</p>`}</div>
-    ${state.next ? `<button type="button" id="more-messages" data-cursor="${state.next}">More messages</button>` : ""}
-  </section>`;
 }
 
 export async function communityApi(req, env, path, local, originalHeaders) {
