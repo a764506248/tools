@@ -1,4 +1,10 @@
 import {
+  communitySchema,
+  communityState,
+  communityHtml,
+  communityApi,
+} from "./declaude-community.js";
+import {
   commentSchema,
   commentsSection,
   handleComments,
@@ -52,7 +58,7 @@ function page(total, voted, base, community, anonymous) {
     <meta name="twitter:card" content="summary"><link rel="stylesheet" href="/declaude.css">
     <script type="application/ld+json">${schema}</script><script type="module" src="/declaude.js"></script>
   </head><body><div class="page">
-    <header><a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a><a class="owner" href="https://binorytools.com/">by binorytools</a></header>
+    <header><a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a></header>
     <main>
       <p class="eyebrow">An independent community pledge</p>
       <h1>Time to<br><em>declaude.</em></h1>
@@ -98,7 +104,7 @@ function page(total, voted, base, community, anonymous) {
       <section class="guide-section" id="guides"><h2>Troubleshooting and migration guides</h2><div class="instruction-grid"><article class="alternative"><h3>Claude cancel button missing</h3><p>Trace the receipt, account and payment provider to the right cancellation control.</p><a href="https://binorytools.com/guides/claude-cancel-button-missing/">Find the cancellation route ↗</a></article><article class="alternative"><h3>Claude Code still runs after uninstall</h3><p>Inspect shell resolution, package records and remaining installations.</p><a href="https://binorytools.com/guides/claude-code-still-runs-after-uninstall/">Check remaining commands ↗</a></article><article class="alternative"><h3>Claude alternatives for JSON workflows</h3><p>Compare a fixed invoice record, schema and failure cases across providers.</p><a href="https://binorytools.com/guides/claude-alternatives-json-workflows/">Test a workflow migration ↗</a></article></div></section>
       <section class="context"><h2>What does Declaude mean?</h2><p>Declaude is being used as a call to leave Claude and move to other tools. The December 2026 discussion followed Anthropic's announcement about restricting LLM pretraining assistance in its next Opus model. Read the <a href="https://binorytools.com/guides/declaude/">background, sources and cancellation guide</a>.</p><h3>Why are people saying time to declaude?</h3><p>The phrase appears in coverage of the response to Anthropic's December 18 announcement. People discussing a Claude boycott use it when explaining cancellation or a change of tools. The background guide links the announcement and reporting. Share your own experience in the discussion above.</p><h3>What is the Anthropic boycott?</h3><p>Calls to boycott Anthropic and boycott Claude appear in discussion of the research policy. This page lets individuals record a personal pledge, describe their experience, and find the billing provider's cancellation process.</p><h3>Who said time to declaude?</h3><p>OfficeChai's December 20 report attributes the phrase to a Yann LeCun post dated December 19. The <a href="https://officechai.com/ai/declaude-anthropic/">report and linked original post</a> provide the context.</p></section>
     </main>
-    <footer><details><summary>How voting works</summary><p>These are self-reported pledges. A random browser cookie prevents repeat clicks. Changing browsers or clearing cookies can allow another pledge. The total counts browser pledges, and personal identities are unverified. This page is independently operated by binorytools.</p></details></footer>
+    <footer><details><summary>How voting works</summary><p>These are self-reported pledges. A random browser cookie prevents repeat clicks. Changing browsers or clearing cookies can allow another pledge. The total counts browser pledges, and personal identities are unverified. This page is independently operated by binorytools.</p></details><a class="owner" href="https://binorytools.com/">by binorytools</a></footer>
   </div></body></html>`;
 }
 
@@ -248,9 +254,3 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
     );
   }
 }
-import {
-  communitySchema,
-  communityState,
-  communityHtml,
-  communityApi,
-} from "./declaude-community.js";

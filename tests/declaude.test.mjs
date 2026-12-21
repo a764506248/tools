@@ -64,6 +64,14 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
     /rel="canonical" href="https:\/\/declaude.binorytools.com\/"/,
   );
   assert.equal(html.match(/<h1>/g).length, 1);
+  assert.ok(
+    !html.match(/<header>(.*?)<\/header>/s)[1].includes("by binorytools"),
+  );
+  assert.ok(
+    html
+      .match(/<footer>(.*?)<\/footer>/s)[1]
+      .includes('href="https://binorytools.com/">by binorytools</a>'),
+  );
   assert.match(html, /id="pledge-count" aria-live="polite">0<\/p>/);
   assert.match(
     response.headers.get("set-cookie"),

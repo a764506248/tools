@@ -18,7 +18,8 @@
 - [x] 新增 Claude Code still runs after uninstall 专题，包含临时命令的 PATH 顺序实验和多安装来源检查。
 - [x] 新增 Claude alternatives for JSON workflows 专题，包含固定发票输入、JSON Schema 与五组校验结果。
 - [x] 三篇文章均超过 450 个英文单词，主页面提供直达入口，文章关联背景指南、讨论区和相关工具。
-- [ ] 完成 69 项回归与浏览器复核，普通推送后检查线上文章和 Sitemap。
+- [ ] 合并远端匿名留言功能后完成 73 项回归与浏览器复核，普通推送后检查线上文章和 Sitemap。
+- [x] 按用户补充要求将 by binorytools 链接移到页面底部 footer。
 
 ## 用户指定的 Declaude 内页
 
