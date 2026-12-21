@@ -9,14 +9,20 @@
 - [x] 实现独立投票页面、服务端真实计数、浏览器重复投票限制、失败重试与投票后反馈。
 - [x] 配置子域名、自指 canonical、独立 robots 和 Sitemap，并与背景指南互链。
 - [x] 按用户补充要求加入网页、Apple 和 Google Play 退订步骤，以及桌面、移动端和 Claude Code 卸载说明与命令复制。
-- [ ] 验证投票并发、重试、刷新与持久化，发布后核实子域名和证书。
+- [x] 验证投票并发、重试、刷新与持久化，子域名已绑定并通过 HTTPS 访问。
 
 - [x] 核对已有文章与远端 main，确认 declaude 和 Claude 退订意图有独立内容空间。
 - [x] 阅读 Anthropic 12 月 18 日公告、官方退订和数据导出文档、相关报道以及两个同词域名。
 - [x] 撰写英文指南 /guides/declaude/，覆盖 declaude、declaude meaning、time to declaude、cancel claude subscription 和 claude alternatives。
 - [x] 说明 declaude.org 的文本改写用途，注明 DumpClaude 的自报登记和估算口径。
 - [x] 添加指南目录和 JSON Viewer 的文章入口，文章连接现有 JSON、MCP 指南和工具。
-- [ ] 完成回归、浏览器阅读与工具示例检查，普通推送后核对线上正文、元数据和 Sitemap。
+- [x] 完成回归、浏览器阅读与工具示例检查，普通推送后已核对线上正文、元数据和 Sitemap。
+
+2026-12-21 已发布 [Declaude 投票页](https://declaude.binorytools.com/)，包含 [退订步骤](https://declaude.binorytools.com/#cancel) 与 [卸载步骤](https://declaude.binorytools.com/#uninstall)。同浏览器重复点击通过数据库唯一键去重，写入与计数在同一事务中完成。自动测试覆盖并发、重试、重新部署保留、错误来源、缺少 Cookie、限流和写入失败回滚。真实浏览器的本地投票从 0 增至 1，刷新后保持已投票状态。
+
+远端新增的组合生成工具提交已合并，64 项测试与部署包检查通过，Cloudflare Workers 构建部署成功。线上浏览器核验 HTTPS、初始真实计数、API 查询、退订卡片、卸载命令展开和复制反馈、自指 canonical、单一 H1、WebPage 结构化数据、独立 robots 与 Sitemap，以及背景指南的回链。投票数字采用匿名浏览器自报口径，页面提供计数方法说明。卸载流程依照官方文档编写。
+
+[投票页实现提交](https://github.com/a764506248/tools/commit/a2ae223) · [合并发布提交](https://github.com/a764506248/tools/commit/8247bea683a9b6144df3b0bf5268b986122d9b4f) · [背景指南](https://binorytools.com/guides/declaude/)
 
 ## 当前执行重点
 
