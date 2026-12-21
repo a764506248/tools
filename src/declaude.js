@@ -1,9 +1,4 @@
-import {
-  communitySchema,
-  communityState,
-  communityHtml,
-  communityApi,
-} from "./declaude-community.js";
+import { communitySchema, communityApi } from "./declaude-community.js";
 import {
   commentSchema,
   commentsSection,
@@ -42,7 +37,7 @@ export const declaudeSchema = [
 const snapshotSql = `SELECT total, EXISTS(SELECT 1 FROM declaude_votes WHERE voter=?) AS voted
   FROM declaude_total WHERE id=1`;
 
-function page(total, voted, base, community, anonymous) {
+function page(total, voted, base, anonymous) {
   const command = (text) =>
     `<div class="command"><pre><code>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre><button class="copy-command" data-copy-command type="button">Copy command</button></div>`;
   const title = "Declaude — AI Belongs to Humanity | Uninstall Claude";
@@ -83,7 +78,7 @@ function page(total, voted, base, community, anonymous) {
     <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}">
     <meta name="twitter:image" content="${shareImage}"><meta name="twitter:image:alt" content="${imageAlt}">
     <link rel="stylesheet" href="/declaude.css">
-    <script type="application/ld+json">${schema}</script><script type="module" src="/declaude.js"></script>
+    <script type="application/ld+json">${schema}</script><script type="module" src="/declaude.js?v=anonymous"></script>
   </head><body><div class="page">
     <header>
       <a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a>
@@ -111,9 +106,8 @@ function page(total, voted, base, community, anonymous) {
         <a class="share-project" href="${shareIntent.replaceAll("&", "&amp;")}" target="_blank" rel="noopener noreferrer" aria-label="Share Declaude on X (opens a new tab)">Share on X<span aria-hidden="true">↗</span></a>
       </section>
       </div>
-      <nav class="read-more" aria-label="Leaving Claude"><a href="#comments">Anonymous comments ↓</a><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#guides">Declaude guides ↓</a></nav>
+      <nav class="read-more" aria-label="Leaving Claude"><a href="#comments">Anonymous comments ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#guides">Declaude guides ↓</a></nav>
       ${commentsSection(anonymous, base)}
-      ${communityHtml(community, base)}
       <section class="guide-section" id="cancel">
         <h2>Cancel your Claude subscription</h2><p>For personal Pro, Max and Ultra plans, choose the billing provider on your receipt. Complete cancellation and save the confirmation before removing the app.</p>
         <div class="instruction-grid">
@@ -299,15 +293,8 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
       state = snapshot.results[0];
     } else state = await env.DB.prepare(snapshotSql).bind(voter).first();
     if (path === "/") {
-      const community = await communityState(req, env.DB, local);
       return respond(
-        page(
-          state.total,
-          !!state.voted,
-          base,
-          community,
-          await loadComments(env.DB),
-        ),
+        page(state.total, !!state.voted, base, await loadComments(env.DB)),
         200,
         "text/html",
       );

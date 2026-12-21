@@ -65,4 +65,4 @@ A terminal command and an editor integration are separate installation surfaces.
 
 Inventory configuration and session material you want to retain before choosing any cleanup operation. Record which Claude settings you backed up and which installation each remaining directory belongs to.
 
-Finally, repeat the same resolution commands in the intended terminal. Record the result alongside the package action you took. Subscription changes can be tracked through the [billing checklist](https://declaude.binorytools.com/#cancel), and the [community discussion](https://declaude.binorytools.com/#discussion) provides a place to describe a specific remaining path or error.
+Finally, repeat the same resolution commands in the intended terminal. Record the result alongside the package action you took. Subscription changes can be tracked through the [billing checklist](https://declaude.binorytools.com/#cancel), and the [community discussion](https://declaude.binorytools.com/#comments) provides a place to describe a specific remaining path or error.

@@ -55,7 +55,7 @@ export function declaudeArticle(article, guides, base, origin) {
       <p class="article-summary">${esc(article.description)}</p>
       <p class="article-meta">Public sources reviewed on <time datetime="${article.date}">${article.date}</time></p></div>
       <div class="article-layout"><article class="article-content">${body}<p class="source-note">Platform instructions follow the linked official help pages. Check the current account status and provider instructions when completing these steps.</p></article>
-      <aside><nav class="article-toc" aria-label="On this page"><h2>On this page</h2>${article.headings.map((heading) => `<a href="#${esc(heading.id)}">${esc(heading.text)}</a>`).join("")}</nav><a class="discussion-link" href="${base}/#discussion">Share your experience ↗</a></aside></div>
+      <aside><nav class="article-toc" aria-label="On this page"><h2>On this page</h2>${article.headings.map((heading) => `<a href="#${esc(heading.id)}">${esc(heading.text)}</a>`).join("")}</nav><a class="discussion-link" href="${base}/#comments">Share your experience ↗</a></aside></div>
       <section class="guide-section"><h2>Continue with Declaude</h2><div class="instruction-grid related-guides">${guides
         .filter((guide) => guide.slug !== article.slug)
         .map(

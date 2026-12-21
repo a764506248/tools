@@ -45,4 +45,4 @@ The [Declaude community page](https://declaude.binorytools.com/) lets visitors r
 
 The same page provides anonymous comments and account-based messages with replies. A helpful report names the app or purchase channel involved, describes the exact problem, and records what happened after each attempted step. Keep account identifiers, receipts and payment details in your own records. A public description can give enough context with the provider name and status text alone.
 
-A pledge records the visitor's stated intention. Subscription status comes from the billing provider's confirmation. If you decide to leave Claude, complete the billing and device checks above and retain their results. You can then describe your experience in the [Declaude discussion](https://declaude.binorytools.com/#discussion).
+A pledge records the visitor's stated intention. Subscription status comes from the billing provider's confirmation. If you decide to leave Claude, complete the billing and device checks above and retain their results. You can then describe your experience in the [Declaude discussion](https://declaude.binorytools.com/#comments).
