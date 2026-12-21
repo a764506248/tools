@@ -85,7 +85,12 @@ function page(total, voted, base, community, anonymous) {
     <link rel="stylesheet" href="/declaude.css">
     <script type="application/ld+json">${schema}</script><script type="module" src="/declaude.js"></script>
   </head><body><div class="page">
-    <header><a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a></header>
+    <header>
+      <a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a>
+      <a class="project-license" href="https://github.com/a764506248/declaude-license" target="_blank" rel="noopener noreferrer" aria-label="Declaude Project License on GitHub (opens in a new tab)">
+        <span><span class="license-prefix">Declaude Project </span>License</span><span aria-hidden="true">↗</span>
+      </a>
+    </header>
     <main>
       <div class="hero"><div class="hero-copy">
       <p class="eyebrow">Time to declaude</p>

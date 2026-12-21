@@ -51,6 +51,35 @@ header {
   color: #db4727;
   margin-left: 5px;
 }
+.project-license {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #bcb8ad;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.project-license [aria-hidden] {
+  color: #c43d20;
+  font-size: 19px;
+}
+.project-license:hover {
+  background: #fff;
+  border-color: #db4727;
+  text-decoration: none;
+}
+@media (max-width: 480px) {
+  .project-license {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .license-prefix {
+    display: none;
+  }
+}
 .owner {
   font-size: 13px;
   color: #68645a;
