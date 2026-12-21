@@ -35,6 +35,7 @@ test("HTTP pages redirect to the configured HTTPS origin while keeping path and 
     "/tools/json-to-zod/?source=a%20b",
     "/ja/tools/m3u8-player/",
     "/sitemap.xml",
+    "//external.example/path?source=internal",
   ]) {
     for (const method of ["GET", "HEAD"]) {
       const response = await worker.fetch(

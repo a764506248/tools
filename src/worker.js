@@ -832,8 +832,12 @@ export default {
       return handleSharing(req, env, origin, ensureCatalog);
     if (!["GET", "HEAD"].includes(req.method))
       return new Response(null, { status: 405 });
-    if (url.protocol === "http:" && origin.startsWith("https://"))
-      return Response.redirect(new URL(url.pathname + url.search, origin), 301);
+    if (url.protocol === "http:" && origin.startsWith("https://")) {
+      const destination = new URL(origin);
+      destination.pathname = url.pathname;
+      destination.search = url.search;
+      return Response.redirect(destination, 301);
+    }
     const respond = (text, type, status = 200) =>
       new Response(req.method === "HEAD" ? null : text, {
         status,
