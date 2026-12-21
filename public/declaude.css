@@ -149,21 +149,6 @@ h1 em {
   text-decoration: none;
   color: #e1ffc7;
 }
-.license-guide {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 18px;
-  padding: 10px 0;
-  border-bottom: 1px solid #c2f598;
-  color: #c2f598;
-  font-size: 14px;
-  font-weight: 650;
-}
-.license-guide:hover {
-  text-decoration: none;
-  color: #e1ffc7;
-}
 .hero-visual img {
   position: absolute;
   inset: 0;
