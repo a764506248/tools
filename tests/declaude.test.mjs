@@ -91,6 +91,7 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
     "claude-cancel-button-missing",
     "claude-code-still-runs-after-uninstall",
     "declaude",
+    "add-mitnc-license-to-website",
   ])
     assert.ok(html.includes(`href="/guides/${slug}/"`));
   for (const term of [
@@ -122,7 +123,7 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
   assert.ok(local.includes('data-endpoint="/declaude/api/vote"'));
 });
 
-test("Declaude sitemap covers four focused, self-canonical pages with the shared visual shell", async () => {
+test("Declaude sitemap covers five focused, self-canonical pages with the shared visual shell", async () => {
   const { call } = fixture();
   const map = await (await call("/sitemap.xml")).text();
   const urls = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
@@ -130,7 +131,7 @@ test("Declaude sitemap covers four focused, self-canonical pages with the shared
     origin + "/",
     ...declaudeGuides.map((guide) => `${origin}/guides/${guide.slug}/`),
   ]);
-  assert.equal(urls.length, 4);
+  assert.equal(urls.length, 5);
   const home = await (await call()).text();
   assert.ok(!home.includes("claude-alternatives-json-workflows"));
   assert.ok(!home.includes("JSON Schema"));
@@ -794,4 +795,28 @@ test("comment validation, origin checks, limits and database failures leave no p
     0,
   );
   assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+});
+
+test("MITNC setup guide is published within the Declaude subsite", async () => {
+  const { call } = fixture();
+  const path = "/guides/add-mitnc-license-to-website/";
+  const home = await (await call()).text();
+  assert.ok(home.includes(`class="license-guide" href="${path}"`));
+  const response = await call(path);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  for (const source of [
+    "https://github.com/the-shop/mitnc/blob/main/LICENSE",
+    "https://opensource.org/osd",
+    "https://www.rfc-editor.org/rfc/rfc9309.html",
+  ])
+    assert.ok(html.includes(source));
+  assert.ok(html.includes("source-available"));
+  assert.ok(html.includes("Original articles"));
+  const markdown = readFileSync(
+    "content/developer-guides/add-mitnc-license-to-website.md",
+    "utf8",
+  );
+  const metadata = JSON.parse(markdown.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(metadata.license, "SEE LICENSE IN LICENSE");
 });
