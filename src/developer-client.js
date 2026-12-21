@@ -3,7 +3,7 @@ export function setup(el, t) {
   const config = developerTools.find((tool) => tool.id === el.dataset.tool);
   const label = (values) => t(...values);
   el.innerHTML = `<p class="note">${label(config.hint)}</p>
-    <div class="options">${config.modes ? `<label>${t("Conversion", "转换方向", "変換")} <select id="mode">${config.modes.map(([value, name]) => `<option value="${value}">${name}</option>`).join("")}</select></label>` : ""}
+    <div class="options">${config.modes ? `<label>${label(config.modesLabel || ["Conversion", "转换方向", "変換"])} <select id="mode">${config.modes.map(([value, name]) => `<option value="${value}">${name}</option>`).join("")}</select></label>` : ""}
       <button id="sample">${t("Use sample", "填入示例", "サンプル")}</button>
       <button id="open-file">${t("Open file (up to 5 MB)", "打开文件（最多 5 MB）", "ファイル（最大 5 MB）")}</button><input id="developer-file" type="file" accept=".json,.jsonl,.ndjson,.txt,.jwt" hidden>
       <button id="clear">${t("Clear", "清空", "クリア")}</button>
@@ -97,9 +97,13 @@ export function setup(el, t) {
   $("#run").onclick = run;
   $("#sample").onclick = () => {
     invalidate();
-    input.value = config.sample;
+    const mode = $("#mode");
+    input.value =
+      config.modeSamples && mode
+        ? config.modeSamples[mode.value]
+        : config.sample;
     if (extra) extra.value = config.extra;
-    if ($("#mode")) $("#mode").selectedIndex = 0;
+    if (mode && !config.modeSamples) mode.selectedIndex = 0;
     run();
   };
   $("#clear").onclick = () => {

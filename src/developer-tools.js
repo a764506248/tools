@@ -282,6 +282,15 @@ export async function performDeveloperTool(id, source, options = {}) {
     encoder.encode(options.extra || "").length > 1024 * 1024
   )
     throw Error("Limit: 5 MB input and 1 MB settings");
+  if (id === "mcp-config-validator")
+    return JSON.stringify(
+      (await import("./mcp-config.js")).lintMcpConfig(
+        source,
+        options.mode || "claude",
+      ),
+      null,
+      2,
+    );
   if (id === "jwt-verifier")
     return pretty(await verifyJwt(source, readConfig(options.extra)));
   if (id === "sd-jwt-verifier")

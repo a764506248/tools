@@ -3462,3 +3462,11 @@ body:has(main.landing) {
   .token-editor .bar .row { flex-wrap: wrap; }
   .token-editor .options label { max-width: 100%; }
 }
+
+.log-table { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+.log-table table { width: 100%; table-layout: fixed; }
+.log-table th:first-child { width: 6rem; }
+.log-table th:nth-child(2) { width: 10rem; }
+.log-table td { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; }
+#work[data-tool="jsonl-viewer"] #input { min-height: 140px; width: 100%; }
+#work[data-tool="jsonl-viewer"] #output { min-height: 200px; width: 100%; }

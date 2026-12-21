@@ -2,6 +2,76 @@ import { developerFixtures as f } from "./developer-fixtures.js";
 const json = (value) => JSON.stringify(value, null, 2);
 export const developerTools = [
   {
+    id: "mcp-config-validator",
+    category: "frontend",
+    icon: "FileCheck",
+    titles: ["MCP Config Validator", "MCP 配置校验器", "MCP 設定検証"],
+    descriptions: [
+      "Check MCP JSON configuration for Claude Code, Cursor or VS Code editor. Report syntax, transport and field-type issues locally.",
+      "本地检查 Claude Code、Cursor 或 VS Code editor 的 MCP 配置，定位语法、传输方式与字段类型问题。",
+      "Claude Code、Cursor、VS Code editor の MCP 設定をローカルで検証します。",
+    ],
+    sample:
+      '{"mcpServers":{"demo":{"command":"node","args":["server.mjs"],"env":{"PORT":"3000"}}}}',
+    modesLabel: ["Client profile", "客户端格式", "クライアント形式"],
+    modeSamples: {
+      claude: json({
+        mcpServers: {
+          demo: {
+            command: "node",
+            args: ["server.mjs"],
+            env: { PORT: "3000" },
+          },
+        },
+      }),
+      cursor: json({
+        mcpServers: { demo: { url: "https://example.test/mcp" } },
+      }),
+      vscode: json({
+        servers: {
+          demo: {
+            type: "stdio",
+            command: "node",
+            args: ["server.mjs"],
+            env: { PORT: 3000, REMOVE: null },
+          },
+        },
+      }),
+    },
+    modes: [
+      ["claude", "Claude Code (.mcp.json)"],
+      ["cursor", "Cursor (mcpServers)"],
+      ["vscode", "VS Code editor (servers)"],
+    ],
+    hint: [
+      "Basic configuration checks, with line and column diagnostics. VS Code editor supports JSONC. Commands and endpoints are never executed or contacted. Client-specific extensions require the client's own validation.",
+      "提供带行列号的基础配置检查。VS Code editor 模式支持 JSONC。工具不执行命令或连接端点，扩展字段还需在客户端验证。",
+      "行・列付きの基本検証です。VS Code editor は JSONC に対応。コマンド実行や接続は行わず、拡張項目は各クライアントで確認してください。",
+    ],
+  },
+  {
+    id: "jsonl-viewer",
+    category: "data",
+    icon: "ListTree",
+    titles: [
+      "JSONL / NDJSON Log Viewer",
+      "JSONL / NDJSON 日志查看器",
+      "JSONL / NDJSON ログビューアー",
+    ],
+    descriptions: [
+      "Inspect JSON Lines locally with paged raw records, text search, log-level filters and invalid-line diagnostics. Open files up to 100 MiB.",
+      "本地逐行查看 JSONL，支持分页原文、文本搜索、日志级别筛选及错误行定位，文件上限 100 MiB。",
+      "JSONL をページ表示し、検索、ログレベルと無効行で絞り込みます。最大100 MiB。",
+    ],
+    sample:
+      '{"id":9007199254740993,"level":"INFO","message":"Started"}\n{"id":2,"severity":"WARNING","message":"Retry"}\n{"id":3,"log":{"level":"ERROR"},"message":"Failed"}\n{"broken":}\n',
+    hint: [
+      "100 MiB per file, 1 MiB per physical line, 500,000 lines. The worker indexes byte ranges and displays 100 rows per page. Original numeric text is preserved. Gzip files require decompression first.",
+      "每个文件最多 100 MiB，每行最多 1 MiB，最多 50 万行。Worker 按字节位置索引，每页 100 行，保留数字原文。gzip 文件需先解压。",
+      "各ファイル100 MiB、各行1 MiB、最大50万行。Worker がバイト位置を索引し100行ずつ表示。数値の元の表記を保持します。gzip は先に展開してください。",
+    ],
+  },
+  {
     id: "jwt-verifier",
     category: "frontend",
     icon: "ShieldCheck",

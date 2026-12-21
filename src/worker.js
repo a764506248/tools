@@ -1,3 +1,4 @@
+import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
 import { tokenGuideSlugs } from "./token-guides.js";
 import { developerGuideSlugs } from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
@@ -419,9 +420,15 @@ function render(origin, lang, path, rows) {
           guideList(
             guides.filter(
               (g) =>
-                developerGuideSlugs.has(g.slug) && !tokenGuideSlugs.has(g.slug),
+                developerGuideSlugs.has(g.slug) &&
+                !tokenGuideSlugs.has(g.slug) &&
+                !mcpJsonlGuideSlugs.has(g.slug),
             ),
           ),
+        ) +
+        section(
+          "MCP configuration and JSONL logs",
+          guideList(guides.filter((g) => mcpJsonlGuideSlugs.has(g.slug))),
         ) +
         section(
           "Random token guides",

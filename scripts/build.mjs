@@ -93,6 +93,67 @@ for (const tool of developerTools) {
     })),
   });
 }
+const logBook = book.get("jsonl-viewer");
+logBook.next = "jsonl-converter";
+logBook.localized.forEach((entry, i) => {
+  entry.steps = [
+    [
+      "Open a local JSONL file up to 100 MiB, or paste up to 5 MiB.",
+      "Set text, level or invalid-only filters, then Inspect / apply filters.",
+      "Select a physical line to read, copy or download its original text. Use Next for another page.",
+    ],
+    [
+      "打开最多 100 MiB 的本地 JSONL 文件，或粘贴最多 5 MiB 的文本。",
+      "设置文本、日志级别或无效行筛选，再点击查看／应用筛选。",
+      "点击物理行号查看、复制或下载原文，使用下一页浏览更多记录。",
+    ],
+    [
+      "最大100 MiBのJSONLファイルを開くか、最大5 MiBを貼り付けます。",
+      "文字列、レベル、無効行で絞り込み、検査を実行します。",
+      "物理行番号で元の行を表示、コピー、保存し、次へでページを切り替えます。",
+    ],
+  ][i];
+  entry.faq = [
+    [
+      [
+        "What limits apply to JSONL file inspection?",
+        "Files are limited to 100 MiB, physical lines to 1 MiB, and total physical lines to 500,000. Paste limit is 5 MiB. A scan has a 60-second timeout. Gzip input requires decompression first.",
+      ],
+      [
+        "Does this JSONL viewer follow changes to the file?",
+        "It reads a selected file snapshot. Reopen an updated file to inspect later records. Clear and Cancel discard partial scan results.",
+      ],
+    ],
+    [
+      [
+        "JSONL 文件检查有哪些限制？",
+        "文件上限 100 MiB，每行上限 1 MiB，总计最多 50 万物理行；粘贴上限 5 MiB，扫描超时为 60 秒。gzip 文件需先解压。",
+      ],
+      [
+        "JSONL 查看器会自动跟随文件更新吗？",
+        "工具读取所选文件快照。查看更新后的日志需重新打开文件。清空或取消会丢弃未完成的扫描结果。",
+      ],
+    ],
+    [
+      [
+        "JSONL検査の上限は？",
+        "ファイル100 MiB、各行1 MiB、物理行50万行まで。貼付は5 MiB、検査は60秒までです。gzipは先に展開してください。",
+      ],
+      [
+        "JSONLファイルの変更に追従しますか？",
+        "選択したファイルのスナップショットを読みます。更新後は再度開いてください。クリアとキャンセルは部分結果を破棄します。",
+      ],
+    ],
+  ][i];
+});
+logBook.localized[0].story = {
+  heading: "Inspect valid and malformed neighbors",
+  first:
+    "The public sample contains four physical lines. Three are valid JSON values, and line four has a missing value. The summary reports three valid and one invalid record.",
+  second:
+    "Select Invalid lines only to isolate line four, or choose ERROR to locate the nested log.level record on line three. Selecting the first raw line preserves its 9007199254740993 identifier exactly.",
+};
+book.get("mcp-config-validator").next = "json-validator";
 for (const [id, heading, first, second] of read("src/cases.txt")) {
   const record = book.get(id)?.localized[0];
   if (
@@ -327,7 +388,10 @@ for (const [n, guide] of developerGuides.entries()) {
     guide.slug,
     guide.title,
     guide.description,
-    guide.tool.startsWith("jwt") || guide.tool.startsWith("sd-jwt") || guide.family === "token"
+    guide.tool.startsWith("jwt") ||
+      guide.tool.startsWith("sd-jwt") ||
+      guide.family === "token" ||
+      guide.tool === "mcp-config-validator"
       ? "frontend"
       : "json",
     "BookOpen",
@@ -448,6 +512,7 @@ fs.writeFileSync("dist/core-2.bin", wasm.subarray(half));
 await build({
   entryPoints: {
     app: "src/client.js",
+    "jsonl-viewer-worker": "src/jsonl-viewer-worker.js",
     ffworker: "node_modules/@ffmpeg/ffmpeg/dist/esm/worker.js",
     regex: "src/regex.js",
     "json-query": "src/json-query-worker.js",

@@ -1,3 +1,4 @@
+import { mcpJsonlGuides } from "./mcp-jsonl-guides.js";
 import { tokenGuides } from "./token-guides.js";
 const guide = (slug, title, description, tool, terms, related, tools = []) => ({
   slug,
@@ -11,6 +12,7 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
 });
 export const developerGuides = [
   ...tokenGuides,
+  ...mcpJsonlGuides,
   guide(
     "jwt-kid-not-found-jwks",
     "JWT kid Not Found in JWKS: A Reproducible Fix",

@@ -1,0 +1,70 @@
+const guide = (slug, title, description, tool, terms, related) => ({
+  slug,
+  title,
+  description,
+  tool,
+  terms,
+  related,
+  tools: [],
+  date: "2026-12-21",
+  family: "mcp-jsonl",
+});
+export const mcpJsonlGuides = [
+  guide(
+    "mcp-config-validator-client-formats",
+    "MCP Config Validator: Match the Client JSON Format",
+    "Check mcpServers versus servers, explicit transports and client-specific settings with local diagnostics and reproducible fixtures.",
+    "mcp-config-validator",
+    ["mcp config validator", "mcp json validator", "mcp.json validator"],
+    ["mcp-json-args-env-types", "mcp-json-windows-path-escapes"],
+  ),
+  guide(
+    "mcp-json-args-env-types",
+    "Fix MCP JSON args and env Type Errors",
+    "Reproduce string-versus-array args failures and profile-specific env checks. Read line and column diagnostics without exposing field values.",
+    "mcp-config-validator",
+    [
+      "mcp args must be array",
+      "mcp env values string",
+      "mcp config invalid json",
+    ],
+    ["mcp-config-validator-client-formats", "mcp-json-windows-path-escapes"],
+  ),
+  guide(
+    "mcp-json-windows-path-escapes",
+    "MCP JSON Windows Paths: Escaping and Startup Checks",
+    "Test escaped Windows paths, control characters and command arguments. Separate local configuration checks from client startup diagnostics.",
+    "mcp-config-validator",
+    [
+      "mcp json windows path",
+      "mcp npx enoent windows",
+      "mcp json invalid escape",
+    ],
+    ["mcp-json-args-env-types", "mcp-config-validator-client-formats"],
+  ),
+  guide(
+    "jsonl-viewer-large-files",
+    "JSONL Viewer for Large Files: Read and Page Locally",
+    "Open JSONL files up to 100 MiB with chunked indexing and 100-row pages. Check file, line and row limits while preserving original number text.",
+    "jsonl-viewer",
+    ["jsonl viewer", "jsonl viewer large files", "large ndjson file viewer"],
+    ["ndjson-log-level-filter", "jsonl-invalid-lines-utf8"],
+  ),
+  guide(
+    "ndjson-log-level-filter",
+    "NDJSON Log Viewer: Search and Filter Log Levels",
+    "Filter JSONL records by raw text and level, severity or log.level. Preserve physical line numbers and inspect the selected original record.",
+    "jsonl-viewer",
+    ["ndjson log viewer", "jsonl log level filter", "search jsonl logs"],
+    ["jsonl-viewer-large-files", "jsonl-invalid-lines-utf8"],
+  ),
+  guide(
+    "jsonl-invalid-lines-utf8",
+    "Find Invalid JSONL Lines, UTF-8 Errors and BOMs",
+    "Inspect blank lines, malformed records and encoding errors in JSON Lines. Keep valid neighbors and export the selected raw line for review.",
+    "jsonl-viewer",
+    ["jsonl invalid line", "jsonl utf8 bom", "ndjson parse error line number"],
+    ["jsonl-viewer-large-files", "ndjson-log-level-filter", "jsonl-vs-json"],
+  ),
+];
+export const mcpJsonlGuideSlugs = new Set(mcpJsonlGuides.map((g) => g.slug));

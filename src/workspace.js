@@ -97,6 +97,10 @@ export const sampleFor = (id) =>
     ? '[{"name":"Ada","id":1},{"name":"Lin","id":2}]'
     : "Hello, 世界!");
 export function setup(el, t, $) {
+  if (el.dataset.tool === "jsonl-viewer") {
+    import("./jsonl-viewer-client.js").then(module => module.setup(el, t));
+    return;
+  }
   if (el.dataset.tool === "token-generator") {
     import("./token-client.js").then(module => module.setup(el, t));
     return;

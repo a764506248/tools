@@ -9,6 +9,12 @@ const schema = {
 const http =
   "HTTP/1.1 200 OK\nContent-Type: text/html\n\n<!DOCTYPE html><title>Sign in</title>";
 export const developerCases = {
+  "mcp-config-validator-client-formats": {source: '{"mcpServers":{"demo":{"command":"node","args":["server.mjs"]}}}',mode:"vscode"},
+  "mcp-json-args-env-types": {source: '{"mcpServers":{"demo":{"command":"node","args":"server.mjs","env":{"PORT":3000}}}}',mode:"claude"},
+  "mcp-json-windows-path-escapes": {source: String.raw`{"mcpServers":{"demo":{"command":"C:\\tools\\server.exe","args":[]}}}`,mode:"claude"},
+  "jsonl-viewer-large-files": {source:""},
+  "ndjson-log-level-filter": {source:""},
+  "jsonl-invalid-lines-utf8": {source:""},
   "jwt-kid-not-found-jwks": { source: f.rsaJwt, extra: config(f.rsaOldPolicy) },
   "jwt-jwks-cache-key-rotation": {
     source: f.rsaJwt,
