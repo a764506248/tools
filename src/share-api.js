@@ -44,7 +44,7 @@ const formats = {
   "image/webp": "webp",
 };
 
-async function readBody(req, max) {
+export async function readBody(req, max) {
   if (Number(req.headers.get("Content-Length")) > max) return null;
   const reader = req.body?.getReader();
   if (!reader) return new Uint8Array();

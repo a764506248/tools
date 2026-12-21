@@ -5,6 +5,7 @@ const cookiePattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 export const declaudeSchema = [
+  ...communitySchema,
   "CREATE TABLE IF NOT EXISTS declaude_votes (voter TEXT PRIMARY KEY, created INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS declaude_total (id INTEGER PRIMARY KEY CHECK(id=1), total INTEGER NOT NULL DEFAULT 0)",
   "INSERT OR IGNORE INTO declaude_total (id,total) SELECT 1,count(*) FROM declaude_votes",
@@ -15,12 +16,12 @@ export const declaudeSchema = [
 const snapshotSql = `SELECT total, EXISTS(SELECT 1 FROM declaude_votes WHERE voter=?) AS voted
   FROM declaude_total WHERE id=1`;
 
-function page(total, voted, base) {
+function page(total, voted, base, community) {
   const command = (text) =>
     `<div class="command"><pre><code>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre><button class="copy-command" data-copy-command type="button">Copy command</button></div>`;
-  const title = "Time to Declaude — Pledge to Stop Using Claude";
+  const title = "Time to Declaude — Cancel Claude and Join the Discussion";
   const description =
-    "Choosing to stop using Claude? Add your anonymous pledge to the Declaude community counter. Read the background and find official cancellation instructions.";
+    "Join Declaude, discuss Claude alternatives, post messages and replies, and follow official steps to cancel Claude and uninstall its apps.";
   const schema = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -54,7 +55,8 @@ function page(total, voted, base) {
         <button id="pledge-button" data-endpoint="${base}/api/vote" ${voted ? "disabled" : ""}>${voted ? "Your pledge is recorded ✓" : "I refuse to use Claude"}<span aria-hidden="true">↗</span></button>
         <p class="status" id="pledge-status" role="status">${voted ? "Thanks. Your browser has already added one pledge." : "One anonymous pledge per browser."}</p>
       </section>
-      <nav class="read-more" aria-label="Leaving Claude"><a href="#cancel">Cancel subscription <span aria-hidden="true">↓</span></a><a href="#uninstall">Uninstall Claude <span aria-hidden="true">↓</span></a><a href="https://binorytools.com/guides/declaude/">What is Declaude? <span aria-hidden="true">↗</span></a></nav>
+      <nav class="read-more" aria-label="Leaving Claude"><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#alternatives">Claude alternatives ↓</a></nav>
+      ${communityHtml(community, base)}
       <section class="guide-section" id="cancel">
         <h2>Cancel your Claude subscription</h2><p>For personal Pro, Max and Ultra plans, choose the billing provider on your receipt. Complete cancellation and save the confirmation before removing the app.</p>
         <div class="instruction-grid">
@@ -83,7 +85,8 @@ function page(total, voted, base) {
         </div>
         <p class="source-note">If the command still starts afterward, check for another installation. Settings and session-data cleanup are described in the <a href="https://code.claude.com/docs/en/setup#uninstall-claude-code">official Claude Code uninstall instructions</a>. Instructions reviewed December 21, 2026.</p>
       </section>
-      <section class="context"><h2>What does Declaude mean?</h2><p>Declaude is being used as a call to leave Claude and move to other tools. The December 2026 discussion followed Anthropic's announcement about restricting LLM pretraining assistance in its next Opus model. Read the <a href="https://binorytools.com/guides/declaude/">background, sources and cancellation guide</a>.</p></section>
+      <section class="guide-section" id="alternatives"><h2>Claude alternatives to evaluate</h2><p>Compare a replacement with the tasks and expected results you already use. For JSON-producing developer workflows, these official resources explain the supported output formats.</p><div class="instruction-grid"><article class="alternative"><h3>OpenAI API</h3><p>Check structured output against your JSON Schema and handle incomplete responses in your application.</p><a href="https://developers.openai.com/api/docs/guides/structured-outputs">Structured output documentation ↗</a></article><article class="alternative"><h3>Gemini API</h3><p>Try your extraction task with a schema and verify the resulting field values.</p><a href="https://aistudio.google.com/docs/structured-output">Gemini output documentation ↗</a></article><article class="alternative"><h3>Ollama locally</h3><p>Evaluate a model on your own machine with a schema and record its response time and resource use.</p><a href="https://docs.ollama.com/capabilities/structured-outputs">Local output documentation ↗</a></article></div></section>
+      <section class="context"><h2>What does Declaude mean?</h2><p>Declaude is being used as a call to leave Claude and move to other tools. The December 2026 discussion followed Anthropic's announcement about restricting LLM pretraining assistance in its next Opus model. Read the <a href="https://binorytools.com/guides/declaude/">background, sources and cancellation guide</a>.</p><h3>Why are people saying time to declaude?</h3><p>The phrase appears in coverage of the response to Anthropic's December 18 announcement. People discussing a Claude boycott use it when explaining cancellation or a change of tools. The background guide links the announcement and reporting. Share your own experience in the discussion above.</p><h3>What is the Anthropic boycott?</h3><p>Calls to boycott Anthropic and boycott Claude appear in discussion of the research policy. This page lets individuals record a personal pledge, describe their experience, and find the billing provider's cancellation process.</p><h3>Who said time to declaude?</h3><p>OfficeChai's December 20 report attributes the phrase to a Yann LeCun post dated December 19. The <a href="https://officechai.com/ai/declaude-anthropic/">report and linked original post</a> provide the context.</p></section>
     </main>
     <footer><details><summary>How voting works</summary><p>These are self-reported pledges. A random browser cookie prevents repeat clicks. Changing browsers or clearing cookies can allow another pledge. The total counts browser pledges, and personal identities are unverified. This page is independently operated by binorytools.</p></details></footer>
   </div></body></html>`;
@@ -132,6 +135,20 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
       200,
       "application/xml",
     );
+  if (path.startsWith("/api/") && path !== "/api/vote") {
+    try {
+      await ensureCatalog(env.DB);
+      return await communityApi(req, env, path, local, headers);
+    } catch {
+      headers["X-Robots-Tag"] = "noindex, nofollow";
+      return respond(
+        {
+          error: "The community is temporarily unavailable. Please try again.",
+        },
+        503,
+      );
+    }
+  }
   if (!["/", "/api/vote"].includes(path))
     return respond({ error: "Page not found." }, 404);
   if (path === "/api/vote") headers["X-Robots-Tag"] = "noindex, nofollow";
@@ -185,8 +202,14 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
       counted = insert.results.length === 1;
       state = snapshot.results[0];
     } else state = await env.DB.prepare(snapshotSql).bind(voter).first();
-    if (path === "/")
-      return respond(page(state.total, !!state.voted, base), 200, "text/html");
+    if (path === "/") {
+      const community = await communityState(req, env.DB, local);
+      return respond(
+        page(state.total, !!state.voted, base, community),
+        200,
+        "text/html",
+      );
+    }
     return respond(
       { total: state.total, voted: !!state.voted, counted },
       counted ? 201 : 200,
@@ -205,3 +228,9 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
     );
   }
 }
+import {
+  communitySchema,
+  communityState,
+  communityHtml,
+  communityApi,
+} from "./declaude-community.js";

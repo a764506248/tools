@@ -178,6 +178,124 @@ footer {
 .context a {
   text-decoration: underline;
 }
+.community {
+  max-width: 800px;
+}
+.account-panel {
+  padding: 22px;
+  border: 1px solid #d8d5cc;
+  border-radius: 5px;
+  margin: 20px 0;
+}
+.community form h3 {
+  margin-top: 0;
+}
+.account-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.community label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.community input,
+.community textarea {
+  border: 1px solid #aaa598;
+  border-radius: 4px;
+  padding: 12px;
+  background: #fffdf8;
+  color: #24221f;
+  font: inherit;
+  width: 100%;
+}
+.community textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.community button {
+  width: auto;
+  padding: 10px 15px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.community button:disabled {
+  opacity: 0.65;
+}
+.account-buttons,
+.comment-actions {
+  display: flex;
+  gap: 10px;
+}
+.account-buttons button + button,
+.comment-actions button,
+.community #community-logout {
+  background: transparent;
+  color: #24221f;
+  border: 1px solid #a29d91;
+}
+.field-help,
+.community [role="status"] {
+  color: #68645a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.community [role="status"]:empty {
+  display: none;
+}
+.community-post {
+  border-top: 1px solid #d8d5cc;
+  padding: 22px 0;
+  scroll-margin-top: 24px;
+}
+.community-post header {
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+  gap: 15px;
+}
+.community-post time {
+  font-size: 11px;
+  color: #68645a;
+}
+.comment-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.replies {
+  padding-left: 22px;
+  border-left: 2px solid #d8d5cc;
+  margin-top: 15px;
+}
+.replies:empty {
+  display: none;
+}
+.comment-reply:last-child {
+  padding-bottom: 0;
+}
+.reply-form {
+  padding: 15px 0;
+}
+.reply-form[hidden] {
+  display: none;
+}
+.alternative {
+  border: 1px solid #d8d5cc;
+  border-radius: 5px;
+  padding: 19px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.alternative h3 {
+  margin-top: 0;
+}
+.alternative a {
+  text-decoration: underline;
+}
 .guide-section {
   border-top: 1px solid #d8d5cc;
   padding-top: 32px;
@@ -293,6 +411,9 @@ footer > a {
   }
 }
 @media (max-width: 760px) {
+  .account-fields {
+    grid-template-columns: 1fr;
+  }
   .instruction-grid {
     grid-template-columns: 1fr;
   }

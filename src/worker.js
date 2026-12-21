@@ -1,5 +1,6 @@
 import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
 import { declaudeHost, handleDeclaude } from "./declaude.js";
+import { cleanCommunity } from "./declaude-community.js";
 import { tokenGuideSlugs } from "./token-guides.js";
 import { developerGuideSlugs, referenceGuideSlugs } from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
@@ -831,6 +832,7 @@ ${section(
 export default {
   async scheduled(event, env) {
     await cleanUsage(env, quotaDay(event.scheduledTime));
+    await cleanCommunity(env.DB, event.scheduledTime);
   },
   async fetch(req, env) {
     const url = new URL(req.url);

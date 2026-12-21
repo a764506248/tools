@@ -114,7 +114,9 @@ test("concurrent votes and retries add one pledge per browser and survive schema
     voted: true,
     counted: false,
   });
-  const firstVote = await (await call("/", { headers: { Cookie: cookie } })).text();
+  const firstVote = await (
+    await call("/", { headers: { Cookie: cookie } })
+  ).text();
   assert.match(firstVote, /id="pledge-label">pledge to stop using Claude/);
   const others = await Promise.all(Array.from({ length: 20 }, () => browser()));
   await Promise.all(others.map((c) => vote(c)));
@@ -155,4 +157,288 @@ test("invalid origins, missing cookies, rate limits and storage failures preserv
     0,
   );
   assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+});
+
+function communityCall(call, path, data, cookie = "", method = "POST") {
+  return call(path, {
+    method,
+    headers: {
+      Origin: origin,
+      Cookie: cookie,
+      "Content-Type": "application/json",
+    },
+    body: data ? JSON.stringify(data) : undefined,
+  });
+}
+
+async function signup(call, username) {
+  const response = await communityCall(call, "/api/account/register", {
+    username,
+    password: "A local synthetic password 2026!",
+  });
+  assert.equal(response.status, 201);
+  return response.headers.get("set-cookie").split(";")[0];
+}
+
+test("community accounts authenticate, rotate sessions, reject invalid input and revoke logout", async () => {
+  const { db, call } = fixture();
+  const cookie = await signup(call, "reader_one");
+  const stored = db
+    .prepare("SELECT password FROM declaude_users")
+    .get().password;
+  assert.match(stored, /^scrypt\$16384\$8\$5\$/);
+  assert.ok(!stored.includes("synthetic password"));
+  assert.notEqual(
+    db.prepare("SELECT token FROM declaude_sessions").get().token,
+    cookie.split("=")[1],
+  );
+  assert.deepEqual(
+    await (await call("/api/account", { headers: { Cookie: cookie } })).json(),
+    { user: { username: "reader_one" } },
+  );
+  const duplicate = await communityCall(call, "/api/account/register", {
+    username: "READER_ONE",
+    password: "Another synthetic password!",
+  });
+  assert.equal(duplicate.status, 409);
+  const wrong = await communityCall(call, "/api/account/login", {
+    username: "reader_one",
+    password: "An incorrect synthetic password!",
+  });
+  assert.equal(wrong.status, 401);
+  const invalid = await communityCall(call, "/api/account/register", {
+    username: "<script>",
+    password: "short",
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal(
+    (
+      await call("/api/account/register", {
+        method: "POST",
+        headers: { Origin: "https://external.example" },
+      })
+    ).status,
+    403,
+  );
+  const login = await communityCall(
+    call,
+    "/api/account/login",
+    { username: "READER_ONE", password: "A local synthetic password 2026!" },
+    cookie,
+  );
+  assert.equal(login.status, 200);
+  const rotated = login.headers.get("set-cookie").split(";")[0];
+  assert.notEqual(rotated, cookie);
+  assert.deepEqual(
+    await (await call("/api/account", { headers: { Cookie: cookie } })).json(),
+    { user: null },
+  );
+  assert.equal(
+    (await communityCall(call, "/api/account/logout", null, rotated)).status,
+    200,
+  );
+  assert.deepEqual(
+    await (await call("/api/account", { headers: { Cookie: rotated } })).json(),
+    { user: null },
+  );
+});
+
+test("messages and replies are idempotent, escaped in server HTML and deletable by their author", async () => {
+  const { db, call } = fixture();
+  const writer = await signup(call, "writer");
+  const reader = await signup(call, "reader");
+  const input = {
+    body: 'Leaving Claude <script>alert("x")</script> & keeping my tests.',
+    requestId: crypto.randomUUID(),
+  };
+  assert.equal((await communityCall(call, "/api/comments", input)).status, 401);
+  const results = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      communityCall(call, "/api/comments", input, writer),
+    ),
+  );
+  assert.equal(results.filter((r) => r.status === 201).length, 1);
+  const posted = await results[0].json();
+  assert.equal(
+    db.prepare("SELECT count(*) AS n FROM declaude_comments").get().n,
+    1,
+  );
+  assert.equal(
+    (
+      await communityCall(
+        call,
+        "/api/comments",
+        { ...input, body: "A changed request" },
+        writer,
+      )
+    ).status,
+    409,
+  );
+  const reply = await communityCall(
+    call,
+    "/api/comments",
+    {
+      body: "I am comparing my existing workflows.",
+      parent: posted.id,
+      requestId: crypto.randomUUID(),
+    },
+    reader,
+  );
+  assert.equal(reply.status, 201);
+  const replyId = (await reply.json()).id;
+  assert.equal(
+    (
+      await communityCall(
+        call,
+        "/api/comments",
+        {
+          body: "Nested reply",
+          parent: replyId,
+          requestId: crypto.randomUUID(),
+        },
+        reader,
+      )
+    ).status,
+    404,
+  );
+  assert.equal(
+    (
+      await communityCall(
+        call,
+        "/api/comments",
+        {
+          body: "Invalid parent",
+          parent: [posted.id],
+          requestId: crypto.randomUUID(),
+        },
+        reader,
+      )
+    ).status,
+    400,
+  );
+  const html = await (await call("/", { headers: { Cookie: writer } })).text();
+  assert.match(html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert\(/);
+  assert.ok(html.includes("I am comparing my existing workflows."));
+  assert.ok(html.includes('data-reply="' + posted.id + '"'));
+  assert.equal(
+    (
+      await communityCall(
+        call,
+        "/api/comments/" + posted.id,
+        null,
+        reader,
+        "DELETE",
+      )
+    ).status,
+    404,
+  );
+  assert.equal(
+    (
+      await communityCall(
+        call,
+        "/api/comments/" + posted.id,
+        null,
+        writer,
+        "DELETE",
+      )
+    ).status,
+    200,
+  );
+  const removed = await (await call("/")).text();
+  assert.match(removed, /This message was removed by its author/);
+  assert.ok(removed.includes("I am comparing my existing workflows."));
+  assert.ok(!removed.includes("Leaving Claude &lt;script&gt;"));
+});
+
+test("community pagination, expiry, rate limits and failed signup preserve account state", async () => {
+  const { db, call, env } = fixture();
+  const cookie = await signup(call, "pager");
+  const user = db
+    .prepare("SELECT id FROM declaude_users WHERE username='pager'")
+    .get().id;
+  const root = crypto.randomUUID();
+  const insert = db.prepare(
+    "INSERT INTO declaude_comments (id,user,parent,body,created,request) VALUES (?,?,?,?,?,?)",
+  );
+  for (let i = 0; i < 25; i++)
+    insert.run(
+      i === 24 ? root : crypto.randomUUID(),
+      user,
+      null,
+      `Message number ${i}`,
+      1000 + i,
+      crypto.randomUUID(),
+    );
+  for (let i = 0; i < 5; i++)
+    insert.run(
+      crypto.randomUUID(),
+      user,
+      root,
+      `Reply number ${i}`,
+      2000 + i,
+      crypto.randomUUID(),
+    );
+  const first = await (await call("/api/comments")).json();
+  assert.ok(first.next);
+  assert.ok(first.html.includes("Message number 24"));
+  assert.ok(first.html.includes("Reply number 4"));
+  assert.ok(!first.html.includes("Reply number 0"));
+  const second = await (
+    await call("/api/comments?before=" + encodeURIComponent(first.next))
+  ).json();
+  assert.equal(second.next, null);
+  assert.ok(second.html.includes("Message number 0"));
+  assert.ok(!second.html.includes("Message number 24"));
+  const replies = await (await call("/api/comments?parent=" + root)).json();
+  assert.ok(replies.html.includes("Reply number 0"));
+  assert.equal((await call("/api/comments?before=invalid")).status, 400);
+  const bucket = Math.floor(Date.now() / 900000);
+  db.prepare("INSERT INTO declaude_limits VALUES (?,?,?)").run(
+    `login-user:pager:${bucket}`,
+    20,
+    Date.now() + 900000,
+  );
+  assert.equal(
+    (
+      await communityCall(call, "/api/account/login", {
+        username: "pager",
+        password: "A local synthetic password 2026!",
+      })
+    ).status,
+    429,
+  );
+  db.exec("UPDATE declaude_sessions SET expires=0");
+  assert.deepEqual(
+    await (await call("/api/account", { headers: { Cookie: cookie } })).json(),
+    { user: null },
+  );
+  db.exec(
+    "CREATE TRIGGER fail_session BEFORE INSERT ON declaude_sessions BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END",
+  );
+  const failed = await communityCall(call, "/api/account/register", {
+    username: "rollback",
+    password: "A local synthetic password 2026!",
+  });
+  assert.equal(failed.status, 503);
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) AS n FROM declaude_users WHERE username='rollback'",
+      )
+      .get().n,
+    0,
+  );
+  env.BURST = { limit: async () => ({ success: false }) };
+  assert.equal(
+    (
+      await communityCall(
+        call,
+        "/api/comments",
+        { body: "Rate limit test", requestId: crypto.randomUUID() },
+        cookie,
+      )
+    ).status,
+    429,
+  );
 });

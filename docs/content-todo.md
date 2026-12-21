@@ -2,6 +2,15 @@
 
 更新于 2026-12-21，时区 Asia/Shanghai。
 
+## Declaude 留言与回复
+
+- [x] 将 declaude、time to declaude、cancel Claude、Claude alternatives、Claude boycott 和 Anthropic boycott 融入标题、导航与对应正文。
+- [x] 添加用户名和密码注册、登录与退出，登录用户可以发表留言、回复主留言和删除自己的内容。
+- [x] 留言和回复保存到 D1，最新内容随服务端 HTML 输出，支持继续加载较早留言和回复。
+- [x] 自动测试覆盖会话轮换与过期、重复用户名、输入校验、并发重试、回复归属、HTML 转义、分页、限流和失败回滚，共 67 项测试通过。
+- [x] 本地真实浏览器验证注册、主留言、回复、公开阅读、退出和重新登录。
+- [ ] 普通推送后核对线上账号表单、公开留言接口、SEO 元数据、站点地图和部署结果。
+
 ## 用户指定的 Declaude 内页
 
 用户后续指定以 declaude.binorytools.com 承载独立投票页。已完成的英文指南作为事件背景和官方退订说明入口。
