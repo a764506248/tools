@@ -605,6 +605,35 @@ function postComment(call, cookie, body, requestId = crypto.randomUUID()) {
   });
 }
 
+test("Declaude pins its roadmap above the form without inventing an anonymous comment", async () => {
+  const { call } = fixture();
+  const html = await (await call()).text();
+  const section = html.match(
+    /id="comments">([\s\S]*?)<form id="comment-form"/,
+  )?.[1];
+  assert.ok(section?.includes("Pinned by Declaude"));
+  assert.ok(
+    section.includes(
+      "https://github.com/a764506248/declaude-license/blob/v1.0.0/DPL-1.0.md",
+    ),
+  );
+  assert.deepEqual(
+    [...section.matchAll(/<dt>(.*?)<\/dt>/g)].map((m) => m[1]),
+    [
+      "License Generator",
+      "GitHub Badge",
+      "Repository Directory",
+      "Claude Blocker",
+      "Developer Pledge",
+    ],
+  );
+  assert.ok(section.includes("No Claude"));
+  assert.deepEqual(
+    (await (await call("/api/anonymous-comments")).json()).comments,
+    [],
+  );
+});
+
 test("anonymous comments persist, escape markup and keep browser identifiers private", async () => {
   const { db, call, browser, vote } = fixture();
   const cookie = await browser();
