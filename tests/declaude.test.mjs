@@ -442,3 +442,207 @@ test("community pagination, expiry, rate limits and failed signup preserve accou
     429,
   );
 });
+
+function postComment(call, cookie, body, requestId = crypto.randomUUID()) {
+  return call("/api/anonymous-comments", {
+    method: "POST",
+    headers: {
+      Cookie: cookie,
+      Origin: origin,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ body, requestId }),
+  });
+}
+
+test("anonymous comments persist, escape markup and keep browser identifiers private", async () => {
+  const { db, call, browser, vote } = fixture();
+  const cookie = await browser();
+  const response = await postComment(
+    call,
+    cookie,
+    'I moved my workflow. <img src=x onerror="alert(1)">',
+  );
+  assert.equal(response.status, 201);
+  const { comment } = await response.json();
+  assert.deepEqual(Object.keys(comment).sort(), ["body", "created", "id"]);
+  const result = await (await call("/api/anonymous-comments")).json();
+  assert.equal(result.comments.length, 1);
+  assert.equal(result.comments[0].body, comment.body);
+  assert.equal(result.nextBefore, null);
+  assert.ok(!JSON.stringify(result).includes(cookie.split("=")[1]));
+  const html = await (await call()).text();
+  assert.match(html, /Your anonymous comment/);
+  assert.match(html, /How comment privacy works/);
+  assert.match(html, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
+  assert.ok(!html.includes('<img src=x onerror="alert(1)">'));
+  assert.match(html, /<strong>Anonymous<\/strong>/);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+  await vote(cookie);
+  for (const sql of declaudeSchema) db.exec(sql);
+  for (const sql of seed.seed) db.exec(sql);
+  assert.equal(
+    db
+      .prepare("SELECT count(*) AS total FROM declaude_anonymous_comments")
+      .get().total,
+    1,
+  );
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 1);
+});
+
+test("comment retries are idempotent and concurrent new messages respect the browser cooldown", async () => {
+  const { db, call, browser } = fixture();
+  const cookie = await browser();
+  const requestId = crypto.randomUUID();
+  const retries = await Promise.all(
+    Array.from({ length: 12 }, () =>
+      postComment(call, cookie, "My workflow changed.", requestId),
+    ),
+  );
+  assert.equal(retries.filter((r) => r.status === 201).length, 1);
+  assert.equal(retries.filter((r) => r.status === 200).length, 11);
+  assert.equal(
+    (await postComment(call, cookie, "Changed payload", requestId)).status,
+    409,
+  );
+  const attempts = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      postComment(call, cookie, "Another message"),
+    ),
+  );
+  assert.ok(attempts.every((r) => r.status === 429));
+  assert.equal(
+    db
+      .prepare("SELECT count(*) AS total FROM declaude_anonymous_comments")
+      .get().total,
+    1,
+  );
+  db.exec("UPDATE declaude_anonymous_comments SET created=created-61000");
+  assert.equal(
+    (await postComment(call, cookie, "A later message")).status,
+    201,
+  );
+  assert.equal(
+    (await postComment(call, await browser(), "A different visitor")).status,
+    201,
+  );
+});
+
+test("comment pages use stable cursors and expose only public fields", async () => {
+  const { db, call } = fixture();
+  const insert = db.prepare(
+    "INSERT INTO declaude_anonymous_comments(request_id,browser,body,created) VALUES(?,?,?,?)",
+  );
+  for (let i = 1; i <= 65; i++)
+    insert.run(
+      crypto.randomUUID(),
+      "private-browser",
+      `Message ${i}`,
+      Date.now(),
+    );
+  const first = await (await call("/api/anonymous-comments")).json();
+  assert.equal(first.comments.length, 30);
+  assert.equal(first.comments[0].id, 65);
+  assert.equal(first.nextBefore, 36);
+  const second = await (await call("/api/anonymous-comments?before=36")).json();
+  assert.equal(second.comments[0].id, 35);
+  assert.equal(second.nextBefore, 6);
+  const third = await (await call("/api/anonymous-comments?before=6")).json();
+  assert.equal(third.comments.length, 5);
+  assert.equal(third.nextBefore, null);
+  for (const raw of ["0", "-1", "1.5", "Infinity", "abc", "9007199254740992"])
+    assert.equal(
+      (await call(`/api/anonymous-comments?before=${raw}`)).status,
+      400,
+    );
+  assert.equal(
+    await (await call("/api/anonymous-comments", { method: "HEAD" })).text(),
+    "",
+  );
+  assert.equal(
+    (await call("/api/anonymous-comments")).headers.get("x-robots-tag"),
+    "noindex, nofollow",
+  );
+});
+
+test("comment validation, origin checks, limits and database failures leave no partial post", async () => {
+  const { db, call, browser, env } = fixture();
+  const cookie = await browser();
+  for (const body of [
+    "",
+    " ",
+    "a",
+    "x".repeat(2001),
+    "hello\u0000world",
+    null,
+    42,
+  ])
+    assert.equal((await postComment(call, cookie, body)).status, 400);
+  assert.equal(
+    (await postComment(call, cookie, "valid text", "bad-id")).status,
+    400,
+  );
+  assert.equal((await postComment(call, "invalid", "valid text")).status, 409);
+  assert.equal(
+    (
+      await call("/api/anonymous-comments", {
+        method: "POST",
+        headers: { Cookie: cookie, Origin: "https://external.example" },
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (await call("/api/anonymous-comments", { method: "DELETE" })).status,
+    405,
+  );
+  assert.equal(
+    (
+      await call("/api/anonymous-comments", {
+        method: "POST",
+        headers: { Cookie: cookie, Origin: origin },
+        body: "{}",
+      })
+    ).status,
+    415,
+  );
+  const headers = {
+    Cookie: cookie,
+    Origin: origin,
+    "Content-Type": "application/json",
+  };
+  assert.equal(
+    (
+      await call("/api/anonymous-comments", {
+        method: "POST",
+        headers,
+        body: "{",
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await call("/api/anonymous-comments", {
+        method: "POST",
+        headers,
+        body: "x".repeat(17000),
+      })
+    ).status,
+    413,
+  );
+  env.BURST = { limit: async () => ({ success: false }) };
+  assert.equal((await postComment(call, cookie, "A message")).status, 429);
+  delete env.BURST;
+  db.exec(
+    "CREATE TRIGGER fail_comment AFTER INSERT ON declaude_anonymous_comments BEGIN SELECT RAISE(ABORT, 'test failure'); END",
+  );
+  assert.equal((await postComment(call, cookie, "A message")).status, 503);
+  assert.equal(
+    db
+      .prepare("SELECT count(*) AS total FROM declaude_anonymous_comments")
+      .get().total,
+    0,
+  );
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+});
