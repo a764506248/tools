@@ -93,6 +93,66 @@ for (const tool of developerTools) {
     })),
   });
 }
+const combinationBook = book.get("json-combination-generator");
+combinationBook.next = "json-validator";
+combinationBook.localized.forEach((entry, i) => {
+  entry.steps = [
+    [
+      "Enter one property per option, with an array of allowed values. For example, color has two values and storage has two values.",
+      "Click Run to generate four records. Add further option arrays to include their choices in every combination.",
+      "Review the variants, then copy or download the JSON array. Keep only combinations your product actually supports.",
+    ],
+    [
+      "每个属性代表一种选项，属性值填写允许值数组。示例中颜色和容量各有两个值。",
+      "点击运行生成四条记录。增加其他选项数组后，所有选项会一起参与组合。",
+      "核对商品变体，复制或下载 JSON 数组，并按实际商品规则保留适用组合。",
+    ],
+    [
+      "オプションごとにプロパティを作り、選択肢を配列で指定します。サンプルの色と容量にはそれぞれ2個の値があります。",
+      "実行すると4件を生成します。ほかの選択肢配列も追加して組み合わせられます。",
+      "結果を確認し、JSON 配列をコピー・保存します。商品の条件に合う組み合わせを選んでください。",
+    ],
+  ][i];
+  entry.faq = [
+    [
+      [
+        "How many combinations will I get?",
+        "Multiply the number of values in each option. Two colors, two storage sizes and three keyboards produce 12 records. The last option changes fastest. Repeated values in an option produce repeated records.",
+      ],
+      [
+        "What values and limits are supported?",
+        "Use at least one uniquely named option with a non-empty array. Values can be JSON strings, numbers, booleans, nulls, objects or arrays. Input is limited to 5 MiB, output to 10 MiB and combinations to 50,000. Numeric digits are preserved. All choices are combined, including incompatible product variants, which require your own review.",
+      ],
+    ],
+    [
+      [
+        "会生成多少条组合？",
+        "将每种选项的值数量相乘。两个颜色、两个容量和三种键盘生成 12 条记录，最后一种选项变化最快。数组中的重复值会产生重复记录。",
+      ],
+      [
+        "支持哪些值和限制？",
+        "至少输入一个名称唯一的选项，每种选项必须是非空数组。允许字符串、数字、布尔值、null、对象和数组。输入上限 5 MiB、输出上限 10 MiB、最多 50,000 条组合。保留数字原文，实际不兼容的商品组合需要人工核对。",
+      ],
+    ],
+    [
+      [
+        "組み合わせ数は？",
+        "各配列の要素数を掛け合わせます。色2種類、容量2種類、キーボード3種類で12件です。最後の選択肢が最も早く変わり、重複する値は重複レコードになります。",
+      ],
+      [
+        "使える値と上限は？",
+        "名前が重複しない選択肢を1個以上指定し、空でない配列を使います。文字列、数値、真偽値、null、オブジェクト、配列に対応。入力5 MiB、出力10 MiB、50,000組までです。数値表記を保持し、商品の互換性は利用者が確認します。",
+      ],
+    ],
+  ][i];
+});
+combinationBook.localized[0].story = {
+  heading: "Generate product variants from option lists",
+  first:
+    'The sample combines Space Black and Silver with 512GB and 1TB. The result contains four objects, each with one color and one storage value. Add keyboard: ["English", "Arabic"] to double the result to eight records.',
+  second:
+    "The generator copies each listed value exactly into the JSON output. Use quoted strings for model names, capacities and identifiers. Product compatibility rules still determine which generated variants belong in your store.",
+};
 const logBook = book.get("jsonl-viewer");
 logBook.next = "jsonl-converter";
 logBook.localized.forEach((entry, i) => {

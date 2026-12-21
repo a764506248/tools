@@ -91,6 +91,71 @@ function readConfig(source) {
   if (!object(config)) throw Error("Settings must be a JSON object");
   return config;
 }
+function combinationJSON(source) {
+  const root = jsonTree(source);
+  if (root.type !== "object" || !root.children?.length)
+    throw Error(
+      "Enter an object with at least one option, each containing a non-empty array",
+    );
+  const names = new Set();
+  let count = 1;
+  const fields = root.children.map((property) => {
+    const [key, choices] = property.children;
+    if (names.has(key.value))
+      throw Error("Duplicate option name: " + key.value);
+    names.add(key.value);
+    if (choices.type !== "array" || !choices.children?.length)
+      throw Error(
+        "Option " +
+          JSON.stringify(key.value) +
+          " must contain a non-empty array",
+      );
+    count *= choices.children.length;
+    if (count > 50000)
+      throw Error(
+        "More than 50,000 combinations. Reduce the number of options or values.",
+      );
+    return {
+      prefix: "    " + JSON.stringify(key.value) + ": ",
+      values: choices.children.map((node) =>
+        layoutJSON(source.slice(node.offset, node.offset + node.length), ""),
+      ),
+    };
+  });
+  // Include UTF-8 values, property names, indentation and separators before
+  // expanding the product. Each value appears count / choices.length times.
+  let outputBytes = 4 + 2 * (count - 1) + count * (8 + 2 * (fields.length - 1));
+  for (const field of fields) {
+    outputBytes += count * encoder.encode(field.prefix).length;
+    outputBytes +=
+      (count / field.values.length) *
+      field.values.reduce(
+        (sum, value) => sum + encoder.encode(value).length,
+        0,
+      );
+  }
+  if (outputBytes > 10 * 1024 * 1024)
+    throw Error(
+      "Output exceeds 10 MiB. Reduce the number or size of option values.",
+    );
+  const indices = fields.map(() => 0);
+  const records = [];
+  for (let record = 0; record < count; record++) {
+    records.push(
+      "  {\n" +
+        fields
+          .map((field, i) => field.prefix + field.values[indices[i]])
+          .join(",\n") +
+        "\n  }",
+    );
+    for (let i = fields.length - 1; i >= 0; i--) {
+      indices[i]++;
+      if (indices[i] < fields[i].values.length) break;
+      indices[i] = 0;
+    }
+  }
+  return "[\n" + records.join(",\n") + "\n]";
+}
 function jwtClock(config) {
   const now = config.now ?? Math.floor(Date.now() / 1000);
   const tolerance = config.clockTolerance ?? 0;
@@ -282,6 +347,7 @@ export async function performDeveloperTool(id, source, options = {}) {
     encoder.encode(options.extra || "").length > 1024 * 1024
   )
     throw Error("Limit: 5 MB input and 1 MB settings");
+  if (id === "json-combination-generator") return combinationJSON(source);
   if (id === "mcp-config-validator")
     return JSON.stringify(
       (await import("./mcp-config.js")).lintMcpConfig(

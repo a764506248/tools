@@ -287,6 +287,30 @@ export const developerTools = [
     ],
   },
   {
+    id: "json-combination-generator",
+    category: "json",
+    icon: "Workflow",
+    titles: [
+      "JSON Combination Generator",
+      "JSON 选项组合生成器",
+      "JSON 組み合わせ生成",
+    ],
+    descriptions: [
+      "Generate every combination of product options as JSON. Combine colors, storage sizes and other choices locally, then copy or download the variants.",
+      "将颜色、容量等选项的全部组合生成 JSON，在浏览器本地处理并复制或下载商品变体。",
+      "色や容量などの選択肢から全組み合わせの JSON をローカルで生成し、コピー・保存できます。",
+    ],
+    sample: json({
+      color: ["Space Black", "Silver"],
+      storage: ["512GB", "1TB"],
+    }),
+    hint: [
+      "Enter an object whose properties are non-empty arrays of choices. Every choice combines with every other choice. Up to 50,000 combinations and 10 MiB output. Original numeric text is preserved. Review which combinations your catalog actually sells.",
+      "输入 JSON 对象，每个属性填写非空选项数组。工具生成所有选项的交叉组合，最多 50,000 条、输出上限 10 MiB，保留数字原文。请核对商品目录实际允许的组合。",
+      "各プロパティに空でない選択肢配列を入力します。最大50,000組、出力10 MiBまで。数値の元の表記を保持します。販売可能な組み合わせを確認してください。",
+    ],
+  },
+  {
     id: "jsonb-query-builder",
     category: "data",
     icon: "TableProperties",
