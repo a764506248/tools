@@ -1252,6 +1252,26 @@ nav a[aria-current] {
 .home-links {
   margin-bottom: 18px;
 }
+.focus-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.focus-tools a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.focus-tools a:hover,
+.focus-tools a:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .home-links h2 {
   margin: 0;
 }

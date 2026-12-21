@@ -1,0 +1,136 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { XMLParser } from "fast-xml-parser";
+import worker from "../src/worker.js";
+import { priorityTools } from "../src/topics.js";
+import { developerGuides } from "../src/developer-guides.js";
+import { developerTools } from "../src/developer-tool-config.js";
+
+const db = new DatabaseSync(":memory:");
+const catalog = JSON.parse(readFileSync("generated/seed.json", "utf8"));
+for (const sql of catalog.seed) db.exec(sql);
+const DB = {
+  prepare(sql) {
+    const statement = db.prepare(sql);
+    let values = [];
+    return {
+      bind(...args) {
+        values = args;
+        return this;
+      },
+      first: (key) => statement.get(...values)?.[key],
+      all: () => ({ results: statement.all(...values) }),
+    };
+  },
+};
+const origin = "https://binorytools.com";
+const request = (path) =>
+  worker.fetch(new Request(origin + path), { DB, SITE_ORIGIN: origin });
+
+test("HTTP pages redirect to the configured HTTPS origin while keeping path and query", async () => {
+  for (const path of [
+    "/",
+    "/tools/json-to-zod/?source=a%20b",
+    "/ja/tools/m3u8-player/",
+    "/sitemap.xml",
+  ]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = await worker.fetch(
+        new Request("http://binorytools.com" + path, { method }),
+        { DB, SITE_ORIGIN: origin },
+      );
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get("location"), origin + path);
+      assert.equal(await response.text(), "");
+    }
+  }
+  assert.equal(
+    (
+      await worker.fetch(new Request("http://localhost:8793/"), {
+        DB,
+        SITE_ORIGIN: origin,
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await worker.fetch(new Request("https://tools.example.workers.dev/"), {
+        DB,
+        SITE_ORIGIN: origin,
+      })
+    ).status,
+    200,
+  );
+});
+
+test("localized homepages and directories expose priority tools and current catalog counts", async () => {
+  assert.equal(priorityTools.length, 10);
+  for (const prefix of ["", "/zh", "/ja"]) {
+    for (const path of ["/", "/tools/"]) {
+      const html = await (await request(prefix + path)).text();
+      const focus = html.match(/id="focus-tools"(.*?)<\/div><\/div>/s)?.[1];
+      assert.ok(focus);
+      const links = [...focus.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(
+        links,
+        priorityTools.slice(0, 2).map((id) => prefix + "/tools/" + id + "/"),
+      );
+      assert.ok(
+        html.match(/name="description" content="([^"]*)"/)[1].includes("130"),
+      );
+      if (path === "/tools/")
+        assert.ok(html.match(/<title>(.*?)<\/title>/)[1].includes("130"));
+      else {
+        const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
+        for (const id of priorityTools)
+          assert.ok(shortcuts.includes(prefix + "/tools/" + id + "/"), id);
+        assert.ok(
+          html.indexOf('id="focus-tools"') < html.indexOf('class="json-desk'),
+        );
+      }
+    }
+    for (const id of priorityTools.slice(0, 2)) {
+      const html = await (await request(prefix + "/tools/" + id + "/")).text();
+      assert.ok(html.includes('id="worked-checks"'));
+      assert.ok(
+        html.includes(
+          id === "json-to-zod" ? "schema.safeParse" : "part0000.ts",
+        ),
+      );
+      assert.equal(html.match(/<h1>/g).length, 1);
+      assert.ok(
+        html.includes(`rel="canonical" href="${origin}${prefix}/tools/${id}/"`),
+      );
+    }
+  }
+});
+
+test("sitemap lastmod marks changed existing pages and preserves the public URL set", async () => {
+  const parser = new XMLParser();
+  let count = 0;
+  for (const locale of ["en", "zh", "ja"]) {
+    for (const kind of ["pages", "tools", "guides"]) {
+      const xml = await (
+        await request(`/sitemap-${locale}-${kind}.xml`)
+      ).text();
+      const rows = parser.parse(xml).urlset.url;
+      count += rows.length;
+      const changed =
+        kind === "pages"
+          ? ["/", "/tools/"]
+          : kind === "tools"
+            ? priorityTools.slice(0, 2).map((id) => `/tools/${id}/`)
+            : [];
+      const prefix = locale === "en" ? "" : "/" + locale;
+      for (const path of changed)
+        assert.equal(
+          rows.find((r) => r.loc === origin + prefix + path)?.lastmod,
+          "2026-12-21",
+        );
+    }
+  }
+  assert.equal(count, 471 + developerTools.length * 3 + developerGuides.length);
+});

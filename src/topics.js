@@ -115,6 +115,7 @@ export const targets = {
     related: [jsonId, "json-diff", "json-to-json-schema", "json-to-zod"],
   },
   "json-to-zod": {
+    heading: "JSON to Zod",
     title: "JSON to Zod – Generate a Schema from Sample Data",
     description:
       "Turn JSON objects, arrays and null values into a Zod schema. Compare inferred types with your input and see where optional fields need review.",
@@ -192,6 +193,7 @@ export const targets = {
     related: ["url-parser", urlId, "url-query-builder", "m3u8-player"],
   },
   "m3u8-player": {
+    heading: "M3U8 Player",
     title: "M3U8 Player Online – Play an HLS Stream in Your Browser",
     description:
       "Play a public M3U8 link in your browser, check HLS playback and learn how to diagnose unavailable segments and cross-origin errors.",
@@ -199,6 +201,44 @@ export const targets = {
     related: ["video-to-m3u8", "redirect-checker", "url-parser"],
   },
 };
+export const priorityTools = [
+  "json-to-zod",
+  "m3u8-player",
+  "token-generator",
+  "json-to-typescript",
+  "json-to-json-schema",
+  "json-validator",
+  "json-viewer",
+  "video-to-m3u8",
+  "url-parser",
+  "redirect-checker",
+];
+
+export function priorityNotes(id, l, esc, root) {
+  if (id === "json-to-zod")
+    return `<section class="notes" id="worked-checks">
+      <h2>${l("Generate a Zod schema from JSON and test it", "从 JSON 生成 Zod 并验证结果", "JSON から Zod を生成して検証する")}</h2>
+      <p>${l("Paste the JSON below into Input. The converter infers a number and a boolean and produces a schema declaration. Copy the declaration into a project that imports Zod, then run the three checks. The complete record succeeds, a quoted number fails, and a missing open property fails.", "将下方 JSON 粘贴到输入框，工具会推断数字和布尔类型并生成 Schema 声明。把声明放入已引入 Zod 的项目，执行下面三项检查。完整记录应通过，带引号的数字和缺少 open 字段的记录应失败。", "下の JSON を入力すると、数値と真偽値を推定したスキーマ宣言を生成します。Zod を読み込んだプロジェクトで三つの検証を実行します。正常なレコードは成功し、文字列の数値と open の欠損は失敗します。")}</p>
+      <pre><code>${esc('{"count":2,"open":true}')}</code></pre>
+      <pre><code>${esc('import { z } from "zod";\n\nconst schema = z.object({ count: z.number(), open: z.boolean() });\n\nschema.safeParse({ count: 2, open: true }).success; // true\nschema.safeParse({ count: "2", open: true }).success; // false\nschema.safeParse({ count: 2 }).success; // false')}</code></pre>
+      <h3>${l("Review nullable, optional and array fields", "检查空值、可选字段与数组", "null・省略可能な項目・配列を確認する")}</h3>
+      <p>${l("A single sample describes the values it contains. A null value generates z.null(). If the contract permits a string or null, edit that field to z.string().nullable(). Add optional() when omission is valid. Empty arrays use z.unknown() for their elements, while mixed values can produce unions. Review those choices against another real response before using the draft.", "单个示例只反映其中出现的值。null 会生成 z.null()。若业务允许字符串或 null，需要将该字段改为 z.string().nullable()；允许省略时再添加 optional()。空数组的元素会使用 z.unknown()，混合类型可能生成联合类型。使用草稿前，应拿另一份真实响应核对这些选择。", "単一のサンプルは含まれる値を表します。null は z.null() になります。文字列と null を許す仕様なら z.string().nullable() に編集し、省略を許す場合は optional() を追加します。空配列の要素は z.unknown()、混在する型はユニオンになります。別の実際のレスポンスと照合してから利用します。")}</p>
+      <p><a href="${root}/tools/json-to-typescript/">${l("Generate TypeScript types from the same input", "用相同输入生成 TypeScript 类型", "同じ入力から TypeScript の型を生成")}</a> · <a href="${root}/tools/json-to-json-schema/">${l("Generate JSON Schema", "生成 JSON Schema", "JSON Schema を生成")}</a> · <a href="https://zod.dev/basics">${l("Zod parsing documentation", "Zod 官方验证文档", "Zod 公式の検証ドキュメント")}</a></p>
+    </section>`;
+  if (id === "m3u8-player")
+    return `<section class="notes" id="worked-checks">
+      <h2>${l("Play an M3U8 URL online", "在线播放 M3U8 链接", "M3U8 URL をオンラインで再生する")}</h2>
+      <p>${l("Choose Use sample, then Play to check the browser with the included public HLS demo. After the first frame appears, watch playback cross a segment boundary. Use the player's playback controls if the browser pauses automatic playback. Next, paste a direct HTTPS playlist URL that you have permission to use.", "先点击填入示例，再点击播放，用内置公开 HLS 演示检查浏览器。出现首帧后，观察能否跨分片连续播放。若浏览器暂停自动播放，可使用播放器自带的播放控件。随后粘贴你有权使用的 HTTPS 播放列表直链。", "「サンプル」を選んで「再生」を押し、公開 HLS デモでブラウザを確認します。最初のフレームが表示されたら、セグメントの切り替えまで再生します。自動再生が停止した場合は動画の再生ボタンを使います。次に、利用許可のある HTTPS プレイリスト URL を入力します。")}</p>
+      <h3>${l("Check the playlist and each media request", "检查播放列表及每个媒体请求", "プレイリストと各メディア要求を確認する")}</h3>
+      <p>${l("Open the browser Network panel and find the first failed request. A master playlist can point to another playlist, which then points to media segments. Each request needs a reachable address and the appropriate cross-origin permissions. For example, part0000.ts resolves relative to the playlist's directory. A 403 can indicate an expired or unauthorized source URL, while a 404 can identify a missing playlist or segment.", "打开浏览器 Network 面板，找到第一个失败的请求。主列表可能先指向另一个播放列表，再指向视频分片。每个请求都需要地址可达并具有相应的跨域许可。例如 part0000.ts 相对于播放列表所在目录解析。403 可能来自过期或未获授权的源链接，404 则可指向缺失的播放列表或分片。", "ブラウザの Network パネルで最初に失敗した要求を探します。マスタープレイリストが別のリストを参照し、その先で分割メディアを取得する場合があります。各 URL に到達でき、必要なクロスオリジン許可があることを確認します。part0000.ts はリストのディレクトリを基準に解決されます。403 は期限切れや未許可の URL、404 は欠損したリストやセグメントの手掛かりになります。")}</p>
+      <pre><code>https://example.org/video/index.m3u8\nhttps://example.org/video/part0000.ts</code></pre>
+      <h3>${l("Check browser support and HTTPS", "核对浏览器支持与 HTTPS", "ブラウザの対応と HTTPS を確認する")}</h3>
+      <p>${l("Playback uses native HLS when available, or HLS.js with Media Source Extensions. The media codec must be supported by the browser. An HTTPS page can block HTTP media as mixed content. Keep the playlist and its child resources on HTTPS, and test the built-in demo again to distinguish a browser problem from a source-hosting problem.", "播放器优先使用浏览器原生 HLS，或通过支持 Media Source Extensions 的 HLS.js 播放。媒体编码仍需浏览器支持。HTTPS 页面可能将 HTTP 媒体视为混合内容并阻止加载，因此播放列表和下级资源应统一使用 HTTPS。再次播放内置演示，有助于定位浏览器或源站托管问题。", "対応環境ではネイティブ HLS を使い、それ以外は Media Source Extensions 対応の HLS.js を利用します。コーデックもブラウザの対応が必要です。HTTPS ページは HTTP メディアを混在コンテンツとして遮断する場合があるため、リストと参照先を HTTPS に統一します。サンプルを再生してブラウザと配信元の問題を切り分けます。")}</p>
+      <p><a href="${root}/guides/m3u8-playback-errors/">${l("Troubleshoot M3U8 playback errors", "排查 M3U8 播放错误", "M3U8 再生エラーを確認する")}</a> · <a href="${root}/tools/video-to-m3u8/">${l("Package an MP4 as HLS", "将 MP4 打包为 HLS", "MP4 を HLS に変換")}</a> · <a href="https://github.com/video-dev/hls.js#compatibility">${l("HLS.js browser compatibility", "HLS.js 浏览器兼容性", "HLS.js のブラウザ互換性")}</a></p>
+    </section>`;
+  return "";
+}
+
 export const secondary = [
   "json-to-zod",
   "json-to-json-schema",

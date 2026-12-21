@@ -13,7 +13,14 @@ import { cleanUsage } from "./share-store.js";
 import { handleSharing, quotaDay } from "./share-api.js";
 import { handbook } from "./handbook.js";
 import { urlId, jsonId, featuredEditor } from "./featured.js";
-import { targets, fieldNotes, checks, guideDetail } from "./topics.js";
+import {
+  targets,
+  fieldNotes,
+  checks,
+  guideDetail,
+  priorityTools,
+  priorityNotes,
+} from "./topics.js";
 import catalog from "../generated/seed.json" with { type: "json" };
 
 async function ensureCatalog(db) {
@@ -41,6 +48,12 @@ const esc = (value) =>
 const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
 const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/", "/roadmap/"];
+const pageUpdates = {
+  "/": "2026-12-21",
+  "/tools/": "2026-12-21",
+  "/tools/json-to-zod/": "2026-12-21",
+  "/tools/m3u8-player/": "2026-12-21",
+};
 // Keep every file at the root so each sitemap can cover its localized URLs.
 const sitemaps = Object.keys(tags).flatMap((lang) =>
   ["pages", "tools", "guides"].map((kind) => ({
@@ -52,9 +65,10 @@ const sitemaps = Object.keys(tags).flatMap((lang) =>
 function sitemapXml(origin, paths, index = false) {
   const root = index ? "sitemapindex" : "urlset";
   const entry = index ? "sitemap" : "url";
-  const rows = paths.map(
-    (path) => `  <${entry}><loc>${esc(origin + path)}</loc></${entry}>`,
-  );
+  const rows = paths.map((path) => {
+    const modified = !index && pageUpdates[path.replace(/^\/(?:zh|ja)(?=\/)/, "")];
+    return `  <${entry}><loc>${esc(origin + path)}</loc>${modified ? `<lastmod>${modified}</lastmod>` : ""}</${entry}>`;
+  });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
@@ -131,9 +145,9 @@ function render(origin, lang, path, rows) {
   );
   const descriptions = {
     "/": l(
-      "Format, validate and edit JSON in your browser. Explore JSON trees, run JSONPath queries, sort keys, escape strings and convert data locally.",
-      "在浏览器中格式化、校验和编辑 JSON，展开树形结构，运行 JSONPath 查询、排序键名、转义字符串和转换数据。",
-      "ブラウザで JSON の整形・検証・編集、JSONPath 検索、キーの並べ替え、文字列の変換ができます。",
+      `Format JSON, run JSONPath queries and validate data locally. Explore ${tools.length} tools for JSON to Zod, M3U8 playback, URL encoding and images.`,
+      `在浏览器中格式化、校验和编辑 JSON，运行 JSONPath 查询。另有 ${tools.length} 款工具，涵盖 JSON 转 Zod、M3U8 播放、URL 编码和图片处理。`,
+      `ブラウザで JSON を整形・検証・編集し、JSONPath で検索。JSON から Zod、M3U8 再生、URL 変換、画像処理など全 ${tools.length} ツールを利用できます。`,
     ),
     "/tools/": l(
       `Browse all ${tools.length} tools on ${brand} for JSON, URLs, data conversion, images and HLS video. Search by task, filter by category or save favorites.`,
@@ -166,7 +180,25 @@ function render(origin, lang, path, rows) {
     descriptions[path] ||
     item?.description ||
     title;
+  const localizedTitles = {
+    "/tools/": l(
+      `All ${tools.length} Tools for JSON, URLs, Images & Data`,
+      `全部 ${tools.length} 款工具 – JSON、URL、图片与数据转换`,
+      `全 ${tools.length} ツール – JSON・URL・画像・データ変換`,
+    ),
+    "/tools/json-to-zod/": l(
+      targets["json-to-zod"].title,
+      "JSON 转 Zod – 从示例生成校验 Schema",
+      "JSON から Zod – サンプルから検証スキーマを生成",
+    ),
+    "/tools/m3u8-player/": l(
+      targets["m3u8-player"].title,
+      "M3U8 在线播放器 – 浏览器播放 HLS 视频",
+      "M3U8 プレーヤー – ブラウザで HLS を再生",
+    ),
+  };
   const metaTitle =
+    localizedTitles[path] ||
     (home
       ? l(
           "JSON Formatter, Viewer & JSONPath",
@@ -205,7 +237,6 @@ function render(origin, lang, path, rows) {
               "How to Validate JSON and Fix Trailing Commas",
             "/guides/url-encode-special-characters/":
               "URL Encoding Guide – Spaces, Plus Signs and Ampersands",
-            "/tools/": `All ${tools.length} Tools for JSON, URLs, Images & Data`,
             "/about/": "About Our Tools, Testing & Privacy",
             "/roadmap/": "Tool Roadmap – New and Upcoming Features",
             "/updates/": "Tool Updates and Release Notes",
@@ -253,8 +284,9 @@ function render(origin, lang, path, rows) {
     `<span class="tile ${colors[r.category]}">${icon(r.icon, 25)}</span>`;
   const card = (r) =>
     `<article class="tool" data-group="${r.category}" data-id="${r.slug}" data-key="${esc(r.keywords)}"><a href="${root + r.path}">${tile(r)}<div><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p></div></a>${star(r)}</article>`;
-  const guideList = (arr) =>
-    `<div class="guides">${arr.map((r) => `<a href="${root + r.path}">${tile(r)}<strong>${esc(r.title)}</strong>${icon("ArrowUpRight")}</a>`).join("")}</div>`;
+  const guideList = (arr, className = "guides") =>
+    `<div class="${className}">${arr.map((r) => `<a href="${root + r.path}">${tile(r)}<strong>${esc(r.title)}</strong>${icon("ArrowUpRight")}</a>`).join("")}</div>`;
+  const focusLinks = `<div id="focus-tools" role="navigation" aria-label="${l("Schema generation and HLS playback", "Schema 生成与 HLS 播放", "スキーマ生成と HLS 再生")}">${guideList(priorityTools.slice(0, 2).map(findTool), "focus-tools")}</div>`;
   const section = (label, content) =>
     `<section><h2>${label}</h2>${content}</section>`;
   const grid = (arr) => `<div class="cards">${arr.map(card).join("")}</div>`;
@@ -520,7 +552,8 @@ function render(origin, lang, path, rows) {
   const upcoming = `<a class="plan-link" href="${root}/roadmap/">${icon("ListTree", 18)}${l("See upcoming tools", "查看待开发工具", "開発予定のツールを見る")}${icon("ArrowRight", 16)}</a>`;
   let body = "";
   if (home) {
-    const shortcuts = [
+    const shortcuts = [...new Set([
+      ...priorityTools,
       ...services,
       urlId,
       "json-viewer",
@@ -529,6 +562,7 @@ function render(origin, lang, path, rows) {
       "qr-code-generator",
       "jwt-decoder",
       "timestamp-converter",
+      "image-compressor",
       "json-validator",
       "json-minifier",
       "json-diff",
@@ -557,7 +591,7 @@ function render(origin, lang, path, rows) {
       "image-compressor",
       "m3u8-player",
       "video-to-m3u8",
-    ].slice(0, 36);
+    ])].slice(0, 36);
     const guideIds = [
       "json-formatter-online-nested-arrays",
       "json-formatter-and-validator-errors",
@@ -576,6 +610,7 @@ function render(origin, lang, path, rows) {
         <input type="search" id="home-search" name="q" placeholder="${l(`Search ${tools.length} tools…`, `搜索 ${tools.length} 款工具…`, `${tools.length} のツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
       </form>
     </div>
+    ${focusLinks}
     ${homeEditor(l, icon)}
     ${rowTitle(l("Tools", "工具", "ツール"), "/tools/", allTools)}
     ${guideList(shortcuts.map(findTool))}
@@ -601,7 +636,7 @@ function render(origin, lang, path, rows) {
   } else if (path === "/roadmap/") {
     body = roadmap(l, root, icon);
   } else if (path === "/tools/") {
-    body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>
+    body = `<div class="tool-index"><h1>${groups.all}</h1>${searchBox}</div>${focusLinks}
 <div class="filters" id="tools"><div class="pills">${Object.entries(groups)
       .map(
         ([k, v], i) =>
@@ -652,7 +687,7 @@ ${upcoming}
             : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
 ${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
-${handbook({ entry, item, l, icon, esc, next, root, extra, links: guideList(related) })}
+${handbook({ entry, item, l, icon, esc, next, root, extra: extra + priorityNotes(item.slug, l, esc, root), links: guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
   } else if (developerEnglish) {
     body = crumb("/guides/") + developerArticle(item, rows, esc, icon);
@@ -797,6 +832,8 @@ export default {
       return handleSharing(req, env, origin, ensureCatalog);
     if (!["GET", "HEAD"].includes(req.method))
       return new Response(null, { status: 405 });
+    if (url.protocol === "http:" && origin.startsWith("https://"))
+      return Response.redirect(new URL(url.pathname + url.search, origin), 301);
     const respond = (text, type, status = 200) =>
       new Response(req.method === "HEAD" ? null : text, {
         status,

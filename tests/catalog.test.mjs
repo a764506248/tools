@@ -372,7 +372,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
   assert.ok(edges.get(origin + "/").includes(origin + "/tools/json-viewer/"));
   assert.equal((await fetch("/unknown/")).status, 404);
   assert.equal((await fetch("/zh")).status, 301);
-  // With no IMAGES binding, the same catalog has 42 available tools.
+  // Without the IMAGES binding, image hosting is excluded from public tools.
   const production = "https://binorytools.com";
   const withoutImages = (path) =>
     worker.fetch(
@@ -426,7 +426,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
         assert.equal(shortcuts.match(/<a href=/g)?.length, 36);
         assert.ok(
-          shortcuts.startsWith(`<a href="${root}/tools/url-shortener/"`),
+          shortcuts.startsWith(`<a href="${root}/tools/json-to-zod/"`),
         );
         assert.ok(html.includes("JSONPath"));
         const summary = html.match(
