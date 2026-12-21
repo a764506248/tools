@@ -63,7 +63,12 @@ test("new guides have distinct long-form content, runnable links and truthful En
       assert.ok(!paragraphs.has(paragraph), guide.slug);
       paragraphs.add(paragraph);
     }
-    assert.ok(guide.preset || guide.fixtures?.length || developerCases[guide.slug]);
+    assert.ok(
+      guide.family === "reference" ||
+        guide.preset ||
+        guide.fixtures?.length ||
+        developerCases[guide.slug],
+    );
     const path = "/guides/" + guide.slug + "/";
     const res = await request(path);
     assert.equal(res.status, 200);
@@ -78,7 +83,9 @@ test("new guides have distinct long-form content, runnable links and truthful En
     assert.equal(html.match(/<h1>/g).length, 1);
     assert.equal(html.match(/hreflang=/g).length, 2);
     assert.equal((await request("/zh" + path)).status, 404);
-    const fragment = guide.family === "media" ? "#work" : "#case=" + guide.slug;
+    const fragment = ["media", "reference"].includes(guide.family)
+      ? "#work"
+      : "#case=" + guide.slug;
     assert.ok(html.includes("/tools/" + guide.tool + "/" + fragment));
     assert.ok(!/>undefined<|\[object Object\]/.test(html), guide.slug);
     const graph = JSON.parse(
@@ -89,7 +96,10 @@ test("new guides have distinct long-form content, runnable links and truthful En
       ].at(-1)[1],
     );
     const article = graph["@graph"][0];
-    assert.equal(article["@type"], "TechArticle");
+    assert.equal(
+      article["@type"],
+      guide.family === "reference" ? "Article" : "TechArticle",
+    );
     assert.equal(article.datePublished, guide.date);
     assert.equal(article.mainEntityOfPage, origin + path);
     for (const match of html.matchAll(
@@ -103,4 +113,46 @@ test("new guides have distinct long-form content, runnable links and truthful En
   const sitemap = await (await request("/sitemap-en-guides.xml")).text();
   for (const g of developerGuides)
     assert.ok(sitemap.includes(origin + "/guides/" + g.slug + "/"));
+});
+
+test("Declaude reference guide has source review, working tool links and a portable synthetic note", async () => {
+  const guide = developerGuides.find((g) => g.slug === "declaude");
+  const markdown = fs.readFileSync(
+    "content/developer-guides/declaude.md",
+    "utf8",
+  );
+  const example = JSON.parse(markdown.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(example.expected.ticket_id, "0042");
+  assert.equal(example.expected.needs_reply, true);
+  assert.equal(guide.family, "reference");
+  const path = "/guides/declaude/";
+  const html = await (await request(path)).text();
+  assert.match(html, /Public sources reviewed on 2026-12-21/);
+  assert.match(html, /AI workflows<\/div>/);
+  assert.doesNotMatch(
+    html,
+    /Worked examples checked|Node\.js 26\.5\.0|#case=declaude/,
+  );
+  assert.ok(html.includes("/tools/json-viewer/#work"));
+  assert.ok(
+    html.includes(
+      "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+    ),
+  );
+  assert.ok(
+    html.includes(
+      "https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription",
+    ),
+  );
+  const directory = await (await request("/guides/")).text();
+  assert.match(directory, /AI workflow guides/);
+  assert.equal(directory.match(/href="\/guides\/declaude\/"/g)?.length, 1);
+  const tool = await (await request("/tools/json-viewer/")).text();
+  assert.ok(tool.includes('href="' + path + '"'));
+  const sitemap = await (await request("/sitemap-en-guides.xml")).text();
+  assert.ok(
+    sitemap.includes(
+      `<loc>${origin + path}</loc><lastmod>${guide.date}</lastmod>`,
+    ),
+  );
 });

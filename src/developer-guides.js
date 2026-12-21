@@ -11,6 +11,27 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
   date: "2026-12-18",
 });
 export const developerGuides = [
+  {
+    slug: "declaude",
+    title: "Declaude Meaning, Claude Cancellation and Alternatives",
+    description:
+      "What declaude and time to declaude mean, what Anthropic announced, how to cancel Claude, and how to compare alternatives with your existing workflow.",
+    tool: "json-viewer",
+    terms: [
+      "declaude",
+      "declaude meaning",
+      "time to declaude",
+      "cancel claude subscription",
+      "claude alternatives",
+    ],
+    related: [
+      "json-repair-vs-schema-validation",
+      "mcp-config-validator-client-formats",
+    ],
+    tools: ["json-validator", "json-diff"],
+    date: "2026-12-21",
+    family: "reference",
+  },
   ...tokenGuides,
   ...mcpJsonlGuides,
   {
@@ -277,4 +298,9 @@ export const developerGuides = [
 ];
 export const developerGuideSlugs = new Set(
   developerGuides.map((guide) => guide.slug),
+);
+export const referenceGuideSlugs = new Set(
+  developerGuides
+    .filter((guide) => guide.family === "reference")
+    .map((guide) => guide.slug),
 );

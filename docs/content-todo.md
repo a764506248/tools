@@ -2,6 +2,15 @@
 
 更新于 2026-12-21，时区 Asia/Shanghai。
 
+## 用户指定的 Declaude 内页
+
+- [x] 核对已有文章与远端 main，确认 declaude 和 Claude 退订意图有独立内容空间。
+- [x] 阅读 Anthropic 12 月 18 日公告、官方退订和数据导出文档、相关报道以及两个同词域名。
+- [x] 撰写英文指南 /guides/declaude/，覆盖 declaude、declaude meaning、time to declaude、cancel claude subscription 和 claude alternatives。
+- [x] 说明 declaude.org 的文本改写用途，注明 DumpClaude 的自报登记和估算口径。
+- [x] 添加指南目录和 JSON Viewer 的文章入口，文章连接现有 JSON、MCP 指南和工具。
+- [ ] 完成回归、浏览器阅读与工具示例检查，普通推送后核对线上正文、元数据和 Sitemap。
+
 ## 当前执行重点
 
 按 2026-12-21 最新体检修复请求，进入现有页面维护阶段。优先维护 JSON to Zod 与 M3U8 Player 的工具能力、三语正文、首页入口和上下文内链。下方新增选题保留为储备，后续按用户的新安排恢复。

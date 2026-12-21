@@ -1,6 +1,6 @@
 import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
 import { tokenGuideSlugs } from "./token-guides.js";
-import { developerGuideSlugs } from "./developer-guides.js";
+import { developerGuideSlugs, referenceGuideSlugs } from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
 import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
 import { jwtArticle } from "./jwt-article.js";
@@ -53,6 +53,7 @@ const pageUpdates = {
   "/tools/": "2026-12-21",
   "/tools/json-to-zod/": "2026-12-21",
   "/tools/m3u8-player/": "2026-12-21",
+  "/guides/declaude/": "2026-12-21",
 };
 // Keep every file at the root so each sitemap can cover its localized URLs.
 const sitemaps = Object.keys(tags).flatMap((lang) =>
@@ -131,6 +132,7 @@ function render(origin, lang, path, rows) {
   const englishOnly =
     developerEnglish ||
     (jwtEnglish && !jwtGuides.find((g) => g.slug === item.slug).existing);
+  const referenceEnglish = developerEnglish && referenceGuideSlugs.has(item.slug);
   const pageLanguages = englishOnly ? ["en"] : Object.keys(tags);
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
@@ -436,7 +438,7 @@ function render(origin, lang, path, rows) {
     </div>
   </footer>`;
   const crumb = (p) =>
-    `<div class="crumb"><a href="${root + p}">${nav[p]}</a>${icon("ChevronRight", 15)}${groups[item.category]}</div>`;
+    `<div class="crumb"><a href="${root + p}">${nav[p]}</a>${icon("ChevronRight", 15)}${referenceEnglish ? "AI workflows" : groups[item.category]}</div>`;
   const examples = (g) =>
     `<div class="example"><strong>${l("Example", "示例", "使用例")}</strong><pre>${esc(g.example)}</pre><p>${esc(g.description)}</p></div>`;
   const isFormatterGuide = (g) => Object.hasOwn(formatterSamples, g.slug);
@@ -448,11 +450,15 @@ function render(origin, lang, path, rows) {
   const directory = () =>
     (lang === "en"
       ? section(
+          "AI workflow guides",
+          guideList(guides.filter((g) => referenceGuideSlugs.has(g.slug))),
+        ) + section(
           "JWT & JSON troubleshooting",
           guideList(
             guides.filter(
               (g) =>
                 developerGuideSlugs.has(g.slug) &&
+                !referenceGuideSlugs.has(g.slug) &&
                 g.category !== "image" &&
                 !tokenGuideSlugs.has(g.slug) &&
                 !mcpJsonlGuideSlugs.has(g.slug),
@@ -742,7 +748,9 @@ ${section(
       home || item?.kind === "tools"
         ? "WebApplication"
         : item
-          ? "TechArticle"
+          ? referenceEnglish
+            ? "Article"
+            : "TechArticle"
           : path === "/about/"
             ? "AboutPage"
             : "CollectionPage",
