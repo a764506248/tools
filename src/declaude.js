@@ -1,3 +1,10 @@
+import {
+  commentSchema,
+  commentsSection,
+  handleComments,
+  loadComments,
+} from "./declaude-comments.js";
+
 export const declaudeHost = "declaude.binorytools.com";
 const canonical = `https://${declaudeHost}/`;
 const cookieName = "declaude-voter";
@@ -6,6 +13,7 @@ const cookiePattern =
 
 export const declaudeSchema = [
   ...communitySchema,
+  ...commentSchema,
   "CREATE TABLE IF NOT EXISTS declaude_votes (voter TEXT PRIMARY KEY, created INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS declaude_total (id INTEGER PRIMARY KEY CHECK(id=1), total INTEGER NOT NULL DEFAULT 0)",
   "INSERT OR IGNORE INTO declaude_total (id,total) SELECT 1,count(*) FROM declaude_votes",
@@ -16,7 +24,7 @@ export const declaudeSchema = [
 const snapshotSql = `SELECT total, EXISTS(SELECT 1 FROM declaude_votes WHERE voter=?) AS voted
   FROM declaude_total WHERE id=1`;
 
-function page(total, voted, base, community) {
+function page(total, voted, base, community, anonymous) {
   const command = (text) =>
     `<div class="command"><pre><code>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre><button class="copy-command" data-copy-command type="button">Copy command</button></div>`;
   const title = "Time to Declaude — Cancel Claude and Join the Discussion";
@@ -55,7 +63,8 @@ function page(total, voted, base, community) {
         <button id="pledge-button" data-endpoint="${base}/api/vote" ${voted ? "disabled" : ""}>${voted ? "Your pledge is recorded ✓" : "I refuse to use Claude"}<span aria-hidden="true">↗</span></button>
         <p class="status" id="pledge-status" role="status">${voted ? "Thanks. Your browser has already added one pledge." : "One anonymous pledge per browser."}</p>
       </section>
-      <nav class="read-more" aria-label="Leaving Claude"><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#alternatives">Claude alternatives ↓</a></nav>
+      <nav class="read-more" aria-label="Leaving Claude"><a href="#comments">Anonymous comments ↓</a><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#alternatives">Claude alternatives ↓</a></nav>
+      ${commentsSection(anonymous, base)}
       ${communityHtml(community, base)}
       <section class="guide-section" id="cancel">
         <h2>Cancel your Claude subscription</h2><p>For personal Pro, Max and Ultra plans, choose the billing provider on your receipt. Complete cancellation and save the confirmation before removing the app.</p>
@@ -136,7 +145,11 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
       200,
       "application/xml",
     );
-  if (path.startsWith("/api/") && path !== "/api/vote") {
+  if (
+    path.startsWith("/api/") &&
+    path !== "/api/vote" &&
+    path !== "/api/anonymous-comments"
+  ) {
     try {
       await ensureCatalog(env.DB);
       return await communityApi(req, env, path, local, headers);
@@ -150,12 +163,13 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
       );
     }
   }
-  if (!["/", "/api/vote"].includes(path))
+  if (!["/", "/api/vote", "/api/anonymous-comments"].includes(path))
     return respond({ error: "Page not found." }, 404);
-  if (path === "/api/vote") headers["X-Robots-Tag"] = "noindex, nofollow";
-  const write = path === "/api/vote" && req.method === "POST";
+  const api = path.startsWith("/api/");
+  if (api) headers["X-Robots-Tag"] = "noindex, nofollow";
+  const write = api && req.method === "POST";
   if (!write && !["GET", "HEAD"].includes(req.method)) {
-    headers.Allow = path === "/api/vote" ? "GET, HEAD, POST" : "GET, HEAD";
+    headers.Allow = api ? "GET, HEAD, POST" : "GET, HEAD";
     return respond({ error: "Method not allowed." }, 405);
   }
   const supplied = req.headers
@@ -167,12 +181,9 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
   const known = typeof supplied === "string" && cookiePattern.test(supplied);
   if (write) {
     if (req.headers.get("Origin") !== url.origin)
-      return respond({ error: "Open this page to add a pledge." }, 403);
+      return respond({ error: "Open this page before submitting." }, 403);
     if (!known)
-      return respond(
-        { error: "Reload the page before adding your pledge." },
-        409,
-      );
+      return respond({ error: "Reload the page before submitting." }, 409);
     const ip = req.headers.get("CF-Connecting-IP") || "local";
     if (
       env.BURST &&
@@ -191,6 +202,8 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
       `${cookieName}=${voter}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${local ? "" : "; Secure"}`;
   try {
     await ensureCatalog(env.DB);
+    if (path === "/api/anonymous-comments")
+      return await handleComments(req, env.DB, voter, respond);
     let state,
       counted = false;
     if (write) {
@@ -206,7 +219,13 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
     if (path === "/") {
       const community = await communityState(req, env.DB, local);
       return respond(
-        page(state.total, !!state.voted, base, community),
+        page(
+          state.total,
+          !!state.voted,
+          base,
+          community,
+          await loadComments(env.DB),
+        ),
         200,
         "text/html",
       );
@@ -219,10 +238,10 @@ export async function handleDeclaude(req, env, ensureCatalog, local = false) {
     headers["Retry-After"] = "10";
     return respond(
       path === "/"
-        ? "Voting is temporarily unavailable. Please try again shortly."
+        ? "Community features are temporarily unavailable. Please try again shortly."
         : {
             error:
-              "Voting is temporarily unavailable. Please try again shortly.",
+              "Community features are temporarily unavailable. Please try again shortly.",
           },
       503,
       path === "/" ? "text/plain" : "application/json",

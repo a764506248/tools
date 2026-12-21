@@ -392,6 +392,74 @@ details p {
 footer > a {
   white-space: nowrap;
 }
+.community {
+  max-width: 850px;
+}
+#comment-form {
+  margin: 25px 0 12px;
+}
+#comment-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+#comment-body {
+  width: 100%;
+  resize: vertical;
+  min-height: 130px;
+  padding: 16px;
+  border: 1px solid #a29d91;
+  border-radius: 4px;
+  background: #fffdf8;
+  color: #24221f;
+  font:
+    15px/1.6 Inter,
+    Arial,
+    sans-serif;
+}
+.comment-privacy,
+.comment-data {
+  color: #68645a;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.comment-data {
+  max-width: 100%;
+  margin: 12px 0 20px;
+}
+#comment-form button,
+#comments-more {
+  width: auto;
+  padding: 13px 18px;
+  font-size: 14px;
+}
+.community-comment {
+  border-top: 1px solid #d8d5cc;
+  padding: 22px 0;
+  scroll-margin-top: 20px;
+}
+.community-comment > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: baseline;
+  font-size: 13px;
+}
+.community-comment time {
+  color: #68645a;
+  font-size: 12px;
+}
+.community-comment > p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 12px 0 0;
+}
+[hidden] {
+  display: none !important;
+}
 @media (max-width: 1000px) {
   .page {
     padding: 25px 30px;
