@@ -39,6 +39,26 @@ export function commentsSection(state, base) {
     .join("");
   return `<section class="guide-section community" id="comments">
     <h2>Anonymous comments</h2>
+    <article class="developer-roadmap" id="developer-roadmap" aria-labelledby="roadmap-title">
+      <div class="roadmap-byline">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m15 3 6 6-3 1-4 5v4l-9-9h4l5-4zM3 21l6.5-6.5"/></svg>
+        Pinned by Declaude
+      </div>
+      <h3 id="roadmap-title">Developer roadmap</h3>
+      <p>We published the <a href="https://github.com/a764506248/declaude-license/blob/v1.0.0/DPL-1.0.md">Declaude Project License 1.0</a>. Which of these five ideas should we build first?</p>
+      <dl>
+        <dt>License Generator</dt>
+        <dd>Generate license terms online to restrict Claude in your project.</dd>
+        <dt>GitHub Badge</dt>
+        <dd>Create a “No Claude” badge for your repository’s README.</dd>
+        <dt>Repository Directory</dt>
+        <dd>Browse GitHub projects that have adopted the license.</dd>
+        <dt>Claude Blocker</dt>
+        <dd>Generate access rules for your site to block known Claude crawlers.</dd>
+        <dt>Developer Pledge</dt>
+        <dd>Sign the boycott pledge publicly with your developer name.</dd>
+      </dl>
+    </article>
     <p>What changed your mind about Claude? Share your experience or the workflow you are moving to.</p>
     <form id="comment-form" data-endpoint="${base}/api/anonymous-comments">
       <label for="comment-body">Your anonymous comment</label>

@@ -51,6 +51,35 @@ header {
   color: #db4727;
   margin-left: 5px;
 }
+.project-license {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #bcb8ad;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.project-license [aria-hidden] {
+  color: #c43d20;
+  font-size: 19px;
+}
+.project-license:hover {
+  background: #fff;
+  border-color: #db4727;
+  text-decoration: none;
+}
+@media (max-width: 480px) {
+  .project-license {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .license-prefix {
+    display: none;
+  }
+}
 .owner {
   font-size: 13px;
   color: #68645a;
@@ -133,21 +162,6 @@ h1 em {
   min-height: 320px;
   align-self: stretch;
   margin: 0;
-}
-.license-guide {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 18px;
-  padding: 10px 0;
-  border-bottom: 1px solid #c2f598;
-  color: #c2f598;
-  font-size: 14px;
-  font-weight: 650;
-}
-.license-guide:hover {
-  text-decoration: none;
-  color: #e1ffc7;
 }
 .license-guide {
   display: inline-flex;
@@ -543,6 +557,61 @@ footer > a {
 }
 .community {
   max-width: 850px;
+}
+.developer-roadmap {
+  margin: 20px 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #d8d5cc;
+  border-left: 3px solid #db4727;
+  border-radius: 5px;
+  background: #fffdf8;
+  scroll-margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.roadmap-byline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a2361e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.developer-roadmap h3 {
+  margin: 8px 0 4px;
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.developer-roadmap p {
+  margin: 0;
+}
+.developer-roadmap a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.developer-roadmap dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 24px;
+  border-top: 1px solid #e6e1d7;
+  padding-top: 16px;
+  margin: 16px 0 0;
+}
+.developer-roadmap dt {
+  font-weight: 600;
+}
+.developer-roadmap dd {
+  color: #5c584f;
+  margin: 0;
+}
+@media (max-width: 680px) {
+  .developer-roadmap dl {
+    display: block;
+  }
+  .developer-roadmap dd + dt {
+    margin-top: 12px;
+  }
 }
 #comment-form {
   margin: 25px 0 12px;
