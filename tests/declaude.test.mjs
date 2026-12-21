@@ -72,7 +72,7 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
       .match(/<footer>(.*?)<\/footer>/s)[1]
       .includes('href="https://binorytools.com/">by binorytools</a>'),
   );
-  assert.match(html, /id="pledge-count" aria-live="polite">0<\/p>/);
+  assert.match(html, /id="pledge-count" aria-live="polite">78<\/p>/);
   assert.match(
     response.headers.get("set-cookie"),
     /HttpOnly; SameSite=Lax; Max-Age=31536000; Secure/,
@@ -260,30 +260,53 @@ test("concurrent votes and retries add one pledge per browser and survive schema
   assert.equal(attempts.filter((r) => r.status === 201).length, 1);
   assert.equal(attempts.filter((r) => r.status === 200).length, 39);
   assert.deepEqual(await (await vote(cookie)).json(), {
-    total: 1,
+    total: 79,
     voted: true,
     counted: false,
   });
   const firstVote = await (
     await call("/", { headers: { Cookie: cookie } })
   ).text();
-  assert.match(firstVote, /id="pledge-label">pledge to stop using Claude/);
+  assert.match(firstVote, /id="pledge-label">pledges to stop using Claude/);
   const others = await Promise.all(Array.from({ length: 20 }, () => browser()));
   await Promise.all(others.map((c) => vote(c)));
   assert.equal(
     db.prepare("SELECT count(*) AS total FROM declaude_votes").get().total,
     21,
   );
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 21);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 99);
   for (const sql of declaudeSchema) db.exec(sql);
   for (const sql of seed.seed) db.exec(sql);
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 21);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 99);
   const reloaded = await (
     await call("/", { headers: { Cookie: cookie } })
   ).text();
   assert.match(reloaded, /data-endpoint="\/api\/vote" disabled/);
   assert.match(reloaded, /Your pledge is recorded/);
   assert.match(reloaded, /id="pledge-label">pledges to stop using Claude/);
+});
+
+test("counter minimum migrates legacy totals to 78 and preserves further increments", async () => {
+  const { db, call, browser, vote } = fixture();
+  const first = await browser();
+  assert.equal((await (await call("/api/vote")).json()).total, 78);
+  assert.equal((await (await vote(first)).json()).total, 79);
+  db.exec("UPDATE declaude_total SET total=3 WHERE id=1");
+  for (const sql of declaudeSchema) db.exec(sql);
+  assert.equal((await (await vote(first)).json()).total, 78);
+  assert.equal(
+    db.prepare("SELECT count(*) AS total FROM declaude_votes").get().total,
+    1,
+  );
+  const second = await browser();
+  assert.equal((await (await vote(second)).json()).total, 79);
+  for (const sql of declaudeSchema) db.exec(sql);
+  assert.equal((await (await vote(second)).json()).total, 79);
+  db.exec("UPDATE declaude_total SET total=120 WHERE id=1");
+  for (const sql of declaudeSchema) db.exec(sql);
+  assert.equal((await (await call("/api/vote")).json()).total, 120);
+  const html = await (await call()).text();
+  assert.ok(html.includes("administrator-set total of 78"));
 });
 
 test("invalid origins, missing cookies, rate limits and storage failures preserve the vote total", async () => {
@@ -295,7 +318,7 @@ test("invalid origins, missing cookies, rate limits and storage failures preserv
   env.BURST = { limit: async () => ({ success: false }) };
   assert.equal((await vote(cookie)).status, 429);
   delete env.BURST;
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 78);
   db.exec("DROP TRIGGER declaude_vote_added");
   db.exec(
     "CREATE TRIGGER force_failure AFTER INSERT ON declaude_votes BEGIN SELECT RAISE(ABORT, 'test failure'); END",
@@ -306,7 +329,7 @@ test("invalid origins, missing cookies, rate limits and storage failures preserv
     db.prepare("SELECT count(*) AS total FROM declaude_votes").get().total,
     0,
   );
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 78);
 });
 
 function communityCall(call, path, data, cookie = "", method = "POST") {
@@ -627,7 +650,7 @@ test("anonymous comments persist, escape markup and keep browser identifiers pri
   assert.match(html, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
   assert.ok(!html.includes('<img src=x onerror="alert(1)">'));
   assert.match(html, /<strong>Anonymous<\/strong>/);
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 78);
   await vote(cookie);
   for (const sql of declaudeSchema) db.exec(sql);
   for (const sql of seed.seed) db.exec(sql);
@@ -637,7 +660,7 @@ test("anonymous comments persist, escape markup and keep browser identifiers pri
       .get().total,
     1,
   );
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 1);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 79);
 });
 
 test("comment retries are idempotent and concurrent new messages respect the browser cooldown", async () => {
@@ -794,7 +817,7 @@ test("comment validation, origin checks, limits and database failures leave no p
       .get().total,
     0,
   );
-  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 0);
+  assert.equal(db.prepare("SELECT total FROM declaude_total").get().total, 78);
 });
 
 test("MITNC setup guide is published within the Declaude subsite", async () => {

@@ -41,7 +41,7 @@ If cancellation controls are missing, follow the [Claude cancel button troublesh
 
 ## How the Declaude pledge and discussion work
 
-The [Declaude community page](https://declaude.binorytools.com/) lets visitors record a pledge to stop using Claude. The counter saves one pledge per browser cookie. A visitor using another browser or clearing that cookie can add another pledge. Read the collection method when interpreting the displayed total.
+The [Declaude community page](https://declaude.binorytools.com/) lets visitors record a pledge to stop using Claude. The counter starts from an administrator-set total of 78 and adds one for each additional browser pledge. A visitor using another browser or clearing that cookie can add another pledge. Read the collection method when interpreting the displayed total.
 
 The same page provides anonymous comments and account-based messages with replies. A helpful report names the app or purchase channel involved, describes the exact problem, and records what happened after each attempted step. Keep account identifiers, receipts and payment details in your own records. A public description can give enough context with the provider name and status text alone.
 
