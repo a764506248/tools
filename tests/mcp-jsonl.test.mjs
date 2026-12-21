@@ -1,3 +1,4 @@
+import { developerCases } from "../src/developer-cases.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -197,5 +198,18 @@ test("all six MCP and JSONL guide code examples execute", () => {
       );
       assert.equal(result.status, 0, guide.slug + "\n" + result.stderr);
     }
+  }
+});
+
+test("JSONL guide links load the guide-specific records and filters", async () => {
+  for (const [slug, matches, line] of [
+    ["jsonl-viewer-large-files", 205, 1],
+    ["ndjson-log-level-filter", 1, 3],
+    ["jsonl-invalid-lines-utf8", 1, 2],
+  ]) {
+    const fixture = developerCases[slug];
+    const index = await scanJsonl(new Blob([fixture.source]), fixture.filters);
+    assert.equal(index.stats.matches, matches);
+    assert.equal(index.rows[0].line, line);
   }
 });

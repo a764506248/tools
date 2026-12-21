@@ -228,11 +228,27 @@ export function setup(el, t) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  window.addEventListener("pagehide", stop);
+  window.addEventListener("pagehide", reset);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && (file || $("#input").value)) scan();
+  });
   el.dataset.ready = "true";
   const slug = location.hash.match(/^#case=([a-z0-9-]+)$/)?.[1];
-  if (slug?.startsWith("jsonl-") || slug === "ndjson-log-level-filter") {
-    el.dataset.caseReady = slug;
-    $("#sample").click();
+  if (
+    [
+      "jsonl-viewer-large-files",
+      "ndjson-log-level-filter",
+      "jsonl-invalid-lines-utf8",
+    ].includes(slug)
+  ) {
+    import("./developer-cases.js").then(({ developerCases }) => {
+      const example = developerCases[slug];
+      $("#input").value = example.source;
+      $("#log-query").value = example.filters?.query || "";
+      $("#log-level").value = example.filters?.level || "";
+      $("#errors-only").checked = Boolean(example.filters?.errorsOnly);
+      el.dataset.caseReady = slug;
+      scan();
+    });
   }
 }
