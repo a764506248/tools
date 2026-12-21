@@ -53,6 +53,23 @@ export const developerGuides = [
     family: "reference",
   },
   {
+    slug: "add-mitnc-license-to-website",
+    title: "Add MITNC to Your Website — MIT + NO CLAUDE Setup Guide",
+    description:
+      "Add MITNC-1.0 to original website content with a published license file, a clear footer notice, package metadata and optional crawler preferences.",
+    tool: null,
+    terms: [
+      "add mitnc license to website",
+      "MIT NO CLAUDE license",
+      "MITNC-1.0 website license",
+      "LicenseRef-MITNC-1.0",
+    ],
+    related: ["declaude", "claude-code-still-runs-after-uninstall"],
+    tools: [],
+    date: "2026-12-21",
+    family: "reference",
+  },
+  {
     slug: "claude-cancel-button-missing",
     site: "declaude",
     title: "Claude Cancel Button Missing — Find the Right Billing Account",
