@@ -37,9 +37,9 @@
 ## 发布与观察
 
 - [x] 构建、56 项回归测试、生成示例和真实浏览器流程通过。
-- [ ] 核对生产环境 HTTP 跳转、三语标题和主攻工具正文。
-- [ ] 核对九个子 Sitemap 的公开网址总数与基线一致。
-- [ ] 在 GSC 提交本轮主攻页的重新抓取请求，并复核主 Sitemap 状态。
+- [x] 核对生产环境 HTTP 跳转、三语标题和主攻工具正文。
+- [x] 核对九个子 Sitemap 的公开网址总数与基线一致，共 550 个网址，其中 12 个实际修改的语言页面带本轮 lastmod。
+- [x] 在 GSC 分别提交两张主攻页的重新抓取请求，均显示已请求编入索引。主 Sitemap 重新提交后显示已成功提交站点地图。
 - [ ] 比较后续 GSC 的查询、落地页、展示、点击和平均排名，记录所选时间段、国家与设备。
 
 Google 的单网址检查用于核对具体页面，site 查询用于辅助排查。提交抓取后继续观察处理状态与真实搜索表现。搜索引擎决定抓取和排名的时间。
@@ -50,3 +50,7 @@ Google 的单网址检查用于核对具体页面，site 查询用于辅助排�
 - [Google site 查询的适用范围](https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site)
 - [Zod 官方解析示例](https://zod.dev/basics)
 - [HLS.js 浏览器兼容性](https://github.com/video-dev/hls.js#compatibility)
+
+2026-12-21 已完成普通推送，Cloudflare Workers 两次构建及部署检查均成功。生产环境已验证 Zod 实时生成、HLS 演示播放和清空操作。HTTPS 跳转保留路径及查询参数，特殊双斜线路径也保持配置的站点域名。
+
+[页面维护提交](https://github.com/a764506248/tools/commit/da8827d6c29c1861ef45173c284ba28250228ba1) · [跳转边界修正](https://github.com/a764506248/tools/commit/eb4e65d74e519a31d064b7fa3614bfa82f0f3f27)
