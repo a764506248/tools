@@ -34,12 +34,12 @@
 
 ### 本地遗漏代码补发
 
-- [x] 继续核查时纳入 MITNC（MIT + NO CLAUDE）网站使用指南，并按用户要求归属子域名、使用同款样式。当前完整子站为首页和四篇相关文章，Sitemap 共 5 个 URL。
+- [x] 继续核查时纳入 MITNC（MIT + NO CLAUDE）网站使用指南，并按用户要求归属子域名、使用同款样式。当前完整子站为首页和四篇相关文章，Sitemap 共 5 个 URL。Google Search Console 再次提交成功，已发现的网页数已更新为 5。
 
 - [x] 逐一检查本地工作区，整合 Declaude 首页新视觉、主题图片、投票与分享等高按钮、公开 PNG 分享卡片及对应回归检查。
 - [x] 合并时保留三篇子域名文章、四个 URL 的 Sitemap、旧地址跳转、匿名评论、账号留言和回复。
 - [x] 75 项回归检查通过，本地 1280 像素桌面和 390 像素手机首页均无页面横向溢出，主题图正常加载，投票与分享按钮均为 64 像素高度。文章标题面板同步检查。
-- [ ] 补发提交后实读生产首页、新图片、分享卡片与全部文章，确认线上完整版本。
+- [x] 已推送完整代码并部署生产版本 6d03d0c7-3fef-4c6e-b41c-247c794811a4。实读首页和四篇文章均为 200，自指 canonical 正确，四个旧主域名地址均 301 跳转。新配图已加载，1200 × 630 PNG 分享卡片已打开核对，生产 CSS 与本地一致。
 
 ## 用户指定的 Declaude 内页
 
@@ -161,3 +161,5 @@
 - [Microsoft UTF-8 CSV 导入](https://support.microsoft.com/en-us/excel/opening-csv-utf-8-files-correctly-in-excel)
 
 公开结果中已存在 PNG 体积增加主题的专页。此处将其视为可复现的工具维护选题，搜索竞争和流量机会继续待核。
+
+[本轮完整代码提交](https://github.com/a764506248/tools/commit/e1f168ec4c8579289304f5cc3a294fe317371508) · [Declaude 子站](https://declaude.binorytools.com/) · [子站 Sitemap](https://declaude.binorytools.com/sitemap.xml)
