@@ -18,17 +18,7 @@ The post identifies general coding and work on other kinds of machine-learning m
 
 ## How to cancel a Claude subscription
 
-Find the service that bills you, then follow its cancellation route. Anthropic's instructions cover Pro, Max and Ultra subscriptions. [Official cancellation instructions](https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription).
-
-| Where you subscribed | Cancellation route |
-| --- | --- |
-| Claude website or Desktop | Open your account menu, choose Settings, open Billing and select Cancel. Complete the confirmation prompts. |
-| Claude through Apple's App Store | In the Claude iOS app, open Billing and Manage subscription. You can also use Apple's subscription settings. |
-| Claude through Google Play | In the Claude Android app, open Billing and Manage subscriptions, then complete the Google Play cancellation. |
-
-Anthropic says to cancel at least 24 hours before the next billing date. Paid access continues until the current billing period ends. Review the confirmation and effective date. Its help page also explains how cancellation affects purchased usage credits. [Check the current billing rules](https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription).
-
-Keep the confirmation with your billing records. If the expected control is missing, check the account and original purchase channel against the receipt, then use the provider's support route.
+Match the billing provider on your receipt to the cancellation route. The web, Apple and Google Play steps appear in the [Declaude cancellation checklist](https://declaude.binorytools.com/#cancel). Anthropic's help page covers timing and plan-specific credit rules. [Official cancellation instructions](https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription).
 
 ## Export the material your next workflow needs
 
@@ -75,6 +65,8 @@ Paste this note into the [JSON Viewer](/tools/json-viewer/#work) and expand `exp
 If you encounter valid JSON with the wrong fields, the existing [JSON repair and schema validation guide](/guides/json-repair-vs-schema-validation/) explains the validation stages. If your workflow includes MCP servers, use the [client configuration guide](/guides/mcp-config-validator-client-formats/) when moving the configuration to another supported client. Preserve the same acceptance conditions while checking each client's format.
 
 ## Questions readers ask
+
+You can add an anonymous statement at the [Declaude community pledge counter](https://declaude.binorytools.com/). It records one pledge per browser cookie and displays the saved total. Its voting method is explained on the page.
 
 ### Where do I complete cancellation?
 

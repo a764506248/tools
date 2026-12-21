@@ -1,4 +1,5 @@
 import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
+import { declaudeHost, handleDeclaude } from "./declaude.js";
 import { tokenGuideSlugs } from "./token-guides.js";
 import { developerGuideSlugs, referenceGuideSlugs } from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
@@ -834,6 +835,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (url.hostname === declaudeHost || (local && /^\/declaude(?:\/|$)/.test(url.pathname)))
+      return handleDeclaude(req, env, ensureCatalog, local);
     const origin =
       env.SITE_ORIGIN && !local ? new URL(env.SITE_ORIGIN).origin : url.origin;
     if (/^\/(?:api|s|i)\//.test(url.pathname))

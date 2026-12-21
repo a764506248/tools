@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "db:local": "wrangler d1 execute DB --local --file=generated/catalog.sql",
     "db:remote": "wrangler d1 execute DB --remote --file=generated/catalog.sql",
-    "dev": "npm run build && wrangler dev --port 8787",
+    "dev": "npm run build && wrangler dev --port 8787 --infer-origin-from-routes false",
     "deploy": "npm run build && wrangler deploy",
     "test": "npm run build && node --test tests/*.test.mjs",
     "seo:gsc": "node scripts/gsc.mjs",

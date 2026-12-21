@@ -1,6 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tools",
+  "routes": [
+    { "pattern": "binorytools.com", "custom_domain": true },
+    { "pattern": "declaude.binorytools.com", "custom_domain": true },
+  ],
   "main": "src/worker.js",
   "vars": {
     "SITE_ORIGIN": "https://binorytools.com",

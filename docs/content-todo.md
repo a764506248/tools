@@ -4,6 +4,13 @@
 
 ## 用户指定的 Declaude 内页
 
+用户后续指定以 declaude.binorytools.com 承载独立投票页。已完成的英文指南作为事件背景和官方退订说明入口。
+
+- [x] 实现独立投票页面、服务端真实计数、浏览器重复投票限制、失败重试与投票后反馈。
+- [x] 配置子域名、自指 canonical、独立 robots 和 Sitemap，并与背景指南互链。
+- [x] 按用户补充要求加入网页、Apple 和 Google Play 退订步骤，以及桌面、移动端和 Claude Code 卸载说明与命令复制。
+- [ ] 验证投票并发、重试、刷新与持久化，发布后核实子域名和证书。
+
 - [x] 核对已有文章与远端 main，确认 declaude 和 Claude 退订意图有独立内容空间。
 - [x] 阅读 Anthropic 12 月 18 日公告、官方退订和数据导出文档、相关报道以及两个同词域名。
 - [x] 撰写英文指南 /guides/declaude/，覆盖 declaude、declaude meaning、time to declaude、cancel claude subscription 和 claude alternatives。

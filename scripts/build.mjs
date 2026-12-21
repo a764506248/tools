@@ -1,4 +1,5 @@
 import { developerGuides } from "../src/developer-guides.js";
+import { declaudeSchema } from "../src/declaude.js";
 import { marked } from "marked";
 import { developerTools } from "../src/developer-tool-config.js";
 import { jwtGuides, jwtGuideSlugs } from "../src/jwt-guides.js";
@@ -410,6 +411,7 @@ for (const [k, path] of keywords)
       ");",
   );
 sql.push(...sharingSchema.map((q) => q + ";"));
+sql.push(...declaudeSchema.map((q) => q + ";"));
 fs.writeFileSync("generated/catalog.sql", sql.join("\n"));
 fs.writeFileSync(
   "generated/keywords.csv",
@@ -549,6 +551,7 @@ const version = createHash("sha256").update(sql.join("\n")).digest("hex");
 const seed = [
   ...sql.slice(0, 2),
   ...sharingSchema,
+  ...declaudeSchema,
   "CREATE TABLE IF NOT EXISTS xxf_metadata (id INTEGER PRIMARY KEY, version TEXT NOT NULL)",
 ];
 for (const table of ["xxf_pages", "xxf_keywords"]) {
