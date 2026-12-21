@@ -80,6 +80,10 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.match(html, /id="cancel"/);
   assert.match(html, /id="uninstall"/);
+  assert.match(
+    html,
+    /class="license-guide" href="https:\/\/binorytools.com\/guides\/add-mitnc-license-to-website\/"/,
+  );
   assert.match(html, /Apple App Store/);
   assert.match(html, /Google Play/);
   assert.match(html, /Claude Desktop on macOS/);
@@ -121,6 +125,69 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
     await call("/declaude/", {}, "http://localhost:8793")
   ).text();
   assert.ok(local.includes('data-endpoint="/declaude/api/vote"'));
+});
+
+test("Declaude sharing has a public PNG card and a ready-to-edit X intent before and after pledging", async () => {
+  const { call, browser, vote } = fixture();
+  const cookie = await browser();
+  for (const pledged of [false, true]) {
+    if (pledged) await vote(cookie);
+    const html = await (
+      await call("/?share=uninstall", { headers: { Cookie: cookie } })
+    ).text();
+    assert.match(
+      html,
+      /<title>Declaude — AI Belongs to Humanity \| Uninstall Claude<\/title>/,
+    );
+    assert.match(html, /name="twitter:card" content="summary_large_image"/);
+    assert.match(
+      html,
+      /name="twitter:image" content="https:\/\/declaude.binorytools.com\/declaude-share-v1.png"/,
+    );
+    assert.match(
+      html,
+      /property="og:image" content="https:\/\/declaude.binorytools.com\/declaude-share-v1.png"/,
+    );
+    assert.match(html, /property="og:image:width" content="1200"/);
+    assert.match(html, /property="og:image:height" content="630"/);
+    assert.match(html, /property="og:image:alt"/);
+    assert.match(html, /name="twitter:image:alt"/);
+    assert.match(
+      html,
+      /rel="canonical" href="https:\/\/declaude.binorytools.com\/"/,
+    );
+    const link = html.match(
+      /<a class="share-project" href="([^"]+)" target="_blank" rel="noopener noreferrer"/,
+    );
+    assert.ok(link);
+    const intent = new URL(link[1].replaceAll("&amp;", "&"));
+    assert.equal(intent.origin, "https://x.com");
+    assert.equal(intent.pathname, "/intent/tweet");
+    assert.equal(intent.searchParams.get("url"), origin + "/?share=humanity");
+    assert.match(
+      intent.searchParams.get("text"),
+      /cancellation and uninstall guides/,
+    );
+    const schema = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
+    );
+    assert.equal(schema.image.url, origin + "/declaude-share-v1.png");
+    assert.equal(schema.image.width, 1200);
+    assert.equal(schema.image.height, 630);
+  }
+  const image = readFileSync("dist/declaude-share-v1.png");
+  assert.equal(image.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+  assert.ok(image.length < 5 * 1024 * 1024);
+  const graphic = readFileSync("scripts/declaude-share.svg", "utf8");
+  assert.match(graphic, /AI belongs/);
+  assert.match(graphic, /to humanity\./);
+  assert.match(graphic, /Uninstall Claude/);
+  assert.match(
+    readFileSync("public/declaude.css", "utf8"),
+    /\.hero #pledge-button,\s*\.hero \.share-project\s*\{\s*min-height: 64px;\s*height: 64px;/,
+  );
 });
 
 test("concurrent votes and retries add one pledge per browser and survive schema redeployment", async () => {

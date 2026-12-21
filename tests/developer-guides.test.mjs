@@ -209,3 +209,28 @@ test("support article fixtures reproduce PATH ordering and invoice validation ou
   ];
   for (const input of cases) assert.equal(validate(input), false);
 });
+
+test("MITNC website guide has scoped examples, primary sources and a public route", async () => {
+  const path = "/guides/add-mitnc-license-to-website/";
+  const response = await request(path);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(
+    html.includes("https://github.com/the-shop/mitnc/blob/main/LICENSE"),
+  );
+  assert.ok(html.includes("Original articles"));
+  assert.ok(html.includes("source-available"));
+  assert.ok(html.includes("https://opensource.org/osd"));
+  assert.ok(html.includes("https://www.rfc-editor.org/rfc/rfc9309.html"));
+  const markdown = fs.readFileSync(
+    "content/developer-guides/add-mitnc-license-to-website.md",
+    "utf8",
+  );
+  const metadata = JSON.parse(markdown.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(metadata.license, "SEE LICENSE IN LICENSE");
+  assert.ok(
+    (await (await request("/sitemap-en-guides.xml")).text()).includes(
+      origin + path,
+    ),
+  );
+});

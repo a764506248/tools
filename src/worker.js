@@ -2,7 +2,10 @@ import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
 import { declaudeHost, handleDeclaude } from "./declaude.js";
 import { cleanCommunity } from "./declaude-community.js";
 import { tokenGuideSlugs } from "./token-guides.js";
-import { developerGuideSlugs, referenceGuideSlugs } from "./developer-guides.js";
+import {
+  developerGuideSlugs,
+  referenceGuideSlugs,
+} from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
 import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
 import { jwtArticle } from "./jwt-article.js";
@@ -56,6 +59,7 @@ const pageUpdates = {
   "/tools/json-to-zod/": "2026-12-21",
   "/tools/m3u8-player/": "2026-12-21",
   "/guides/declaude/": "2026-12-21",
+  "/guides/add-mitnc-license-to-website/": "2026-12-21",
   "/guides/claude-cancel-button-missing/": "2026-12-21",
   "/guides/claude-code-still-runs-after-uninstall/": "2026-12-21",
   "/guides/claude-alternatives-json-workflows/": "2026-12-21",
@@ -72,7 +76,8 @@ function sitemapXml(origin, paths, index = false) {
   const root = index ? "sitemapindex" : "urlset";
   const entry = index ? "sitemap" : "url";
   const rows = paths.map((path) => {
-    const modified = !index && pageUpdates[path.replace(/^\/(?:zh|ja)(?=\/)/, "")];
+    const modified =
+      !index && pageUpdates[path.replace(/^\/(?:zh|ja)(?=\/)/, "")];
     return `  <${entry}><loc>${esc(origin + path)}</loc>${modified ? `<lastmod>${modified}</lastmod>` : ""}</${entry}>`;
   });
   return [
@@ -137,7 +142,8 @@ function render(origin, lang, path, rows) {
   const englishOnly =
     developerEnglish ||
     (jwtEnglish && !jwtGuides.find((g) => g.slug === item.slug).existing);
-  const referenceEnglish = developerEnglish && referenceGuideSlugs.has(item.slug);
+  const referenceEnglish =
+    developerEnglish && referenceGuideSlugs.has(item.slug);
   const pageLanguages = englishOnly ? ["en"] : Object.keys(tags);
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
@@ -249,7 +255,8 @@ function render(origin, lang, path, rows) {
             "/updates/": "Tool Updates and Release Notes",
             "/guides/": "JSON Formatter Guides and Developer Examples",
           }[path]
-        : null) || title;
+        : null) ||
+    title;
   const brandedTitle = `${metaTitle} | ${brand}`;
   const titleTag =
     brandedTitle.length <= 60 && !metaTitle.includes(brand)
@@ -457,7 +464,8 @@ function render(origin, lang, path, rows) {
       ? section(
           "AI workflow guides",
           guideList(guides.filter((g) => referenceGuideSlugs.has(g.slug))),
-        ) + section(
+        ) +
+        section(
           "JWT & JSON troubleshooting",
           guideList(
             guides.filter(
@@ -473,7 +481,9 @@ function render(origin, lang, path, rows) {
         section(
           "Image troubleshooting",
           guideList(
-            guides.filter((g) => developerGuideSlugs.has(g.slug) && g.category === "image"),
+            guides.filter(
+              (g) => developerGuideSlugs.has(g.slug) && g.category === "image",
+            ),
           ),
         ) +
         section(
@@ -563,46 +573,48 @@ function render(origin, lang, path, rows) {
   const upcoming = `<a class="plan-link" href="${root}/roadmap/">${icon("ListTree", 18)}${l("See upcoming tools", "查看待开发工具", "開発予定のツールを見る")}${icon("ArrowRight", 16)}</a>`;
   let body = "";
   if (home) {
-    const shortcuts = [...new Set([
-      ...priorityTools,
-      ...services,
-      urlId,
-      "json-viewer",
-      "regex-tester",
-      "base64-encoder-decoder",
-      "qr-code-generator",
-      "jwt-decoder",
-      "timestamp-converter",
-      "image-compressor",
-      "json-validator",
-      "json-minifier",
-      "json-diff",
-      "json-escape-unescape",
-      "json-to-typescript",
-      "json-to-json-schema",
-      "json-to-zod",
-      "json-key-sorter",
-      "json-to-csv",
-      "csv-to-json",
-      "json-to-yaml",
-      "yaml-to-json",
-      "json-to-xml",
-      "xml-to-json",
-      "json-to-html-table",
-      "json-to-markdown-table",
-      "url-parser",
-      "url-query-builder",
-      "redirect-checker",
-      "base64url",
-      "uuid-generator",
-      "sha256-generator",
-      "word-counter",
-      "duplicate-line-remover",
-      "qr-code-decoder",
-      "image-compressor",
-      "m3u8-player",
-      "video-to-m3u8",
-    ])].slice(0, 36);
+    const shortcuts = [
+      ...new Set([
+        ...priorityTools,
+        ...services,
+        urlId,
+        "json-viewer",
+        "regex-tester",
+        "base64-encoder-decoder",
+        "qr-code-generator",
+        "jwt-decoder",
+        "timestamp-converter",
+        "image-compressor",
+        "json-validator",
+        "json-minifier",
+        "json-diff",
+        "json-escape-unescape",
+        "json-to-typescript",
+        "json-to-json-schema",
+        "json-to-zod",
+        "json-key-sorter",
+        "json-to-csv",
+        "csv-to-json",
+        "json-to-yaml",
+        "yaml-to-json",
+        "json-to-xml",
+        "xml-to-json",
+        "json-to-html-table",
+        "json-to-markdown-table",
+        "url-parser",
+        "url-query-builder",
+        "redirect-checker",
+        "base64url",
+        "uuid-generator",
+        "sha256-generator",
+        "word-counter",
+        "duplicate-line-remover",
+        "qr-code-decoder",
+        "image-compressor",
+        "m3u8-player",
+        "video-to-m3u8",
+      ]),
+    ].slice(0, 36);
     const guideIds = [
       "json-formatter-online-nested-arrays",
       "json-formatter-and-validator-errors",
@@ -840,7 +852,10 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-    if (url.hostname === declaudeHost || (local && /^\/declaude(?:\/|$)/.test(url.pathname)))
+    if (
+      url.hostname === declaudeHost ||
+      (local && /^\/declaude(?:\/|$)/.test(url.pathname))
+    )
       return handleDeclaude(req, env, ensureCatalog, local);
     const origin =
       env.SITE_ORIGIN && !local ? new URL(env.SITE_ORIGIN).origin : url.origin;

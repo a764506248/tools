@@ -13,6 +13,13 @@ import {
 
 export const declaudeHost = "declaude.binorytools.com";
 const canonical = `https://${declaudeHost}/`;
+const shareImage = `${canonical}declaude-share-v1.png`;
+const shareUrl = `${canonical}?share=humanity`;
+const shareText =
+  "AI belongs to humanity. Human knowledge built it. Human choice should guide it. Explore Declaude’s cancellation and uninstall guides, and join the conversation.";
+const shareIntent =
+  "https://x.com/intent/tweet?" +
+  new URLSearchParams({ text: shareText, url: shareUrl });
 const cookieName = "declaude-voter";
 const cookiePattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -33,9 +40,11 @@ const snapshotSql = `SELECT total, EXISTS(SELECT 1 FROM declaude_votes WHERE vot
 function page(total, voted, base, community, anonymous) {
   const command = (text) =>
     `<div class="command"><pre><code>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre><button class="copy-command" data-copy-command type="button">Copy command</button></div>`;
-  const title = "Time to Declaude — Cancel Claude and Join the Discussion";
+  const title = "Declaude — AI Belongs to Humanity | Uninstall Claude";
   const description =
-    "Join Declaude, discuss Claude alternatives, post messages and replies, and follow official steps to cancel Claude and uninstall its apps.";
+    "AI belongs to humanity. Join an independent pledge, find official Claude cancellation and uninstall guides, and share your experience.";
+  const imageAlt =
+    "AI belongs to humanity. Many open human hands support a glowing structure made of light and fingerprints. Declaude cancellation guides and community.";
   const schema = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -43,6 +52,13 @@ function page(total, voted, base, community, anonymous) {
     description,
     url: canonical,
     inLanguage: "en",
+    image: {
+      "@type": "ImageObject",
+      url: shareImage,
+      width: 1200,
+      height: 630,
+      caption: imageAlt,
+    },
     publisher: {
       "@type": "Organization",
       name: "binorytools",
@@ -55,20 +71,36 @@ function page(total, voted, base, community, anonymous) {
     <link rel="canonical" href="${canonical}"><link rel="icon" href="/favicon-32.png">
     <meta property="og:type" content="website"><meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}"><meta property="og:url" content="${canonical}">
-    <meta name="twitter:card" content="summary"><link rel="stylesheet" href="/declaude.css">
+    <meta property="og:site_name" content="Declaude"><meta property="og:locale" content="en_US">
+    <meta property="og:image" content="${shareImage}"><meta property="og:image:secure_url" content="${shareImage}">
+    <meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${imageAlt}">
+    <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@jinxinlr">
+    <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${shareImage}"><meta name="twitter:image:alt" content="${imageAlt}">
+    <link rel="stylesheet" href="/declaude.css">
     <script type="application/ld+json">${schema}</script><script type="module" src="/declaude.js"></script>
   </head><body><div class="page">
     <header><a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a></header>
     <main>
-      <p class="eyebrow">An independent community pledge</p>
-      <h1>Time to<br><em>declaude.</em></h1>
-      <p class="intro">Choosing to stop using Claude?<br>Add your pledge to the community counter.</p>
+      <div class="hero"><div class="hero-copy">
+      <p class="eyebrow">Time to declaude</p>
+      <h1>AI belongs<br><em>to humanity.</em></h1>
+      <p class="hero-retort">Human knowledge built it.<br>Human choice should guide it.</p>
+      <p class="intro">Pledge to stop using Claude, explore uninstall steps and share your experience.</p>
+      <a class="license-guide" href="https://binorytools.com/guides/add-mitnc-license-to-website/">Add MITNC to your website<span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="hero-visual"><img src="/declaude-humanity.webp" width="1280" height="853" alt="Open hands from different people support a glowing structure of light and human fingerprints, representing humanity’s shared contribution to AI." fetchpriority="high" decoding="async"></figure>
       <section class="pledge" aria-label="Community pledge counter">
+        <div class="pledge-total">
         <p class="counter" id="pledge-count" aria-live="polite">${Number(total).toLocaleString("en-US")}</p>
         <p class="counter-label" id="pledge-label">${total === 1 ? "pledge" : "pledges"} to stop using Claude</p>
+        </div><div class="pledge-choice">
         <button id="pledge-button" data-endpoint="${base}/api/vote" ${voted ? "disabled" : ""}>${voted ? "Your pledge is recorded ✓" : "I refuse to use Claude"}<span aria-hidden="true">↗</span></button>
         <p class="status" id="pledge-status" role="status">${voted ? "Thanks. Your browser has already added one pledge." : "One anonymous pledge per browser."}</p>
+        </div>
+        <a class="share-project" href="${shareIntent.replaceAll("&", "&amp;")}" target="_blank" rel="noopener noreferrer" aria-label="Share Declaude on X (opens a new tab)">Share on X<span aria-hidden="true">↗</span></a>
       </section>
+      </div>
       <nav class="read-more" aria-label="Leaving Claude"><a href="#comments">Anonymous comments ↓</a><a href="#discussion">Messages &amp; replies ↓</a><a href="#cancel">Cancel Claude ↓</a><a href="#uninstall">Uninstall Claude ↓</a><a href="#alternatives">Claude alternatives ↓</a></nav>
       ${commentsSection(anonymous, base)}
       ${communityHtml(community, base)}
