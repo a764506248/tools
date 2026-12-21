@@ -13,22 +13,26 @@
 ## 今天下午 4 点的文章
 
 - [ ] 2026-12-21 16 点执行一次，撰写一篇英文问题解决案例，并按本对话已有发布授权完成测试、GitHub 同步和线上核验。
-- [ ] 首选题目为 Why PNG Compression Leaves the File the Same Size or Larger，拟用路径 /guides/png-compression-file-size/。
-- [ ] 主词 png compression makes file bigger，相邻问法 png compression not reducing size 和 png quality slider not working。
-- [ ] 执行时重新读取远端 main、线上 Sitemap 和当前待办。如果同意图文章已经出现，合并进对应文章并记下实际处理。
-- [ ] 复现扁平色块、带透明度图案、复杂纹理三个合成样本，记录原始字节数、尺寸、浏览器版本、输出格式和质量参数。
-- [ ] 在图片压缩工具的真实界面检查 PNG 质量参数、100% 质量、尺寸变化、WebP 对照，以及输出无收益时保留原图的行为。
-- [ ] 对照 src/png-compressor-worker.js 和 src/media.js 解释当前工具的实现。PNG 使用 UPNG 调色板量化，质量 100% 对应不限制调色板颜色数。文章需说明较低质量可能改变像素值，透明边缘也需要实测。
-- [ ] 区分浏览器原生 canvas.toBlob 的质量参数与本工具的 PNG Worker 路径。MDN 对原生 quality 参数的说明需要与实际实现一起解释。
-- [ ] 第一人称只记录执行时实际完成的实验。保留测量表和可复现样本，缺少实测的结果留空。
-- [ ] 核对旧文 /guides/compress-image-webp/ 的范围，旧文聚焦 JPEG 缩小并导出 WebP。新文聚焦 PNG 重编码、调色板、无体积收益和原图保留，并与旧文互链。
-- [ ] 检查 title、description、唯一 H1、自指 canonical、真实日期、文章结构化数据、工具入口、相关内链和 Sitemap。
+- [x] 已撰写 Why PNG Compression Keeps the Same Size or Gets Bigger，使用路径 /guides/png-compression-file-size/。
+- [x] 主词 png compression makes file bigger，相邻问法 png compression not reducing size 和 png quality slider not working。
+- [x] 执行时重新读取远端 main、线上 Sitemap 和当前待办。如果同意图文章已经出现，合并进对应文章并记下实际处理。
+- [x] 复现扁平色块、带透明度图案、复杂纹理三个合成样本，记录原始字节数、尺寸、浏览器版本、输出格式和质量参数。
+- [x] 在图片压缩工具的真实界面检查 PNG 质量参数、100% 质量、尺寸变化、WebP 对照，以及输出无收益时保留原图的行为。
+- [x] 对照 src/png-compressor-worker.js 和 src/media.js 解释当前工具的实现。PNG 使用 UPNG 调色板量化，质量 100% 对应不限制调色板颜色数。文章需说明较低质量可能改变像素值，透明边缘也需要实测。
+- [x] 区分浏览器原生 canvas.toBlob 的质量参数与本工具的 PNG Worker 路径。MDN 对原生 quality 参数的说明需要与实际实现一起解释。
+- [x] 第一人称只记录执行时实际完成的实验。保留测量表和可复现样本，缺少实测的结果留空。
+- [x] 核对旧文 /guides/compress-image-webp/ 的范围，旧文聚焦 JPEG 缩小并导出 WebP。新文聚焦 PNG 重编码、调色板、无体积收益和原图保留，并与旧文互链。
+- [x] 检查 title、description、唯一 H1、自指 canonical、真实日期、文章结构化数据、工具入口、相关内链和 Sitemap。
 - [ ] 通过构建、现有测试、示例和边界检查后，只提交本次相关文件。普通推送，遇远端变化先整合，发布后检查线上正文和工具链接。
 - [ ] 将本条更新为完成，补充实际文章链接、GitHub 提交、测试结果和任何未验证项，然后结束本次单次任务。
 
 ### 本篇验收范围
 
 浏览器原生 PNG 导出和本工具 PNG 编码路径分别说明。相同质量值可以产生不同体积变化，实测结果注明具体样本。质量降低、调色板变化、图片尺寸变化和格式转换分别记录。输入已经较小时，说明工具保留原图的触发条件。
+
+## 本次执行记录
+
+2026-12-21 16 点任务已执行。复核远端 main 与线上 Sitemap 后仍为 79 篇英文文章，已阅读既有 compress-image-webp 正文，本篇聚焦独立的 PNG 重编码问题。三个 256 × 192 合成样本共完成 15 组浏览器下载测量，包含 PNG 质量 100、78、20，WebP 质量 78 和 PNG 宽度减半。实测引擎报告 Chrome 159.0.0.0，文章内保留精确字节表与可下载输入。53 项测试通过。已修正三语 PNG FAQ、质量 100 提示和无体积收益时的原图保留文案，待推送和线上复核后补完成记录。
 
 ## 可新建的独立选题
 

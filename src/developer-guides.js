@@ -13,6 +13,23 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
 export const developerGuides = [
   ...tokenGuides,
   ...mcpJsonlGuides,
+  {
+    slug: "png-compression-file-size",
+    title: "Why PNG Compression Keeps the Same Size or Gets Bigger",
+    description:
+      "Reproduce unchanged PNG output with three test images. Check color reduction, exact bytes, transparency, resizing and WebP before downloading.",
+    tool: "image-compressor",
+    terms: [
+      "png compression makes file bigger",
+      "png compression not reducing size",
+      "png quality slider not working",
+    ],
+    related: ["compress-image-webp"],
+    tools: [],
+    date: "2026-12-21",
+    family: "media",
+    fixtures: ["flat", "transparent", "texture"],
+  },
   guide(
     "jwt-kid-not-found-jwks",
     "JWT kid Not Found in JWKS: A Reproducible Fix",

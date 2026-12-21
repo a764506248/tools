@@ -421,9 +421,16 @@ function render(origin, lang, path, rows) {
             guides.filter(
               (g) =>
                 developerGuideSlugs.has(g.slug) &&
+                g.category !== "image" &&
                 !tokenGuideSlugs.has(g.slug) &&
                 !mcpJsonlGuideSlugs.has(g.slug),
             ),
+          ),
+        ) +
+        section(
+          "Image troubleshooting",
+          guideList(
+            guides.filter((g) => developerGuideSlugs.has(g.slug) && g.category === "image"),
           ),
         ) +
         section(

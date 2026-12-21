@@ -73,7 +73,7 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 | --- | --- | ---: |
 | `/sitemap-en-pages.xml` | 首页、工具和指南目录、关于、更新、开发计划 | 6 |
 | `/sitemap-en-tools.xml` | 工具详情 | 130（启用图床后 131） |
-| `/sitemap-en-guides.xml` | 指南正文 | 79（中文和日文各 31） |
+| `/sitemap-en-guides.xml` | 指南正文 | 80（中文和日文各 31） |
 
 子地图按语言和类型从对应目录生成。用户短链、图片直链、接口以及带参数的搜索结果不参与生成。切换域名后检查 robots.txt、索引、子地图和页面 canonical 的主机名是否一致。
 

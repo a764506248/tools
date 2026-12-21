@@ -350,6 +350,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     edges.set(url, outgoing);
     assert.equal(html.match(/<h1>/g)?.length, 1);
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#]*)"/g)) {
+      if (href.startsWith("/fixtures/")) {
+        assert.deepEqual(readFileSync("dist" + href), readFileSync("public" + href));
+        continue;
+      }
       if (href !== "/sitemap.xml") outgoing.push(origin + href);
       if (href !== "/sitemap.xml")
         assert.ok(urls.includes(origin + href), href);

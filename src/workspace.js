@@ -355,7 +355,11 @@ export function setup(el, t, $) {
       t("Quality", "质量", "品質") +
       '<input id="quality" type="range" min="1" max="100" value="78"><output id="quality-value" for="quality">78</output></label>' +
       '<span id="png-quality-note" hidden>' +
-      t("PNG reduces colors to compress. Quality 100 keeps all colors.", "PNG 通过减少颜色压缩，质量 100 保留全部颜色。", "PNG は色数を減らして圧縮します。品質 100 はすべての色を保持します。") +
+      t(
+        "PNG quality below 100 reduces colors and can alter pixels. Quality 100 skips color reduction.",
+        "PNG 质量低于 100 时会减少颜色，可能改变像素。质量 100 跳过减色。",
+        "PNG は品質100未満で減色し、画素が変わる場合があります。品質100は減色を行いません。",
+      ) +
       '</span>';
   const copy = t("Copy", "复制", "コピー"),
     download = t("Download", "下载", "保存"),
@@ -622,9 +626,9 @@ export function setup(el, t, $) {
             let change = t("Same size", "体积相同", "同じサイズ");
             if (res.original) {
               change = t(
-                "The original is already smaller. Original file kept.",
-                "原图已较小，保留原文件。",
-                "元画像の方が小さいため、元のファイルを保持しました。",
+                "The encoded file is no smaller. Original file kept.",
+                "重新编码未减小体积，保留原文件。",
+                "再エンコードで小さくならなかったため、元のファイルを保持しました。",
               );
             } else if (after < before) {
               change = t("Reduced by ", "减少 ", "削減 ") + percent + "%";

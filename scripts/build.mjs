@@ -388,12 +388,14 @@ for (const [n, guide] of developerGuides.entries()) {
     guide.slug,
     guide.title,
     guide.description,
-    guide.tool.startsWith("jwt") ||
-      guide.tool.startsWith("sd-jwt") ||
-      guide.family === "token" ||
-      guide.tool === "mcp-config-validator"
-      ? "frontend"
-      : "json",
+    guide.family === "media"
+      ? "image"
+      : guide.tool.startsWith("jwt") ||
+          guide.tool.startsWith("sd-jwt") ||
+          guide.family === "token" ||
+          guide.tool === "mcp-config-validator"
+        ? "frontend"
+        : "json",
     "BookOpen",
     JSON.stringify({ ...guide, html, headings }),
     guide.tool,

@@ -63,7 +63,7 @@ test("new guides have distinct long-form content, runnable links and truthful En
       assert.ok(!paragraphs.has(paragraph), guide.slug);
       paragraphs.add(paragraph);
     }
-    assert.ok(guide.family === "token" ? guide.preset : developerCases[guide.slug]);
+    assert.ok(guide.preset || guide.fixtures?.length || developerCases[guide.slug]);
     const path = "/guides/" + guide.slug + "/";
     const res = await request(path);
     assert.equal(res.status, 200);
@@ -78,7 +78,8 @@ test("new guides have distinct long-form content, runnable links and truthful En
     assert.equal(html.match(/<h1>/g).length, 1);
     assert.equal(html.match(/hreflang=/g).length, 2);
     assert.equal((await request("/zh" + path)).status, 404);
-    assert.ok(html.includes("/tools/" + guide.tool + "/#case=" + guide.slug));
+    const fragment = guide.family === "media" ? "#work" : "#case=" + guide.slug;
+    assert.ok(html.includes("/tools/" + guide.tool + "/" + fragment));
     assert.ok(!/>undefined<|\[object Object\]/.test(html), guide.slug);
     const graph = JSON.parse(
       [
