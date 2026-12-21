@@ -1,5 +1,17 @@
 import { urlId, jsonId } from "./featured.js";
 export const targets = {
+  "token-generator": {
+    heading: "Random Token Generator",
+    example: [
+      "Check a batch before importing",
+      "Bytes per token: 32\nEncoding: Base64URL\nQuantity: 10\nExpected: 10 lines, each 43 characters",
+      "Generate the batch, check the line count, and download tokens.txt. The export ends with a newline. Keep account provisioning in the receiving application.",
+    ],
+    title: "Token Generator Online – Hex, Base64URL & Bulk Tokens",
+    description: "Generate random tokens locally with Web Crypto. Choose bytes, Hex, Base64 or Base64URL, create up to 100 tokens, then copy or download a text file.",
+    terms: ["token generator", "token generator online", "token creator online", "free token generator online", "random token generator"],
+    related: ["base64url", "password-generator", "hmac-generator"],
+  },
   [urlId]: {
     title: "URL Encoder & Decoder Online – Percent Encoding",
     description:

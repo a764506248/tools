@@ -3453,3 +3453,12 @@ body:has(main.landing) {
   font-size: 13px;
   white-space: pre;
 }
+
+.token-editor #output { width: 100%; min-height: 220px; box-sizing: border-box; }
+.token-editor .options { align-items: end; }
+.token-editor .bar { flex-wrap: wrap; }
+.token-editor #token-info, .token-editor [role="status"] { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .token-editor .bar .row { flex-wrap: wrap; }
+  .token-editor .options label { max-width: 100%; }
+}

@@ -1,3 +1,4 @@
+import { generateTokens } from "./token.js";
 import { layoutJSON, urlText } from "./format.js";
 import Color from "color";
 const pretty = (v) => JSON.stringify(v, null, 2);
@@ -762,11 +763,6 @@ async function hmacHex(message, key, hash) {
   const k = await crypto.subtle.importKey("raw", bytes(key), { name: "HMAC", hash }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", k, bytes(message));
   return hexOf(new Uint8Array(sig));
-}
-function generateToken(bytesCount, mode) {
-  const raw = randomBytes(bytesCount);
-  if (mode === "base64url") return b64FromBytes(raw, true);
-  return hexOf(raw);
 }
 function generatePassword(length, symbols) {
   const lower = "abcdefghijkmnopqrstuvwxyz";
@@ -1717,10 +1713,8 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         .map(([name, size]) => name.padEnd(10) + String(size).padStart(8) + " B  " + pct(size))
         .join("\n");
     }
-    case "token-generator": {
-      const length = Math.min(64, Math.max(8, Math.trunc(+o.n) || 32));
-      return generateToken(length, o.mode === "base64url" ? "base64url" : "hex");
-    }
+    case "token-generator":
+      return generateTokens({ bytes: o.n ?? 32, format: o.mode ?? "hex", count: o.count ?? 1 });
     case "password-generator": {
       const length = Math.min(64, Math.max(8, Math.trunc(+o.n) || 20));
       return generatePassword(length, o.mode !== "letters");

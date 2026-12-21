@@ -97,6 +97,10 @@ export const sampleFor = (id) =>
     ? '[{"name":"Ada","id":1},{"name":"Lin","id":2}]'
     : "Hello, 世界!");
 export function setup(el, t, $) {
+  if (el.dataset.tool === "token-generator") {
+    import("./token-client.js").then(module => module.setup(el, t));
+    return;
+  }
   if (developerToolIds.has(el.dataset.tool)) {
     import("./developer-client.js").then(module => module.setup(el, t));
     return;
@@ -303,15 +307,6 @@ export function setup(el, t, $) {
       '">' +
       option("fetch", "JavaScript fetch") +
       option("python", "Python requests") +
-      "</select>";
-  if (id === "token-generator")
-    options =
-      number(t("Bytes", "字节数", "バイト数"), 32, 64) +
-      '<select id="mode" aria-label="' +
-      t("Encoding", "编码", "エンコード") +
-      '">' +
-      option("hex", "hex") +
-      option("base64url", "base64url") +
       "</select>";
   if (id === "password-generator")
     options =

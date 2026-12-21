@@ -1,3 +1,4 @@
+import { tokenGuideSlugs } from "./token-guides.js";
 import { developerGuideSlugs } from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
 import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
@@ -415,7 +416,16 @@ function render(origin, lang, path, rows) {
     (lang === "en"
       ? section(
           "JWT & JSON troubleshooting",
-          guideList(guides.filter((g) => developerGuideSlugs.has(g.slug))),
+          guideList(
+            guides.filter(
+              (g) =>
+                developerGuideSlugs.has(g.slug) && !tokenGuideSlugs.has(g.slug),
+            ),
+          ),
+        ) +
+        section(
+          "Random token guides",
+          guideList(guides.filter((g) => tokenGuideSlugs.has(g.slug))),
         )
       : "") +
     section(formatterLabel, guideList(guides.filter(isFormatterGuide))) +
@@ -694,12 +704,12 @@ ${section(
     ...(item && (isFormatterGuide(item) || jwtEnglish || developerEnglish)
       ? {
           datePublished: developerEnglish
-            ? "2026-12-18"
+            ? JSON.parse(item.example).date
             : jwtEnglish
               ? "2026-12-16"
               : "2026-12-15",
           ...(developerEnglish
-            ? { dateModified: "2026-12-18" }
+            ? { dateModified: JSON.parse(item.example).date }
             : JSON.parse(item.example).updated
               ? { dateModified: JSON.parse(item.example).updated }
               : {}),

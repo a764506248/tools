@@ -485,8 +485,8 @@ test("text converters accept samples", async () => {
       continue;
     const result = await convert(id, sampleFor(id), {
       extra: "[]",
-      n: 2,
-      mode: "auto",
+      n: id === "token-generator" ? 32 : 2,
+      mode: id === "token-generator" ? "hex" : "auto",
     });
     assert.equal(typeof result, "string", id);
   }

@@ -1,3 +1,4 @@
+import { tokenGuides } from "./token-guides.js";
 const guide = (slug, title, description, tool, terms, related, tools = []) => ({
   slug,
   title,
@@ -9,6 +10,7 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
   date: "2026-12-18",
 });
 export const developerGuides = [
+  ...tokenGuides,
   guide(
     "jwt-kid-not-found-jwks",
     "JWT kid Not Found in JWKS: A Reproducible Fix",

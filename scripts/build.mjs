@@ -327,7 +327,7 @@ for (const [n, guide] of developerGuides.entries()) {
     guide.slug,
     guide.title,
     guide.description,
-    guide.tool.startsWith("jwt") || guide.tool.startsWith("sd-jwt")
+    guide.tool.startsWith("jwt") || guide.tool.startsWith("sd-jwt") || guide.family === "token"
       ? "frontend"
       : "json",
     "BookOpen",

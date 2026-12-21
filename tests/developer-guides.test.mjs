@@ -63,7 +63,7 @@ test("new guides have distinct long-form content, runnable links and truthful En
       assert.ok(!paragraphs.has(paragraph), guide.slug);
       paragraphs.add(paragraph);
     }
-    assert.ok(developerCases[guide.slug]);
+    assert.ok(guide.family === "token" ? guide.preset : developerCases[guide.slug]);
     const path = "/guides/" + guide.slug + "/";
     const res = await request(path);
     assert.equal(res.status, 200);
@@ -89,7 +89,7 @@ test("new guides have distinct long-form content, runnable links and truthful En
     );
     const article = graph["@graph"][0];
     assert.equal(article["@type"], "TechArticle");
-    assert.equal(article.datePublished, "2026-12-18");
+    assert.equal(article.datePublished, guide.date);
     assert.equal(article.mainEntityOfPage, origin + path);
     for (const match of html.matchAll(
       /<a[^>]+href="(\/(?:tools|guides)\/[a-z0-9-]+\/)(?:#[^"]*)?"/g,

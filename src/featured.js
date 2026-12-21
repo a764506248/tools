@@ -1,6 +1,8 @@
+import { tokenEditor } from "./token.js";
 export const urlId = "url-encoder-decoder",
   jsonId = "json-formatter";
 export function featuredEditor(id, t, icon) {
+  if (id === "token-generator") return tokenEditor(t);
   if (id === "qr-code-generator") {
     const preview = t("Live preview", "实时预览", "ライブプレビュー");
     return `<div class="panes qr-editor">
