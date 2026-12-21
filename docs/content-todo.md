@@ -163,3 +163,10 @@
 公开结果中已存在 PNG 体积增加主题的专页。此处将其视为可复现的工具维护选题，搜索竞争和流量机会继续待核。
 
 [本轮完整代码提交](https://github.com/a764506248/tools/commit/e1f168ec4c8579289304f5cc3a294fe317371508) · [Declaude 子站](https://declaude.binorytools.com/) · [子站 Sitemap](https://declaude.binorytools.com/sitemap.xml)
+
+## X 分享预览缓存修正
+
+- [x] 使用 Twitterbot 请求首页与分享图片，均返回 200，服务端 HTML 包含 summary_large_image、twitter:image 和 og:image。
+- [x] 在 X 官方 Card Validator 对首页和带版本参数的链接重新抓取，日志确认 24 个 meta 标签、summary_large_image 和 Card loaded successfully。
+- [x] 在 X 编辑器实测 `https://declaude.binorytools.com/?share=20261221-2` 已显示完整图片，新标题正确，图片自然尺寸为 1200 × 630。
+- [x] 网站 Share on X 按钮使用上述已经实测的分享链接。

@@ -224,7 +224,7 @@ test("Declaude sharing has a public PNG card and a ready-to-edit X intent before
     const intent = new URL(link[1].replaceAll("&amp;", "&"));
     assert.equal(intent.origin, "https://x.com");
     assert.equal(intent.pathname, "/intent/tweet");
-    assert.equal(intent.searchParams.get("url"), origin + "/?share=humanity");
+    assert.equal(intent.searchParams.get("url"), origin + "/?share=20261221-2");
     assert.match(
       intent.searchParams.get("text"),
       /cancellation and uninstall guides/,

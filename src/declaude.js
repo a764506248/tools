@@ -19,7 +19,7 @@ export const declaudeGuides = developerGuides.filter(
 );
 const canonical = `https://${declaudeHost}/`;
 const shareImage = `${canonical}declaude-share-v1.png`;
-const shareUrl = `${canonical}?share=humanity`;
+const shareUrl = `${canonical}?share=20261221-2`;
 const shareText =
   "AI belongs to humanity. Human knowledge built it. Human choice should guide it. Explore Declaude’s cancellation and uninstall guides, and join the conversation.";
 const shareIntent =
