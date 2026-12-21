@@ -12,7 +12,7 @@
 
 ## 今天下午 4 点的文章
 
-- [ ] 2026-12-21 16 点执行一次，撰写一篇英文问题解决案例，并按本对话已有发布授权完成测试、GitHub 同步和线上核验。
+- [x] 2026-12-21 16 点执行一次，撰写一篇英文问题解决案例，并按本对话已有发布授权完成测试、GitHub 同步和线上核验。
 - [x] 已撰写 Why PNG Compression Keeps the Same Size or Gets Bigger，使用路径 /guides/png-compression-file-size/。
 - [x] 主词 png compression makes file bigger，相邻问法 png compression not reducing size 和 png quality slider not working。
 - [x] 执行时重新读取远端 main、线上 Sitemap 和当前待办。如果同意图文章已经出现，合并进对应文章并记下实际处理。
@@ -23,8 +23,8 @@
 - [x] 第一人称只记录执行时实际完成的实验。保留测量表和可复现样本，缺少实测的结果留空。
 - [x] 核对旧文 /guides/compress-image-webp/ 的范围，旧文聚焦 JPEG 缩小并导出 WebP。新文聚焦 PNG 重编码、调色板、无体积收益和原图保留，并与旧文互链。
 - [x] 检查 title、description、唯一 H1、自指 canonical、真实日期、文章结构化数据、工具入口、相关内链和 Sitemap。
-- [ ] 通过构建、现有测试、示例和边界检查后，只提交本次相关文件。普通推送，遇远端变化先整合，发布后检查线上正文和工具链接。
-- [ ] 将本条更新为完成，补充实际文章链接、GitHub 提交、测试结果和任何未验证项，然后结束本次单次任务。
+- [x] 通过构建、现有测试、示例和边界检查后，只提交本次相关文件。普通推送，遇远端变化先整合，发布后检查线上正文和工具链接。
+- [x] 将本条更新为完成，补充实际文章链接、GitHub 提交、测试结果和任何未验证项，然后结束本次单次任务。
 
 ### 本篇验收范围
 
@@ -32,7 +32,11 @@
 
 ## 本次执行记录
 
-2026-12-21 16 点任务已执行。复核远端 main 与线上 Sitemap 后仍为 79 篇英文文章，已阅读既有 compress-image-webp 正文，本篇聚焦独立的 PNG 重编码问题。三个 256 × 192 合成样本共完成 15 组浏览器下载测量，包含 PNG 质量 100、78、20，WebP 质量 78 和 PNG 宽度减半。实测引擎报告 Chrome 159.0.0.0，文章内保留精确字节表与可下载输入。53 项测试通过。已修正三语 PNG FAQ、质量 100 提示和无体积收益时的原图保留文案，待推送和线上复核后补完成记录。
+2026-12-21 16 点任务已执行。复核远端 main 与线上 Sitemap 后仍为 79 篇英文文章，已阅读既有 compress-image-webp 正文，本篇聚焦独立的 PNG 重编码问题。三个 256 × 192 合成样本共完成 15 组浏览器下载测量，包含 PNG 质量 100、78、20，WebP 质量 78 和 PNG 宽度减半。实测引擎报告 Chrome 159.0.0.0，文章内保留精确字节表与可下载输入。53 项测试通过。已修正三语 PNG FAQ、质量 100 提示和无体积收益时的原图保留文案。普通推送完成，Cloudflare Workers 构建与部署检查成功。线上文章、单一 H1、自指 canonical、描述、2026-12-21 发布及修改日期、结构化数据、工具入口、旧文回链均已核验。英文 Sitemap 增至 80 篇，三张线上样本与本地输入逐字节相同。线上工具再次复现 248 B 原图保留，以及纹理图 166,587 B 转为 38,605 B。
+
+[已发布文章](https://binorytools.com/guides/png-compression-file-size/) · [文章与工具修正提交](https://github.com/a764506248/tools/commit/1f22eb4e4a2a69730ace0c122e89c1f760ce9ec6) · [回归测试](https://github.com/a764506248/tools/blob/main/tests/png-compression.test.mjs)
+
+本次只新增上述一篇英文文章。测量覆盖三个静态合成 PNG 和上述浏览器环境，其他浏览器、编码器版本和图片内容的结果仍需各自复测。原始工作目录的用户改动保留。
 
 ## 可新建的独立选题
 
@@ -40,7 +44,7 @@
 
 | 待办 | 问题与拟用路径 | 目标长尾词 | 对应工具 | 最接近的已有文章与边界 | 所需验证 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] 优先 1，今天 16 点 | PNG 压缩后体积没变或变大；png-compression-file-size | png compression makes file bigger；png compression not reducing size | image-compressor | compress-image-webp 讲 JPEG 尺寸与 WebP 导出。本篇解释 PNG 编码、量化和无收益输出 | 三类样本、精确体积、像素变化、透明边缘、原图保留 |
+| [x] 已发布，2026-12-21 | PNG 压缩后体积没变或变大；png-compression-file-size | png compression makes file bigger；png compression not reducing size | image-compressor | compress-image-webp 讲 JPEG 尺寸与 WebP 导出。本篇解释 PNG 编码、量化和无收益输出 | 三类样本、精确体积、像素变化、透明边缘、原图保留 |
 | [ ] 优先 2 | 中文或 emoji 调用 btoa 报错；base64-unicode-btoa-error | btoa invalid character unicode；base64 encode chinese javascript | base64-encoder-decoder | base64url-vs-base64 讲字符表，decode-jwt-javascript 讲 JWT。本篇限定通用文本的 UTF-8 字节往返 | 中文、emoji、ASCII 和损坏 UTF-8，运行 UTF-8 编解码示例 |
 | [ ] 优先 3，二次查重后决定 | CSV 在 Excel 中丢失前导零；csv-excel-leading-zeros | csv excel leading zeros；json to csv preserve leading zeros | json-to-csv、csv-to-json | csv-quoted-commas 简短提到 ID 文本，flatten-json-to-csv-nested-objects 讲结构。本篇若新建，限定 Excel 导入类型和精确 ID 往返 | 合成 00123 与超长 ID，CSV 原始内容，真实 Excel 导入。缺 Excel 验证时先保留待办 |
 | [ ] 储备 | Base64 图片有内容却无法显示；base64-image-data-url-not-displaying | base64 image not displaying；data image base64 prefix | image-to-base64 | base64url-vs-base64 与通用文本编码页面。本篇聚焦图片 MIME、data URL 头和 img 的 src | 小型合成 PNG，完整 data URL、缺前缀、错误 MIME 的实际浏览器结果 |
@@ -69,12 +73,12 @@
 
 ## 编辑与发布检查
 
-- [ ] 每次执行先读取最新 Sitemap 和所有相关正文，比较用户任务、示例输入、预期结果与目标关键词。
-- [ ] 独立任务使用独立页面。同意图的新措辞写入已有页面的段落或 FAQ。
-- [ ] 工具操作与当前实现一致。发现妨碍案例的缺陷时先修复并复测，再描述结果。
-- [ ] 作者亲测、官方文档结论、第三方报告和推测分别标明来源。
-- [ ] 文章提供最小失败示例、排查顺序、修复办法、预期结果和边界情况。测量数字附环境与步骤。
-- [ ] 发布前检查全站路径和元数据，发布后实读正文、文章入口和工具示例。
+- [x] 每次执行先读取最新 Sitemap 和所有相关正文，比较用户任务、示例输入、预期结果与目标关键词。
+- [x] 独立任务使用独立页面。同意图的新措辞写入已有页面的段落或 FAQ。
+- [x] 工具操作与当前实现一致。发现妨碍案例的缺陷时先修复并复测，再描述结果。
+- [x] 作者亲测、官方文档结论、第三方报告和推测分别标明来源。
+- [x] 文章提供最小失败示例、排查顺序、修复办法、预期结果和边界情况。测量数字附环境与步骤。
+- [x] 发布前检查全站路径和元数据，发布后实读正文、文章入口和工具示例。
 
 ## 参考
 
