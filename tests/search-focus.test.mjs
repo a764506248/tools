@@ -69,6 +69,7 @@ test("HTTP pages redirect to the configured HTTPS origin while keeping path and 
 
 test("localized homepages and directories expose priority tools and current catalog counts", async () => {
   assert.equal(priorityTools.length, 10);
+  const toolCount = String(118 + developerTools.length);
   for (const prefix of ["", "/zh", "/ja"]) {
     for (const path of ["/", "/tools/"]) {
       const html = await (await request(prefix + path)).text();
@@ -80,10 +81,12 @@ test("localized homepages and directories expose priority tools and current cata
         priorityTools.slice(0, 2).map((id) => prefix + "/tools/" + id + "/"),
       );
       assert.ok(
-        html.match(/name="description" content="([^"]*)"/)[1].includes("130"),
+        html
+          .match(/name="description" content="([^"]*)"/)[1]
+          .includes(toolCount),
       );
       if (path === "/tools/")
-        assert.ok(html.match(/<title>(.*?)<\/title>/)[1].includes("130"));
+        assert.ok(html.match(/<title>(.*?)<\/title>/)[1].includes(toolCount));
       else {
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
         for (const id of priorityTools)
