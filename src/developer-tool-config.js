@@ -2,6 +2,30 @@ import { developerFixtures as f } from "./developer-fixtures.js";
 const json = (value) => JSON.stringify(value, null, 2);
 export const developerTools = [
   {
+    id: "m3u-playlist-generator",
+    category: "video",
+    icon: "ListVideo",
+    titles: [
+      "Video to M3U Playlist Generator",
+      "视频链接转 M3U 播放列表",
+      "動画 URL から M3U を生成",
+    ],
+    descriptions: [
+      "Create an M3U playlist from MP4 or other HTTP(S) video URLs. Keep URL order and download a playlist locally.",
+      "将 MP4 等 HTTP(S) 视频链接按顺序生成 M3U 播放列表，在本地复制或下载。",
+      "MP4 などの HTTP(S) 動画 URL を順番どおり M3U に変換し、ローカルで保存します。",
+    ],
+    sample:
+      "https://example.org/video/lesson-1.mp4\nhttps://example.org/video/lesson-2.mp4?version=2",
+    extension: "m3u",
+    mime: "audio/x-mpegurl;charset=utf-8",
+    hint: [
+      "Enter one direct HTTP(S) media URL per line, up to 1,000 URLs. The playlist references existing videos. Files stay on their current hosts. To create HLS segments from an MP4, use Video to M3U8. URLs are never fetched by this generator.",
+      "每行输入一个 HTTP(S) 视频直链，最多 1,000 条。列表引用现有视频，文件保留在原站。如需将 MP4 切片为 HLS，请使用视频转 M3U8。本工具不会请求输入的网址。",
+      "各行に HTTP(S) 動画の直接 URL を入力します。最大1,000件。動画は元の配信先に保持されます。MP4 の HLS 分割には Video to M3U8 を使います。URL への通信は行いません。",
+    ],
+  },
+  {
     id: "mcp-config-validator",
     category: "frontend",
     icon: "FileCheck",

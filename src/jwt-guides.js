@@ -7,12 +7,14 @@ const section = (heading, paragraphs, code) => ({ heading, paragraphs, code });
 export const jwtGuides = [
   {
     slug: "can-a-jwt-be-decoded",
-    updated: "2026-12-18",
+    updated: "2026-12-22",
     existing: true,
     title: "Decode a JWT Without a Secret or Public Key",
     description:
       "Read a signed JWT header and payload without a secret. Try a local example and learn what decoding can tell you about an unfamiliar token.",
     terms: [
+      "can the jwt token decoded",
+      "can a jwt token be decoded",
       "decode jwt without secret",
       "jwt decoder without secret key",
       "can jwt be decoded without public key",
@@ -21,6 +23,10 @@ export const jwtGuides = [
     related: ["jwt-decode-vs-verify", "jwt-header-payload-claims"],
     lead: "You have a token from a test login and need to inspect the account identifier. The issuer has not given you a signing secret. For a conventional three-part signed JWT, a local JWT decoder can still read the header and payload. Start with the synthetic token below. Its final segment is a placeholder, so it will never establish a valid session.",
     sections: [
+      section("Can a JWT token be decoded in a browser?", [
+        "A conventional signed JWT exposes its header and payload as Base64URL-encoded JSON. Load the public fixture in this decoder and compare sub with the displayed JSON. The signature remains a separate segment. Inspecting those fields requires no signing secret. The tool reports its verification status beside the result. Invalid or out-of-range date claims appear as warnings while the header and payload remain available for inspection.",
+        "An encrypted compact JWE has five segments and needs an authorized decryption workflow. If a token cannot be read, first check its segment count and whether copying introduced spaces or removed characters. Use a synthetic fixture when sharing an example in a support thread.",
+      ]),
       section(
         "Read the sample without supplying a key",
         [

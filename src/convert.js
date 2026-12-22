@@ -1355,22 +1355,53 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         .trim()
         .replace(/^Bearer\s+/i, "")
         .split(".");
-      if (parts.length !== 3) throw Error("header.payload.signature");
+      if (parts.length === 5)
+        throw Error(
+          t(
+            "Five-part encrypted JWE detected. Reading its claims requires the authorized decryption key.",
+            "检测到五段加密 JWE，读取声明需要获得授权的解密密钥。",
+            "5部分の暗号化 JWE です。クレームの読み取りには正当な復号鍵が必要です。",
+          ),
+        );
+      if (parts.length !== 3) throw Error("Expected header.payload.signature");
       const [header, payload] = parts
         .slice(0, 2)
         .map((v) => JSON.parse(base64(v, true, true)));
       if (type(payload) !== "object" || type(header) !== "object")
         throw Error("JWT");
       const dates = {};
-      for (const k of ["iat", "nbf", "exp"])
-        if (typeof payload[k] === "number")
-          dates[k] = new Date(payload[k] * 1000).toISOString();
+      const warnings = [];
+      for (const k of ["iat", "nbf", "exp"]) {
+        if (!Object.hasOwn(payload, k)) continue;
+        const value = payload[k];
+        const date = new Date(typeof value === "number" ? value * 1000 : NaN);
+        if (
+          typeof value !== "number" ||
+          !Number.isFinite(value) ||
+          !Number.isFinite(date.getTime())
+        ) {
+          warnings.push(
+            k +
+              t(
+                " must be a NumericDate within the supported date range",
+                " 必须是可表示日期范围内的 NumericDate 数字",
+                " は対応範囲内の NumericDate 数値が必要です",
+              ),
+          );
+          continue;
+        }
+        dates[k] = date.toISOString();
+      }
       if (dates.exp) dates.expired = Date.now() >= payload.exp * 1000;
-      else dates.exp = t("Missing", "未设置", "未設定");
+      else
+        dates.exp = Object.hasOwn(payload, "exp")
+          ? t("Invalid NumericDate", "无效 NumericDate", "無効な NumericDate")
+          : t("Missing", "未设置", "未設定");
       return pretty({
         notice: t("Signature not verified", "未验证签名", "署名未検証"),
         ...(id === "jwt-decoder" ? { header, payload } : {}),
         UTC: dates,
+        ...(warnings.length ? { warnings } : {}),
       });
     }
     case "base64-encoder-decoder":

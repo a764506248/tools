@@ -1,3 +1,4 @@
+import { mediaGuides } from "./media-guides.js";
 import { mcpJsonlGuides } from "./mcp-jsonl-guides.js";
 import { tokenGuides } from "./token-guides.js";
 const guide = (slug, title, description, tool, terms, related, tools = []) => ({
@@ -11,6 +12,7 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
   date: "2026-12-18",
 });
 export const developerGuides = [
+  ...mediaGuides,
   {
     slug: "declaude",
     site: "declaude",

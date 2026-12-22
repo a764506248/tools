@@ -1,11 +1,27 @@
-async function videoPackage(file, t, signal) {
+import { readQR } from "./qr-reader.js";
+async function videoPackage(file, t, signal, seconds = 6, progress = () => {}) {
+  if (!file)
+    throw Error(t("Choose an MP4 file", "请选择 MP4 文件", "MP4 を選択"));
+  if (![2, 4, 6, 10].includes(seconds))
+    throw Error("Segment duration must be 2, 4, 6 or 10 seconds");
+  progress(
+    t(
+      "Loading video engine…",
+      "正在加载视频引擎…",
+      "動画エンジンを読み込み中…",
+    ),
+  );
   const { FFmpeg } = await import("@ffmpeg/ffmpeg");
   const { zipSync } = await import("fflate");
   signal.throwIfAborted();
   const ff = new FFmpeg();
   const pieces = await Promise.all(
     [1, 2].map((i) =>
-      fetch("/core-" + i + ".bin", { signal }).then((r) => r.arrayBuffer()),
+      fetch("/core-" + i + ".bin", { signal }).then((r) => {
+        if (!r.ok)
+          throw Error("Video engine download failed (HTTP " + r.status + ")");
+        return r.arrayBuffer();
+      }),
     ),
   );
   signal.throwIfAborted();
@@ -20,16 +36,31 @@ async function videoPackage(file, t, signal) {
       coreURL: location.origin + "/core.js",
       wasmURL,
     });
+    signal.throwIfAborted();
+    ff.on("progress", ({ progress: value }) =>
+      progress(
+        t("Packaging video ", "正在打包视频 ", "動画をパッケージ化 ") +
+          Math.round(Math.max(0, Math.min(1, value)) * 100) +
+          "%",
+      ),
+    );
+    progress(t("Reading video…", "正在读取视频…", "動画を読み込み中…"));
     await ff.writeFile("input.mp4", new Uint8Array(await file.arrayBuffer()));
     const code = await ff.exec([
       "-i",
       "input.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
       "-c",
       "copy",
       "-f",
       "hls",
       "-hls_time",
-      "6",
+      String(seconds),
+      "-hls_playlist_type",
+      "vod",
       "-hls_list_size",
       "0",
       "-hls_segment_filename",
@@ -44,11 +75,23 @@ async function videoPackage(file, t, signal) {
           "H.264/AAC の MP4 を選択",
         ),
       );
+    signal.throwIfAborted();
+    progress(t("Preparing ZIP…", "正在生成 ZIP…", "ZIP を準備中…"));
     const output = {};
     for (const { name } of await ff.listDir("/"))
       if (/^(index\.m3u8|part\d+\.ts)$/.test(name))
         output[name] = await ff.readFile(name);
+    const count = Object.keys(output).filter((name) =>
+      name.endsWith(".ts"),
+    ).length;
+    if (!output["index.m3u8"] || !count)
+      throw Error("No HLS segments were produced");
     return {
+      summary:
+        count +
+        t(" segments · target ", " 个分片 · 目标 ", " セグメント・目標 ") +
+        seconds +
+        " s",
       blob: new Blob([zipSync(output, { level: 0 })], {
         type: "application/zip",
       }),
@@ -136,7 +179,10 @@ async function ffmpegFile(file, inputName, args, outputName, mime, signal) {
   const ff = new FFmpeg();
   const pieces = await Promise.all(
     [1, 2].map((i) =>
-      fetch("/core-" + i + ".bin", { signal }).then((r) => r.arrayBuffer()),
+      fetch("/core-" + i + ".bin", { signal }).then((r) => {
+        if (!r.ok) throw Error("Video engine download failed (HTTP " + r.status + ")");
+        return r.arrayBuffer();
+      }),
     ),
   );
   signal.throwIfAborted();
@@ -316,7 +362,8 @@ export async function processMedia(id, s, o, files, t) {
     };
   }
   if (id === "favicon-generator") return faviconZip(files[0], o.signal);
-  if (id === "video-to-m3u8") return videoPackage(files[0], t, o.signal);
+  if (id === "video-to-m3u8") return videoPackage(files[0], t, o.signal, Number(o.n || 6), o.onProgress);
+  if (id === "qr-code-decoder") return readQR(files[0], o.signal, t);
   if (id === "m3u8-player") {
     const url = new URL(s);
     if (!["http:", "https:"].includes(url.protocol)) throw Error("HTTP(S)");
@@ -332,7 +379,11 @@ export async function processMedia(id, s, o, files, t) {
     if (!Hls.isSupported()) throw Error("HLS");
     const player = new Hls();
     player.on(Hls.Events.ERROR, (_, event) => {
-      if (event.fatal) video.dispatchEvent(new Event("error"));
+      if (event.fatal) {
+        const status = event.response?.code;
+        video.dataset.hlsError = event.details + (status ? " · HTTP " + status : "");
+        video.dispatchEvent(new Event("error"));
+      }
     });
     player.loadSource(url.href);
     player.attachMedia(video);
@@ -390,20 +441,6 @@ export async function processMedia(id, s, o, files, t) {
       canvas.width === first.width && canvas.height === first.height;
     ctx.drawImage(first, 0, 0, canvas.width, canvas.height);
     first.close();
-    if (id === "qr-code-decoder") {
-      const jsQR = (await import("jsqr")).default;
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const result = jsQR(pixels.data, pixels.width, pixels.height);
-      if (!result)
-        throw Error(
-          t(
-            "No QR code found. Crop to one code.",
-            "未识别到二维码，请裁剪后重试。",
-            "QR コードが見つかりません。切り抜いて再試行してください。",
-          ),
-        );
-      return { text: result.data };
-    }
     format = o.mode;
   }
   const blob =

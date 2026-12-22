@@ -158,15 +158,17 @@ export function setup(el, t) {
   };
   $("#download").onclick = () => {
     const ext =
-      config.id === "json-prompt-generator"
+      config.extension ||
+      (config.id === "json-prompt-generator"
         ? "txt"
         : config.id === "jsonl-converter" &&
             $("#mode").value === "array-to-jsonl"
           ? "jsonl"
-          : "json";
+          : "json");
     const url = URL.createObjectURL(
       new Blob([output.value], {
-        type: ext === "txt" ? "text/plain" : "application/json",
+        type:
+          config.mime || (ext === "txt" ? "text/plain" : "application/json"),
       }),
     );
     const a = document.createElement("a");

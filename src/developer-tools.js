@@ -1,3 +1,4 @@
+import { m3uPlaylist } from "./m3u.js";
 import { parseTree } from "jsonc-parser";
 import { layoutJSON } from "./format.js";
 
@@ -347,6 +348,7 @@ export async function performDeveloperTool(id, source, options = {}) {
     encoder.encode(options.extra || "").length > 1024 * 1024
   )
     throw Error("Limit: 5 MB input and 1 MB settings");
+  if (id === "m3u-playlist-generator") return m3uPlaylist(source);
   if (id === "json-combination-generator") return combinationJSON(source);
   if (id === "mcp-config-validator")
     return JSON.stringify(

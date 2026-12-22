@@ -3595,3 +3595,11 @@ body:has(main.landing) {
 .log-table td { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; }
 #work[data-tool="jsonl-viewer"] #input { min-height: 140px; width: 100%; }
 #work[data-tool="jsonl-viewer"] #output { min-height: 200px; width: 100%; }
+
+#qr-links {
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+#qr-links:empty {
+  display: none;
+}

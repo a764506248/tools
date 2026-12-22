@@ -363,6 +363,15 @@ export function setup(el, t, $) {
         "PNG は品質100未満で減色し、画素が変わる場合があります。品質100は減色を行いません。",
       ) +
       '</span>';
+  if (videoToHls)
+    options =
+      '<label>' +
+      t("Target segment duration", "目标分片时长", "目標セグメント長") +
+      '<select id="n">' +
+      [2, 4, 6, 10]
+        .map((seconds) => `<option value="${seconds}"${seconds === 6 ? " selected" : ""}>${seconds} s</option>`)
+        .join("") +
+      '</select></label>';
   const copy = t("Copy", "复制", "コピー"),
     download = t("Download", "下载", "保存"),
     clear = t("Clear", "清空", "クリア"),
@@ -406,7 +415,7 @@ export function setup(el, t, $) {
  ${hlsFileHint}${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
  ${hasExtra ? '<div class="bar"><strong>' + extraLabel + '</strong></div><textarea id="extra" aria-label="' + extraLabel + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
- ${hlsOutputHint}${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
+ ${id === "qr-code-decoder" ? '<div id="qr-links" class="work-hint" aria-live="polite"></div>' : ""}${hlsOutputHint}${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
   const status = el.querySelector("[role=status]"),
     src = $("#input"),
@@ -432,6 +441,7 @@ export function setup(el, t, $) {
 
   function clearResult() {
     if (dest) dest.value = "";
+    $("#qr-links")?.replaceChildren();
     if (preview) preview.replaceChildren();
     if (blobURL) URL.revokeObjectURL(blobURL);
     blobURL = null;
@@ -617,6 +627,9 @@ export function setup(el, t, $) {
     const s = src?.value || "",
       o = {
         signal: job.signal,
+        onProgress: (value) => {
+          if (current === revision) message(value);
+        },
         n: param?.value,
         mode: mode?.value,
         scope: $("#scope")?.value,
@@ -633,6 +646,24 @@ export function setup(el, t, $) {
           return;
         }
         if (dest) dest.value = res.text;
+        if (id === "qr-code-decoder") {
+          const links = $("#qr-links");
+          if (!res.urls.length)
+            links.textContent = t(
+              "Decoded text contains no HTTP(S) URL.",
+              "已识别文字，其中没有 HTTP(S) 网址。",
+              "読み取り結果に HTTP(S) URL はありません。",
+            );
+          for (const url of res.urls) {
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent =
+              t("Review before opening · ", "打开前核对 · ", "開く前に確認 · ") + url;
+            links.append(link, document.createElement("br"));
+          }
+        }
         if (res.blob) {
           filename = res.name;
           blobURL = URL.createObjectURL(res.blob);
@@ -673,7 +704,7 @@ export function setup(el, t, $) {
             );
           } else {
             preview.append(
-              filename + " · " + Math.ceil(res.blob.size / 1024) + " KB",
+              filename + " · " + Math.ceil(res.blob.size / 1024) + " KB" + (res.summary ? " · " + res.summary : ""),
             );
           }
         }
@@ -684,7 +715,7 @@ export function setup(el, t, $) {
           res.video.onerror = () =>
             current === revision &&
             message(
-              t("Cannot load stream", "无法播放该视频流", "再生できません"),
+              t("Cannot load stream", "无法播放该视频流", "再生できません") + (res.video.dataset.hlsError ? " · " + res.video.dataset.hlsError : ""),
               true,
             );
         }

@@ -37,7 +37,7 @@ const book = readHandbook(
 );
 for (const tool of developerTools) {
   book.set(tool.id, {
-    next: tool.category === "frontend" ? "jwt-decoder" : "json-formatter",
+    next: tool.category === "video" ? "video-to-m3u8" : tool.category === "frontend" ? "jwt-decoder" : "json-formatter",
     localized: tool.titles.map((title, i) => ({
       intro: tool.descriptions[i],
       steps:
@@ -450,9 +450,11 @@ for (const [n, guide] of developerGuides.entries()) {
     guide.slug,
     guide.title,
     guide.description,
-    guide.family === "media"
-      ? "image"
-      : guide.tool?.startsWith("jwt") ||
+    ["video-to-m3u8", "m3u-playlist-generator"].includes(guide.tool)
+      ? "video"
+      : guide.family === "media" || guide.tool === "qr-code-decoder"
+        ? "image"
+        : guide.tool?.startsWith("jwt") ||
           guide.tool?.startsWith("sd-jwt") ||
           guide.family === "token" ||
           guide.tool === "mcp-config-validator"

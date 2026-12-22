@@ -1,5 +1,13 @@
+import { mediaGuideDetails } from "./media-guides.js";
 import { urlId, jsonId } from "./featured.js";
 export const targets = {
+  "m3u-playlist-generator": {
+    title: "Video to M3U Converter – Generate a Video URL Playlist",
+    description: "Create an M3U playlist from direct MP4 and video URLs. Preserve URL order and query strings, then copy or download the playlist locally.",
+    terms: ["video to m3u converter", "mp4 to m3u", "m3u playlist generator"],
+    related: ["video-to-m3u8", "m3u8-player", "url-parser"],
+    example: ["Keep video URLs in order", "https://example.org/lesson-1.mp4\nhttps://example.org/lesson-2.mp4?version=2", "The result starts with #EXTM3U, followed by two EXTINF records and their original media URLs. The download references files on their existing hosts."],
+  },
   "token-generator": {
     heading: "Random Token Generator",
     example: [
@@ -160,7 +168,7 @@ export const targets = {
     title: "Video to M3U8 – Convert MP4 to an HLS Playlist",
     description:
       "Package a local MP4 into an M3U8 playlist and TS segments. Download one ZIP, inspect the relative paths and check playback in an HLS player.",
-    terms: ["video to m3u8", "convert mp4 to hls online"],
+    terms: ["video to m3u8", "convert mp4 to hls online", "mp4 to m3u8", "mp4 to m3u8 converter", "convert to m3u8", "video to m3u8 converter"],
     example: [
       "What should be inside the download?",
       "index.m3u8\npart0000.ts\npart0001.ts",
@@ -197,7 +205,7 @@ export const targets = {
     title: "M3U8 Player Online – Play an HLS Stream in Your Browser",
     description:
       "Play a public M3U8 link in your browser, check HLS playback and learn how to diagnose unavailable segments and cross-origin errors.",
-    terms: ["m3u8 player", "hls player online"],
+    terms: ["m3u8 player", "hls player online", "m3u8 play online", "play m3u8 link online"],
     related: ["video-to-m3u8", "redirect-checker", "url-parser"],
   },
 };
@@ -335,6 +343,7 @@ export const checks = {
   ],
 };
 export function guideDetail(slug) {
+  if (mediaGuideDetails[slug]) return mediaGuideDetails[slug];
   switch (slug) {
     case "fix-json-syntax":
       return `<section class="notes"><h2>Find the broken item in a longer response</h2>
