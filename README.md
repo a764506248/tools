@@ -9,6 +9,14 @@
 - [JSON to Zod](https://binorytools.com/tools/json-to-zod/) 从 JSON 样本生成校验规则，页面提供完整记录、错误类型和缺失字段的 safeParse 检查。
 - [M3U8 Player](https://binorytools.com/tools/m3u8-player/) 播放公开 HLS 链接，页面提供演示流、分片路径与浏览器跨域问题的排查步骤。
 
+## Agent 读取入口
+
+主站提供 `/llms.txt`、`/zh/llms.txt` 和 `/ja/llms.txt`，按实际公开目录生成工具与指南索引。
+
+每个公开 HTML 页面都有对应的 `index.md`，例如 `/tools/json-formatter/index.md`。也支持 `/tools/json-formatter.md` 和原 HTML 地址的 `Accept: text/markdown` 请求。Markdown 从相同页面正文生成，保留说明、示例、表格和绝对链接。HTML 与 HTTP `Link` 标头提供发现入口，Markdown 的 canonical 指向对应 HTML，缓存响应设置 `Vary: Accept`。文件内容和用户分享记录不在这些入口中。
+
+这些入口面向 Agent 按需读取。Google Search 对 llms.txt 的说明见[官方 AI 优化指南](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)。
+
 ## 通过 GitHub 部署
 
 在 [Cloudflare Workers & Pages](https://dash.cloudflare.com/) 中选择创建应用，连接 GitHub 并导入 `a764506248/tools`。使用 Workers 的 Git 集成。配置见 [Workers Builds 文档](https://developers.cloudflare.com/workers/ci-cd/builds/)。

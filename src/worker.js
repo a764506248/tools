@@ -1,3 +1,10 @@
+import {
+  markdownUrl,
+  markdownPagePath,
+  prefersMarkdown,
+  pageMarkdown,
+  llmsIndex,
+} from "./agent-content.js";
 import { mcpJsonlGuideSlugs } from "./mcp-jsonl-guides.js";
 import { declaudeHost, declaudeGuides, handleDeclaude } from "./declaude.js";
 import { cleanCommunity } from "./declaude-community.js";
@@ -832,7 +839,7 @@ ${section(
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-</script><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${shareImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${shareImage}"><link rel="canonical" href="${url}">${pageLanguages
+</script><title>${esc(titleTag)}</title><meta name="description" content="${esc(summary)}">${keywordsTag}<meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(titleTag)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:type" content="${item?.kind === "guides" ? "article" : "website"}"><meta property="og:url" content="${url}"><meta property="og:image" content="${shareImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(titleTag)}"><meta name="twitter:description" content="${esc(summary)}"><meta name="twitter:image" content="${shareImage}"><link rel="canonical" href="${url}">${pages.includes(path) || item ? `<link rel="alternate" type="text/markdown" href="${markdownUrl(url)}"><link rel="describedby" type="text/plain" href="${origin + root}/llms.txt">` : ""}${pageLanguages
     .map(
       (k) =>
         `<link rel="alternate" hreflang="${tags[k]}" href="${origin + prefix(k) + path}">`,
@@ -931,12 +938,31 @@ export default {
         "application/xml",
       );
     }
+    const indexMatch = url.pathname.match(/^\/(?:(zh|ja)\/)?llms\.txt$/);
+    if (indexMatch) {
+      await ensureCatalog(env.DB);
+      const lang = indexMatch[1] || "en";
+      const { results } = await env.DB.prepare(
+        "SELECT path,kind,slug,title,description FROM xxf_pages WHERE locale=? ORDER BY position, path",
+      )
+        .bind(lang)
+        .all();
+      if (!results.length)
+        return respond("Catalog not initialized", "text/plain", 503);
+      return respond(
+        llmsIndex(origin, lang, publishedRows(results, env)),
+        "text/plain",
+      );
+    }
+    const markdownPath = markdownPagePath(url.pathname);
+    if (markdownPath) url.pathname = markdownPath;
     if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/.test(url.pathname))
       return respond("404", "text/plain", 404);
     if (!url.pathname.endsWith("/") || url.pathname.startsWith("/en/")) {
       url.pathname = (url.pathname + "/")
         .replace(/\/+$/, "/")
         .replace(/^\/en\//, "/");
+      if (markdownPath) url.pathname += "index.md";
       return Response.redirect(url, 301);
     }
     await ensureCatalog(env.DB);
@@ -950,10 +976,25 @@ export default {
     if (!results.length)
       return respond("Catalog not initialized", "text/plain", 503);
     const visible = publishedRows(results, env);
-    return respond(
-      render(origin, lang, path, visible),
-      "text/html",
-      pages.includes(path) || visible.some((r) => r.path === path) ? 200 : 404,
+    const exists =
+      pages.includes(path) || visible.some((row) => row.path === path);
+    const markdown =
+      !!markdownPath || prefersMarkdown(req.headers.get("Accept") || "");
+    if (!exists && markdown) return respond("404", "text/plain", 404);
+    const canonical = origin + prefix(lang) + path;
+    const html = render(origin, lang, path, visible);
+    const response = respond(
+      markdown && req.method !== "HEAD" ? pageMarkdown(html, canonical) : html,
+      markdown ? "text/markdown" : "text/html",
+      exists ? 200 : 404,
     );
+    response.headers.set("Vary", "Accept");
+    if (exists) {
+      response.headers.set(
+        "Link",
+        `<${canonical}>; rel="canonical", <${markdownUrl(canonical)}>; rel="alternate"; type="text/markdown", <${origin + prefix(lang)}/llms.txt>; rel="describedby"`,
+      );
+    }
+    return response;
   },
 };
