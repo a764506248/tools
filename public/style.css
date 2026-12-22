@@ -1914,7 +1914,7 @@ textarea::placeholder {
   color: var(--ink);
   font-family: ui-monospace, monospace;
 }
-.radix-examples button:hover {
+.radix-examples button:hover:enabled {
   border-color: var(--accent);
   color: var(--accent);
 }

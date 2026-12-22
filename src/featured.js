@@ -8,7 +8,7 @@ export function featuredEditor(id, t, icon, root) {
       <div class="panes">
         <div>
           <div class="bar"><label for="input"><strong>${t("Decimal integer", "十进制整数", "10進数の整数")}</strong></label>
-            <button id="clear">${t("Clear", "清空", "クリア")}</button>
+            <button id="clear" disabled>${t("Clear", "清空", "クリア")}</button>
           </div>
           <input id="input" type="text" value="255" spellcheck="false" autocomplete="off" aria-describedby="radix-help">
         </div>
@@ -24,7 +24,7 @@ export function featuredEditor(id, t, icon, root) {
       </div>
       <div class="radix-examples" role="group" aria-label="${t("Try a sample", "试用示例", "サンプルを試す")}">
         <span>${t("Try", "试试", "例")}</span>
-        ${["16", "255", "-42", "65535"].map((n) => `<button type="button" data-radix-example="${n}">${n}</button>`).join("")}
+        ${["16", "255", "-42", "65535"].map((n) => `<button type="button" data-radix-example="${n}" disabled>${n}</button>`).join("")}
       </div>
       <p id="radix-help">${t("Enter a whole number. Negative values are supported.", "请输入整数，支持负数。", "整数を入力してください。負の値も変換できます。")}</p>
       <div class="row radix-actions">

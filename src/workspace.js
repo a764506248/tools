@@ -510,11 +510,13 @@ export function setup(el, t, $) {
     update();
   }
   if ($("#sample")) $("#sample").onclick = sample;
-  for (const example of el.querySelectorAll("[data-radix-example]"))
+  for (const example of el.querySelectorAll("[data-radix-example]")) {
     example.onclick = () => {
       src.value = example.dataset.radixExample;
       update();
     };
+    example.disabled = false;
+  }
   $("#clear").onclick = () => {
     if (src) src.value = "";
     if (extra && hasExtra) extra.value = "";
@@ -527,6 +529,7 @@ export function setup(el, t, $) {
     reset();
     src?.focus();
   };
+  if (decimalToHex) $("#clear").disabled = false;
   if (id === "image-compressor") {
     const updateQuality = () => {
       $("#quality-value").textContent = $("#quality").value;
