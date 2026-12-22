@@ -73,27 +73,28 @@ test("localized homepages and directories expose priority tools and current cata
   for (const prefix of ["", "/zh", "/ja"]) {
     for (const path of ["/", "/tools/"]) {
       const html = await (await request(prefix + path)).text();
-      const focus = html.match(/id="focus-tools"(.*?)<\/div><\/div>/s)?.[1];
-      assert.ok(focus);
-      const links = [...focus.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      assert.deepEqual(
-        links,
-        priorityTools.slice(0, 2).map((id) => prefix + "/tools/" + id + "/"),
-      );
       assert.ok(
         html
           .match(/name="description" content="([^"]*)"/)[1]
           .includes(toolCount),
       );
-      if (path === "/tools/")
+      if (path === "/tools/") {
+        const focus = html.match(/id="focus-tools"(.*?)<\/div><\/div>/s)?.[1];
+        assert.ok(focus);
+        const links = [...focus.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+        assert.deepEqual(
+          links,
+          priorityTools.slice(0, 2).map((id) => prefix + "/tools/" + id + "/"),
+        );
         assert.ok(html.match(/<title>(.*?)<\/title>/)[1].includes(toolCount));
-      else {
+      } else {
         const shortcuts = html.match(/<div class="guides">(.*?)<\/div>/s)[1];
         for (const id of priorityTools)
           assert.ok(shortcuts.includes(prefix + "/tools/" + id + "/"), id);
         assert.ok(
-          html.indexOf('id="focus-tools"') < html.indexOf('class="json-desk'),
+          html.indexOf('class="json-desk') < html.indexOf('class="home-links"'),
         );
+        assert.ok(!html.includes('id="focus-tools"'));
       }
     }
     for (const id of priorityTools.slice(0, 2)) {
@@ -122,17 +123,20 @@ test("sitemap lastmod marks changed existing pages and preserves the public URL 
       ).text();
       const rows = parser.parse(xml).urlset.url;
       count += rows.length;
-      const changed =
-        kind === "pages"
-          ? ["/", "/tools/"]
-          : kind === "tools"
-            ? priorityTools.slice(0, 2).map((id) => `/tools/${id}/`)
-            : [];
+      const changed = {
+        pages: [["/", "2026-12-22"], ["/tools/", "2026-12-21"]],
+        tools: [
+          ...priorityTools.slice(0, 2).map((id) => [`/tools/${id}/`, "2026-12-21"]),
+          ["/tools/decimal-to-hex/", "2026-12-22"],
+          ["/tools/video-to-m3u8/", "2026-12-22"],
+        ],
+        guides: [["/guides/unix-seconds-milliseconds/", "2026-12-22"]],
+      }[kind];
       const prefix = locale === "en" ? "" : "/" + locale;
-      for (const path of changed)
+      for (const [path, date] of changed)
         assert.equal(
           rows.find((r) => r.loc === origin + prefix + path)?.lastmod,
-          "2026-12-21",
+          date,
         );
     }
   }

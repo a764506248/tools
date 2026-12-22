@@ -1878,6 +1878,111 @@ textarea::placeholder {
 #work:has(#output) [role="status"] {
   min-height: 1.55em;
 }
+.radix-editor .bar {
+  min-height: 38px;
+}
+.radix-editor input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 20px/1.4 ui-monospace, monospace;
+}
+.radix-editor #output {
+  background: var(--sub);
+  font-weight: 700;
+}
+.radix-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.radix-examples button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sub);
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+}
+.radix-examples button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.radix-examples span,
+.radix-editor #radix-help,
+.work-hint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.radix-editor #radix-help {
+  margin: 8px 0 12px;
+}
+.radix-actions a,
+.hls-output-hint a {
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.radix-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+}
+.radix-actions [role="status"]:empty,
+#work[data-tool="video-to-m3u8"] #preview:empty {
+  display: none;
+}
+#work[data-tool="video-to-m3u8"] .drop {
+  min-height: 150px;
+}
+.hls-output-hint {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sub);
+}
+.hls-output-hint .work-hint {
+  margin: 0 0 8px;
+}
+#work[data-tool="video-to-m3u8"] #preview {
+  min-height: 82px;
+}
+.timestamp-example table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.timestamp-example caption {
+  text-align: left;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.timestamp-example :is(th, td) {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.timestamp-example time {
+  font: 0.95em ui-monospace, monospace;
+}
+.timestamp-example p + p {
+  margin-top: 8px;
+}
 @media (max-width: 535px) {
   #work #load-json {
     grid-column: 1/-1;

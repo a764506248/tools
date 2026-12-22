@@ -1,8 +1,38 @@
 import { tokenEditor } from "./token.js";
 export const urlId = "url-encoder-decoder",
   jsonId = "json-formatter";
-export function featuredEditor(id, t, icon) {
+export function featuredEditor(id, t, icon, root) {
   if (id === "token-generator") return tokenEditor(t);
+  if (id === "decimal-to-hex") {
+    return `<div class="radix-editor">
+      <div class="panes">
+        <div>
+          <div class="bar"><label for="input"><strong>${t("Decimal integer", "十进制整数", "10進数の整数")}</strong></label>
+            <button id="clear">${t("Clear", "清空", "クリア")}</button>
+          </div>
+          <input id="input" type="text" value="255" spellcheck="false" autocomplete="off" aria-describedby="radix-help">
+        </div>
+        <div>
+          <div class="bar"><label for="output"><strong class="live">${t("Hexadecimal", "十六进制", "16進数")}</strong></label>
+            <div class="row">
+              <button id="copy" disabled>${icon("Copy", 15)}${t("Copy", "复制", "コピー")}</button>
+              <button id="download" disabled>${icon("Download", 15)}${t("Download", "下载", "保存")}</button>
+            </div>
+          </div>
+          <input id="output" type="text" readonly spellcheck="false">
+        </div>
+      </div>
+      <div class="radix-examples" role="group" aria-label="${t("Try a sample", "试用示例", "サンプルを試す")}">
+        <span>${t("Try", "试试", "例")}</span>
+        ${["16", "255", "-42", "65535"].map((n) => `<button type="button" data-radix-example="${n}">${n}</button>`).join("")}
+      </div>
+      <p id="radix-help">${t("Enter a whole number. Negative values are supported.", "请输入整数，支持负数。", "整数を入力してください。負の値も変換できます。")}</p>
+      <div class="row radix-actions">
+        <a href="${root}/tools/hex-to-decimal/">${t("Hex to Decimal", "十六进制转十进制", "16進数から10進数")} ${icon("ArrowRight", 15)}</a>
+        <span role="status"></span>
+      </div>
+    </div>`;
+  }
   if (id === "qr-code-generator") {
     const preview = t("Live preview", "实时预览", "ライブプレビュー");
     return `<div class="panes qr-editor">

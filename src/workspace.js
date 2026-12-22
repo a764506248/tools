@@ -110,6 +110,8 @@ export function setup(el, t, $) {
     return;
   }
   const id = el.dataset.tool;
+  const decimalToHex = id === "decimal-to-hex";
+  const videoToHls = id === "video-to-m3u8";
   const manual = [
     "m3u8-player",
     "redirect-checker",
@@ -377,18 +379,34 @@ export function setup(el, t, $) {
     output = manual
       ? t("Output", "输出", "出力")
       : t("Live output", "实时输出", "リアルタイム出力");
-  const fileText = t(
-    "Drop a file, paste or browse",
-    "拖放、粘贴或选择文件",
-    "ドロップ、貼り付け、またはファイルを選択",
-  );
+  const fileText = videoToHls
+    ? t("Drop a video or choose a file", "拖入或选择视频", "動画をドロップまたは選択")
+    : t(
+        "Drop a file, paste or browse",
+        "拖放、粘贴或选择文件",
+        "ドロップ、貼り付け、またはファイルを選択",
+      );
+  const hlsFileHint = videoToHls
+    ? `<p class="work-hint" id="hls-file-hint">${t(
+        "Start with an MP4 with H.264 video and AAC audio. Packaging starts when you select a file.",
+        "建议选择 H.264 视频、AAC 音频的 MP4，选中文件后会自动开始打包。",
+        "H.264 映像と AAC 音声の MP4 が推奨です。ファイルを選ぶとパッケージ化が始まります。",
+      )}</p>`
+    : "";
+  const hlsOutputHint = videoToHls
+    ? `<div class="hls-output-hint"><p class="work-hint">${t(
+        "The ZIP contains index.m3u8 and .ts segments. Host the extracted files together.",
+        "ZIP 包含 index.m3u8 和 .ts 分片。解压后请将它们放在服务器的同一个目录。",
+        "ZIP には index.m3u8 と .ts セグメントが入ります。展開したファイルを同じディレクトリで公開してください。",
+      )}</p><a href="../m3u8-player/">${t("Test a hosted playlist in M3U8 Player", "用 M3U8 播放器验证已发布的列表", "公開したプレイリストを M3U8 プレーヤーで確認")}</a></div>`
+    : "";
   if (!el.hasChildNodes())
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
- ${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
+ ${hlsFileHint}${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
  ${hasExtra ? '<div class="bar"><strong>' + extraLabel + '</strong></div><textarea id="extra" aria-label="' + extraLabel + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
- ${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
+ ${hlsOutputHint}${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
  <div class="row"><span role="status"></span></div>`;
   const status = el.querySelector("[role=status]"),
     src = $("#input"),
@@ -492,6 +510,11 @@ export function setup(el, t, $) {
     update();
   }
   if ($("#sample")) $("#sample").onclick = sample;
+  for (const example of el.querySelectorAll("[data-radix-example]"))
+    example.onclick = () => {
+      src.value = example.dataset.radixExample;
+      update();
+    };
   $("#clear").onclick = () => {
     if (src) src.value = "";
     if (extra && hasExtra) extra.value = "";
@@ -521,6 +544,7 @@ export function setup(el, t, $) {
   }
   if (file) {
     const area = $(".drop");
+    if (videoToHls) $("#files").setAttribute("aria-describedby", "hls-file-hint");
     const read = (selected) => {
       files = [...selected];
       area.querySelector("span").textContent =
@@ -666,15 +690,19 @@ export function setup(el, t, $) {
         if (current !== revision) return;
         dest.value = value;
       }
-      message(
-        dest
-          ? new TextEncoder().encode(dest.value).length + " B"
-          : t("Done", "完成", "完了"),
-      );
+      if (!decimalToHex) {
+        message(
+          dest
+            ? new TextEncoder().encode(dest.value).length + " B"
+            : t("Done", "完成", "完了"),
+        );
+      }
     } catch (e) {
       if (current === revision)
         message(
-          t("Check input", "请检查输入", "入力を確認") + " · " + e.message,
+          decimalToHex && e.message === "base 10"
+            ? t("Enter a whole number, such as 255 or -42.", "请输入整数，例如 255 或 -42。", "255 や -42 のような整数を入力してください。")
+            : t("Check input", "请检查输入", "入力を確認") + " · " + e.message,
           true,
         );
     } finally {

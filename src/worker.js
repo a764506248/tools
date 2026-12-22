@@ -51,10 +51,13 @@ const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
 const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/", "/roadmap/"];
 const pageUpdates = {
-  "/": "2026-12-21",
+  "/": "2026-12-22",
   "/tools/": "2026-12-21",
   "/tools/json-to-zod/": "2026-12-21",
   "/tools/m3u8-player/": "2026-12-21",
+  "/tools/decimal-to-hex/": "2026-12-22",
+  "/tools/video-to-m3u8/": "2026-12-22",
+  "/guides/unix-seconds-milliseconds/": "2026-12-22",
   "/guides/claude-alternatives-json-workflows/": "2026-12-21",
 };
 // Keep every file at the root so each sitemap can cover its localized URLs.
@@ -620,7 +623,6 @@ function render(origin, lang, path, rows) {
         <input type="search" id="home-search" name="q" placeholder="${l(`Search ${tools.length} tools…`, `搜索 ${tools.length} 款工具…`, `${tools.length} のツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
       </form>
     </div>
-    ${focusLinks}
     ${homeEditor(l, icon)}
     ${rowTitle(l("Tools", "工具", "ツール"), "/tools/", allTools)}
     ${guideList(shortcuts.map(findTool))}
@@ -696,7 +698,7 @@ ${upcoming}
               )
             : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
-${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
+${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon, root)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
 ${handbook({ entry, item, l, icon, esc, next, root, extra: extra + priorityNotes(item.slug, l, esc, root), links: guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
   } else if (developerEnglish) {
@@ -707,7 +709,26 @@ ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/
     body = formatterArticle();
   } else if (item) {
     const tool = tools.find((t) => t.slug === item.related);
-    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${examples(item)}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(tool.title)} ${icon("ArrowRight")}</a></div>
+    const timestampGuide = item.slug === "unix-seconds-milliseconds";
+    const toolLabel = timestampGuide
+      ? l("Open Timestamp Converter", "打开时间戳转换器", "Unix 時刻変換を開く")
+      : tool.title;
+    const example = timestampGuide ? `<div class="example timestamp-example">
+        <table>
+          <caption>${l("The same moment in seconds and milliseconds", "同一时刻的秒与毫秒写法", "同じ時刻を秒とミリ秒で表す例")}</caption>
+          <thead><tr>
+            <th scope="col">${l("Unit", "单位", "単位")}</th>
+            <th scope="col">${l("Unix timestamp", "Unix 时间戳", "Unix タイムスタンプ")}</th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row">${l("Seconds", "秒", "秒")}</th><td><code>1700000000</code></td></tr>
+            <tr><th scope="row">${l("Milliseconds", "毫秒", "ミリ秒")}</th><td><code>1700000000000</code></td></tr>
+          </tbody>
+        </table>
+        <p>${l("Both values represent", "两者对应同一时刻", "どちらも同じ時刻を表します")} <time datetime="2023-11-14T22:13:20Z">2023-11-14 22:13:20 UTC</time>.</p>
+        <p>${esc(item.description)}</p>
+      </div>` : examples(item);
+    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${example}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(toolLabel)} ${icon("ArrowRight")}</a></div>
 ${section(
   nav["/guides/"],
   guideList(
