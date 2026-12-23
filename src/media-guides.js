@@ -1,5 +1,27 @@
 export const mediaGuides = [
   {
+    slug: "install-favicon-ico-png",
+    title: "Install a Favicon and Check Why It Is Not Showing",
+    description: "Install favicon.ico and PNG icons from a ZIP, check document-relative paths and verify which image your browser actually loaded.",
+    tool: "favicon-generator",
+    tools: [],
+    terms: ["how to install favicon ico and png", "favicon not showing browser tab", "favicon html link tag"],
+    related: ["png-compression-file-size"],
+    family: "reference",
+    date: "2026-12-23",
+  },
+  {
+    slug: "m3u8-to-mp4-ffmpeg",
+    title: "Convert an Unencrypted M3U8 Recording to MP4 with FFmpeg",
+    description: "Remux a local HLS recording you own into MP4 with FFmpeg. Check its segments, stream codecs and output using a reproducible test clip.",
+    tool: "m3u8-player",
+    tools: ["video-to-m3u8"],
+    terms: ["convert m3u8 to mp4 with ffmpeg", "merge local m3u8 segments to mp4", "ffmpeg m3u8 to mp4 stream copy"],
+    related: ["hls-master-vs-media-playlist", "mp4-to-hls", "m3u8-playback-errors"],
+    family: "reference",
+    date: "2026-12-23",
+  },
+  {
     slug: "hls-master-vs-media-playlist",
     title: "HLS Master vs Media Playlist: Which M3U8 URL Should You Use?",
     description: "Identify master and media M3U8 playlists, resolve relative variants and segments, and choose the right HLS address for a browser playback test.",

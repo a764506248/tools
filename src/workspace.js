@@ -1,5 +1,6 @@
 import { developerToolIds } from "./developer-tool-config.js";
 import { jwtSample, jwtExampleSlugs } from "./jwt-samples.js";
+import { patternFromExamples } from "./regex-pattern.js";
 import { convert } from "./convert.js";
 const jwt =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
@@ -105,6 +106,14 @@ export function setup(el, t, $) {
     import("./token-client.js").then(module => module.setup(el, t));
     return;
   }
+  if (el.dataset.tool === "diff-checker") {
+    import("./text-diff-client.js").then((module) => module.setup(el, t));
+    return;
+  }
+  if (el.dataset.tool === "discord-timestamp") {
+    import("./discord-time-client.js").then((module) => module.setup(el, t));
+    return;
+  }
   if (developerToolIds.has(el.dataset.tool)) {
     import("./developer-client.js").then(module => module.setup(el, t));
     return;
@@ -168,7 +177,6 @@ export function setup(el, t, $) {
     ].includes(id),
     hasExtra = [
       "json-diff",
-      "diff-checker",
       "hmac-generator",
       "aes-encryption",
       "jwt-generator",
@@ -179,7 +187,6 @@ export function setup(el, t, $) {
     ].includes(id),
     requiresExtra = [
       "json-diff",
-      "diff-checker",
       "hmac-generator",
       "aes-encryption",
       "jwt-generator",
@@ -253,8 +260,8 @@ export function setup(el, t, $) {
       option("ms", t("Milliseconds", "毫秒", "ミリ秒")) +
       "</select>";
   if (id === "regex-tester")
-    options =
-      '<label> / <input id="extra" value="[0-9]+" maxlength="500"> /gu</label>';
+    options = `<label>${t("JavaScript pattern", "JavaScript 表达式", "JavaScript パターン")} <input id="extra" value="[0-9]+" maxlength="4000" spellcheck="false"></label>
+      <label>${t("Flags", "标志", "フラグ")} <input id="regex-flags" value="gu" maxlength="8" spellcheck="false" size="8"></label>`;
   if (uuid) options = number(t("Count", "数量", "個数"), 5, 100);
   if (id === "case-converter")
     options =
@@ -415,6 +422,18 @@ export function setup(el, t, $) {
         "ZIP には index.m3u8 と .ts セグメントが入ります。展開したファイルを同じディレクトリで公開してください。",
       )}</p><a href="../m3u8-player/">${t("Test a hosted playlist in M3U8 Player", "用 M3U8 播放器验证已发布的列表", "公開したプレイリストを M3U8 プレーヤーで確認")}</a></div>`
     : "";
+  const regexGenerator = id === "regex-tester" ? `<details class="notes">
+    <summary>${t("Regex generator from examples", "从示例生成正则", "例から正規表現を生成")}</summary>
+    <p class="work-hint">${t("Enter one allowed value per line. Choose exact matches for a fixed list, or allow any digits of the same length in IDs. Test acceptable and rejected values below.", "每行输入一个允许值。可精确匹配列表，也可让编号中的数字按位数匹配。生成后请测试应通过与应拒绝的内容。", "許可する値を1行に1件入力します。完全一致か、識別子の数字を同じ桁数で許可する方法を選びます。生成後に一致・不一致の両方を試してください。")}</p>
+    <label for="regex-examples">${t("Matching examples", "匹配示例", "一致する例")}</label>
+    <textarea id="regex-examples" spellcheck="false">ORD-123
+ORD-456</textarea>
+    <div class="row">
+      <label><input type="checkbox" id="regex-digits"> ${t("Generalize digit runs", "按位数泛化数字", "数字を同じ桁数で一般化")}</label>
+      <button type="button" id="generate-regex">${t("Generate pattern", "生成表达式", "パターンを生成")}</button>
+      <button type="button" id="copy-pattern">${t("Copy pattern", "复制表达式", "パターンをコピー")}</button>
+    </div>
+  </details>` : "";
   if (!el.hasChildNodes())
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
@@ -422,7 +441,7 @@ export function setup(el, t, $) {
  ${hasExtra ? '<div class="bar"><strong>' + extraLabel + '</strong></div><textarea id="extra" aria-label="' + extraLabel + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${id === "qr-code-decoder" ? '<div id="qr-links" class="work-hint" aria-live="polite"></div>' : ""}${hlsOutputHint}${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
- <div class="row"><span role="status"></span></div>`;
+ <div class="row"><span role="status"></span></div>${regexGenerator}`;
   const status = el.querySelector("[role=status]"),
     src = $("#input"),
     dest = $("#output"),
@@ -505,8 +524,6 @@ export function setup(el, t, $) {
       extra.value =
         id === "json-diff"
           ? '[{"name":"Ada","id":3}]'
-          : id === "diff-checker"
-            ? "Hello there, 世界!"
             : id === "hmac-generator" || id === "jwt-generator"
               ? "my-secret-key"
               : id === "aes-encryption"
@@ -563,10 +580,29 @@ export function setup(el, t, $) {
     updateQuality();
   }
   for (const control of el.querySelectorAll(
-    "#input,select,#extra,#quality,#n",
+    "#input,select,#extra,#quality,#n,#regex-flags",
   )) {
     control.addEventListener("input", update);
     control.addEventListener("compositionend", update);
+  }
+  if (id === "regex-tester") {
+    $("#copy-pattern").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(extra.value);
+        message(t("Pattern copied", "已复制表达式", "パターンをコピーしました"));
+      } catch {
+        extra.select();
+      }
+    };
+    $("#generate-regex").onclick = () => {
+      try {
+        extra.value = patternFromExamples($("#regex-examples").value, $("#regex-digits").checked);
+        $("#regex-flags").value = "u";
+        update();
+      } catch {
+        message(t("Enter 1–30 example lines, up to 80 characters each.", "请输入 1–30 行示例，每行最多 80 字符。", "1～30行、各80文字以内の例を入力してください。"), true);
+      }
+    };
   }
   if (file) {
     const area = $(".drop");
@@ -648,6 +684,7 @@ export function setup(el, t, $) {
         n: param?.value,
         mode: mode?.value,
         scope: $("#scope")?.value,
+        regexFlags: $("#regex-flags")?.value,
         extra: extra?.value,
         quality: Number($("#quality")?.value) / 100,
       };

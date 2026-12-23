@@ -376,6 +376,11 @@ export function guideDetail(slug) {
         <p>Open Network in a separate browser tab, enable Preserve log, then visit the original address. Select each document request and read Status Code and the response Location header in Headers. Compare each Location with the next request. A final 200 only describes the final response. The earlier requests tell you whether the first hop used 301, 302, or another redirect status.</p>
         <p>When testing a page you manage, compare HTTP, HTTPS and a path without its trailing slash. Record the first failing status and check whether a source link can point directly to the canonical destination. See <a href="https://developer.chrome.com/docs/devtools/network/reference">Chrome Network documentation</a>.</p>
       </section>`;
+    case "compare-json-key-order":
+      return `<section class="notes"><h2>Compare values at the same JSON path</h2>
+        <p>Paste <code>{"plan":{"limit":8,"active":true}}</code> and <code>{"plan":{"active":true,"limit":10}}</code>. The report contains one change at <code>/plan/limit</code>. Reordering <code>active</code> does not create another change. A text-line diff of pretty-printed inputs can highlight both moved lines.</p>
+        <p>Array order remains meaningful. Compare <code>["a","b"]</code> and <code>["b","a"]</code> to see two indexed changes. Use <a href="/tools/diff-checker/">Diff Checker</a> when indentation, line order or the original text is what you need to review. To protect the result, JSON Diff asks for unique keys and flags integer values outside the safe JavaScript range.</p>
+      </section>`;
     case "unix-seconds-milliseconds":
       return `<section class="notes">
         <h2>Check the detected Unix timestamp unit</h2>

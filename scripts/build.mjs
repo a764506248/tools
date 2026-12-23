@@ -94,6 +94,20 @@ for (const tool of developerTools) {
     })),
   });
 }
+const discordBook = book.get("discord-timestamp");
+discordBook.next = "timestamp-converter";
+discordBook.localized.forEach((entry, i) => {
+  entry.steps = [
+    ["Choose the event date and its IANA time zone.", "Check the UTC instant and local preview.", "Copy :F for a full date or :R for a countdown, then paste the code in Discord."],
+    ["选择活动日期及 IANA 时区。", "核对 UTC 时间和本地预览。", "复制 :F 完整日期或 :R 倒计时，粘贴到 Discord。"],
+    ["イベントの日時と IANA タイムゾーンを選びます。", "UTC の時刻と表示例を確認します。", ":F の日時や :R の相対時刻を Discord に貼り付けます。"],
+  ][i];
+  entry.faq[1] = [
+    ["What if the local clock changes?", "A skipped time prompts you to pick another time. For a repeated time, select the intended UTC offset."],
+    ["遇到夏令时怎么办？", "跳过的时间需要另选，重复的时间需要明确选择 UTC 偏移。"],
+    ["夏時間の切り替えは？", "存在しない時刻は選び直し、重複時刻は UTC オフセットを選びます。"],
+  ][i];
+});
 const combinationBook = book.get("json-combination-generator");
 combinationBook.next = "json-validator";
 combinationBook.localized.forEach((entry, i) => {
@@ -293,7 +307,9 @@ for (const [i, lang] of locales.entries()) {
   tools.forEach((r, n) => {
     if (r.length !== 10 || !icons[r[2]]) throw Error(r);
     const path = "/tools/" + r[0] + "/";
-    const terms = [...r[9].split(","), ...(targets[r[0]]?.terms || [])];
+    const terms = [...r[9].split(","), ...(targets[r[0]]?.terms || []),
+      ...(r[0] === "discord-timestamp" ? ["discord timestamp", "discord timestamp generator", "discord timestamp converter", "discord timestamp countdown"] : []),
+    ];
     for (const key of terms) keywords.set(key, path);
     add(
       lang,

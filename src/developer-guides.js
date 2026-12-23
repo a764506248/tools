@@ -14,6 +14,17 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
 export const developerGuides = [
   ...mediaGuides,
   {
+    slug: "discord-event-timestamp-time-zones",
+    title: "Schedule a Discord Event Across Time Zones with a Timestamp",
+    description: "Post one Discord time code for readers in different time zones. Show an absolute date and a countdown, and resolve daylight-saving transitions.",
+    tool: "discord-timestamp",
+    tools: ["timestamp-converter"],
+    terms: ["discord event timestamp time zones", "discord timestamp one hour off", "discord event countdown format"],
+    related: ["unix-seconds-milliseconds"],
+    family: "reference",
+    date: "2026-12-23",
+  },
+  {
     slug: "declaude",
     site: "declaude",
     title: "Declaude Meaning — Why People Say Time to Declaude",

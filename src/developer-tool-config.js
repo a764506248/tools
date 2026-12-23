@@ -2,6 +2,23 @@ import { developerFixtures as f } from "./developer-fixtures.js";
 const json = (value) => JSON.stringify(value, null, 2);
 export const developerTools = [
   {
+    id: "discord-timestamp",
+    category: "frontend",
+    icon: "Clock",
+    titles: ["Discord Timestamp Generator", "Discord 时间戳生成器", "Discord タイムスタンプ生成"],
+    descriptions: [
+      "Generate Discord timestamp codes from a date and time zone. Preview and copy all nine formats, including relative countdowns.",
+      "选择日期和时区，预览并复制 Discord 的 9 种时间格式，包括相对倒计时。",
+      "日時とタイムゾーンから Discord のコードを生成し、相対時刻を含む9形式をプレビュー・コピーできます。",
+    ],
+    sample: "2027-01-15 19:00 America/New_York → <t:1800057600:F>",
+    hint: [
+      "Choose the event's date, time and IANA time zone. Copy one code into Discord as plain text. Discord renders it in each reader's local settings.",
+      "选择活动日期、时间和 IANA 时区，把代码作为普通文本发到 Discord。每位读者看到自己的本地时间。",
+      "イベントの日時と IANA タイムゾーンを選び、コードを Discord に貼り付けます。表示は閲覧者の設定に従います。",
+    ],
+  },
+  {
     id: "m3u-playlist-generator",
     category: "video",
     icon: "ListVideo",

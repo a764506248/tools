@@ -1,3 +1,4 @@
+import { compareLines } from "./text-diff.js";
 import { generateTokens } from "./token.js";
 import { layoutJSON, urlText } from "./format.js";
 import Color from "color";
@@ -239,36 +240,6 @@ function convertCase(line, style) {
   if (key === "lower") return line.toLowerCase();
   if (key === "upper") return line.toUpperCase();
   return line;
-}
-function lineDiff(a, b) {
-  const A = a.split(/\r?\n/),
-    B = b.split(/\r?\n/);
-  if (A.length * B.length > 4000000) throw Error("too many lines");
-  const n = A.length,
-    m = B.length,
-    width = m + 1;
-  const table = new Uint32Array((n + 1) * width);
-  for (let i = n - 1; i >= 0; i--)
-    for (let j = m - 1; j >= 0; j--)
-      table[i * width + j] =
-        A[i] === B[j]
-          ? table[(i + 1) * width + j + 1] + 1
-          : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
-  const out = [];
-  let i = 0,
-    j = 0;
-  while (i < n && j < m) {
-    if (A[i] === B[j]) {
-      out.push("  " + A[i]);
-      i++;
-      j++;
-    } else if (table[(i + 1) * width + j] >= table[i * width + j + 1])
-      out.push("- " + A[i++]);
-    else out.push("+ " + B[j++]);
-  }
-  while (i < n) out.push("- " + A[i++]);
-  while (j < m) out.push("+ " + B[j++]);
-  return out.join("\n");
 }
 const LOREM =
   "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(
@@ -548,7 +519,16 @@ function cidrText(src) {
 }
 function chmodText(src) {
   let s = src.trim();
-  if (!/^[0-7]{3,4}$/.test(s)) throw Error("000 to 7777");
+  if (/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(s)) {
+    let special = 0;
+    const groups = [0, 1, 2].map((index) => {
+      const [read, write, execute] = s.slice(index * 3, index * 3 + 3);
+      if (/[sStT]/.test(execute)) special |= 4 >> index;
+      return (read === "r" ? 4 : 0) + (write === "w" ? 2 : 0) + (/[xst]/.test(execute) ? 1 : 0);
+    });
+    s = special + groups.join("");
+  }
+  if (!/^[0-7]{3,4}$/.test(s)) throw Error("Use 755, 1777 or a nine-character mode like rwxr-xr-x");
   if (s.length === 3) s = "0" + s;
   const names = ["owner", "group", "others"];
   let symbolic = "";
@@ -1426,7 +1406,8 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     }
     case "regex-tester":
       return new Promise((resolve, reject) => {
-        const w = new Worker("/regex.js");
+        o.signal?.throwIfAborted();
+        const w = new Worker("/regex.js", { type: "module" });
         const timer = setTimeout(() => {
           w.terminate();
           reject(Error("Timeout"));
@@ -1447,7 +1428,12 @@ export async function convert(id, s, o = {}, t = (en) => en) {
             ? reject(Error(data.error))
             : resolve(pretty(data.matches));
         };
-        w.postMessage({ pattern: o.extra, text: s });
+        w.onerror = () => {
+          clearTimeout(timer);
+          w.terminate();
+          reject(Error("Regex worker could not start"));
+        };
+        w.postMessage({ pattern: o.extra, flags: o.regexFlags ?? "gu", text: s });
       });
     case "word-counter":
       return pretty({
@@ -1461,8 +1447,10 @@ export async function convert(id, s, o = {}, t = (en) => en) {
       });
     case "duplicate-line-remover":
       return [...new Set(s.split(/\r?\n/))].join("\n");
-    case "json-diff":
-      return pretty(diff(json(), JSON.parse(o.extra)));
+    case "json-diff": {
+      const { uniqueJSON } = await import("./developer-tools.js");
+      return pretty(diff(uniqueJSON(s), uniqueJSON(o.extra)));
+    }
     case "json-escape-unescape":
       if (!decode) return JSON.stringify(s);
       if (typeof json() !== "string") throw Error("JSON string");
@@ -1635,7 +1623,7 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         .map((line) => convertCase(line, o.mode))
         .join("\n");
     case "diff-checker":
-      return lineDiff(s, o.extra || "");
+      return compareLines(s, o.extra || "").join("\n");
     case "lorem-ipsum-generator":
       return loremText(Math.min(20, Math.max(1, Math.trunc(n) || 3)));
     case "sort-text":

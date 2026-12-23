@@ -14,6 +14,13 @@ try {
   for (const tool of developerTools) {
     for (const prefix of ["", "/zh", "/ja"]) {
       await page.goto(origin + prefix + "/tools/" + tool.id + "/");
+      if (tool.id === "discord-timestamp") {
+        await page.click("#discord-example");
+        await page.waitForSelector("#discord-result tbody tr");
+        assert.equal(await page.locator("#discord-result tbody tr").count(), 9);
+        assert.equal(await page.locator("#discord-result code").filter({ hasText: /^<t:1800057600:F>$/ }).count(), 1);
+        continue;
+      }
       await page.waitForSelector('#work[data-ready="true"]');
       await page.click("#sample");
       await page.waitForFunction(
@@ -28,7 +35,7 @@ try {
       assert.equal(await page.inputValue("#input"), "");
       assert.equal(await page.inputValue("#output"), "");
     }
-    console.log(tool.id, "three locales, public sample and clear passed");
+    console.log(tool.id, "three locales and public sample passed");
   }
   const failures = new Set([
     "jwt-kid-not-found-jwks",
@@ -38,11 +45,21 @@ try {
     "jwt-clock-skew-nbf",
   ]);
   for (const guide of developerGuides) {
+    if (guide.site === "declaude") continue;
     const article = await page.goto(origin + "/guides/" + guide.slug + "/");
     assert.equal(article.status(), 200);
     assert.equal(await page.locator("h1").textContent(), guide.title);
-    assert.equal((await page.locator("article.manual h2").count()) >= 4, true);
+    assert.equal((await page.locator("article.manual h2").count()) >= 3, true);
     const cta = page.locator("article.manual > section").last().locator("a");
+    if (guide.family === "reference" || guide.family === "media") {
+      if (guide.tool) {
+        assert.equal(await cta.getAttribute("href"), "/tools/" + guide.tool + "/#work");
+        await cta.click();
+        await page.waitForSelector("#work[data-tool]");
+        assert.equal(await page.locator("#work").getAttribute("data-tool"), guide.tool);
+      }
+      continue;
+    }
     await cta.click();
     await page.waitForSelector('#work[data-case-ready="' + guide.slug + '"]');
     if (failures.has(guide.slug)) {

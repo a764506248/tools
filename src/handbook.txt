@@ -268,7 +268,7 @@ Rename identifiers between camelCase, PascalCase, snake_case, kebab-case, CONSTA
 在 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE 等写法之间转换。|粘贴 userProfileName 这样的标识符或一句话。|在菜单里选择目标写法。|留意 URL、ID 这类缩写的拆分结果。|为什么缩写大小写变了？|缩写按单词处理，所以 APIKey 会按所选风格改写。|可以一次转换多行吗？|可以，每一行独立转换并保留原行数。
 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE などの表記を変換します。|userProfileName のような識別子や文章を貼り付けます。|メニューで目的の形式を選びます。|URL や ID などの略語の扱いを確認します。|略語の大文字小文字が変わるのはなぜですか？|略語も単語として分割し、選んだ形式に合わせるためです。|複数行を一度に変換できますか？|はい。行ごとに変換し、行数はそのまま保たれます。
 
-diff-checker|lorem-ipsum-generator|Hello, 世界!
+diff-checker|json-diff|region=us → region=eu
 Compare two texts line by line and see which lines were added or removed.|Paste the original text in the first box and the updated text in the second.|Lines present only in the first box start with a minus sign.|Lines present only in the second box start with a plus sign, and unchanged lines start with two spaces.|Does it compare words inside a line?|No. The comparison is by line; edit a changed line to see the whole line marked as removed and added.|Is there a size limit?|Very large pairs are rejected because the comparison table grows with both line counts.
 逐行比较两段文本，标出新增与删除的行。|把原文放在第一个框，修改后的文本放在第二个框。|只在第一个框出现的行以减号开头。|只在第二个框出现的行以加号开头，未改动的行以两个空格开头。|会比较行内的字词吗？|不会，比较以行为单位，改动的行会整行显示为删除加新增。|有大小限制吗？|行数很多时会提示超出范围，因为比较表随行数增长。
 二つのテキストを行単位で比較し、追加・削除された行を示します。|元の文章を一つ目の欄、変更後の文章を二つ目の欄に貼り付けます。|前の欄だけにある行はマイナスで始まります。|後の欄だけにある行はプラス、同じ行は空白二つで始まります。|行の中の単語も比較しますか？|いいえ。行単位の比較なので、変更した行は削除と追加の両方で表示されます。|大きさの上限はありますか？|行数が多い組は比較表が大きくなるため、範囲外として拒否されます。
@@ -308,10 +308,10 @@ Browse HTTP status codes with their class and meaning.|Leave the box empty for t
 浏览 HTTP 状态码及其类别和含义。|留空查看完整列表，输入 404 这类编码可定位一条。|输入 5 这样的类别数字查看全部服务器错误，也可以按词筛选。|借助说明确认客户端或服务端在报告什么。|包含哪些范围？|1xx 信息、2xx 成功、3xx 重定向、4xx 客户端错误和 5xx 服务器错误。|列出多少个状态码？|列出浏览器或接口常见返回的状态码，并附简短说明。
 HTTP ステータスコードの分類と意味を一覧できます。|空のままなら全件、404 のようなコードを入力すると該当行に絞れます。|5 のような分類の数字でサーバーエラーをまとめて表示できます。|説明からクライアントやサーバーの状態を確認します。|どの範囲が含まれますか？|1xx 情報、2xx 成功、3xx 転送、4xx クライアントエラー、5xx サーバーエラーです。|どの程度のコードが載っていますか？|ブラウザや API が返しやすいコードを短い説明付きで掲載しています。
 
-chmod-calculator|subnet-calculator|755
-Convert a Unix permission number such as 755 into rwx symbols and a plain-language breakdown.|Paste the permission digits, three or four characters long.|Read the symbolic form and the access list for owner, group and others.|Use the result to check a deployment script or a file listing.|What does the fourth digit mean?|Leading special bits: setuid, setgid and sticky, shown in the symbolic form as s or t.|Why is 777 not recommended?|It allows every user to write, which is rarely needed for files on a server.
-把 755 这样的 Unix 权限数字转换成 rwx 符号和文字说明。|粘贴三位或四位的权限数字。|读取符号写法以及所有者、组和其他用户的权限列表。|用结果核对部署脚本或文件列表。|第四位数字代表什么？|特殊位：setuid、setgid 和 sticky，在符号中显示为 s 或 t。|为什么不推荐 777？|它允许所有用户写入，服务器上的文件很少需要这样做。
-755 のような Unix パーミッション数値を rwx 記号と説明に変換します。|3桁または4桁の数字を貼り付けます。|記号形式と、所有者・グループ・その他の権限を確認します。|デプロイスクリプトやファイル一覧の確認に使います。|4桁目の数字は何ですか？|setuid、setgid、sticky の特殊ビットで、記号では s や t と表示されます。|なぜ 777 は勧められませんか？|すべての利用者に書き込みを許す設定で、サーバーのファイルではほぼ不要です。
+chmod-calculator|subnet-calculator|755 ↔ rwxr-xr-x
+Convert a Unix permission number such as 755 into rwx symbols and a plain-language breakdown.|Paste three or four octal digits, or nine symbols such as rwxr-xr-x.|Read the symbolic form and the access list for owner, group and others.|Use the result to check a deployment script or a file listing.|What does the fourth digit mean?|Leading special bits: setuid, setgid and sticky, shown in the symbolic form as s or t.|Why is 777 not recommended?|It allows every user to write, which is rarely needed for files on a server.
+把 755 这样的 Unix 权限数字转换成 rwx 符号和文字说明。|粘贴三位或四位的八进制权限数字，或 rwxr-xr-x 等九字符权限。|读取符号写法以及所有者、组和其他用户的权限列表。|用结果核对部署脚本或文件列表。|第四位数字代表什么？|特殊位：setuid、setgid 和 sticky，在符号中显示为 s 或 t。|为什么不推荐 777？|它允许所有用户写入，服务器上的文件很少需要这样做。
+755 のような Unix パーミッション数値を rwx 記号と説明に変換します。|3桁か4桁の数値、または rwxr-xr-x などの9文字を入力します。|記号形式と、所有者・グループ・その他の権限を確認します。|デプロイスクリプトやファイル一覧の確認に使います。|4桁目の数字は何ですか？|setuid、setgid、sticky の特殊ビットで、記号では s や t と表示されます。|なぜ 777 は勧められませんか？|すべての利用者に書き込みを許す設定で、サーバーのファイルではほぼ不要です。
 
 subnet-calculator|cidr-calculator|192.168.1.10/24
 Work out the network address, broadcast address and usable host range of an IPv4 CIDR block.|Paste an address with a prefix, such as 192.168.1.10/24.|Read the network, netmask, wildcard and broadcast values.|Check the first and last usable host before writing a firewall rule or DHCP pool.|How many hosts are available?|For a /24 the result is 254 usable addresses. The network and broadcast addresses cannot be assigned.|Does it support IPv6?|No. This calculator handles IPv4 addresses and prefixes from /0 to /32.

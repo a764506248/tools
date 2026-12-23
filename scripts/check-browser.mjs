@@ -335,7 +335,10 @@ try {
     originalOrder,
   );
   await p.fill("#query", "jwt");
-  assert.equal(await p.locator(".tool:visible").count(), 3);
+  assert.deepEqual(
+    await p.locator(".tool:visible").evaluateAll((items) => items.map((item) => item.dataset.id).sort()),
+    ["jwt-decoder", "jwt-expiry-checker", "jwt-generator", "jwt-verifier", "sd-jwt-verifier"],
+  );
   await p.click(".tool:visible .star >> nth=0");
   await p.click("#favorites");
   assert.equal(await p.locator(".tool:visible").count(), 1);
@@ -371,6 +374,18 @@ try {
         await p.waitForSelector("#work[data-ready]");
         if (id === "json-formatter") await checkHomeJSON();
         await checkTree(id);
+        continue;
+      }
+      if (id === "diff-checker") {
+        await p.click("#sample");
+        await p.waitForSelector('#diff-preview [data-change="+"]');
+        assert.match(await p.inputValue("#output"), /[-] region=us\n[+] region=eu/);
+        await p.check("#diff-only");
+        assert.doesNotMatch(await p.inputValue("#output"), /service=inventory/);
+        await p.click("#clear");
+        await p.fill("#extra", "new line");
+        await waitOutput("+ new line");
+        console.log(id, "sample, changes only and empty original passed");
         continue;
       }
       const manual = ["redirect-checker", "m3u8-player"].includes(id);

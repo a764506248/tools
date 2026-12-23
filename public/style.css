@@ -3603,3 +3603,31 @@ body:has(main.landing) {
 #qr-links:empty {
   display: none;
 }
+
+.diff-file {
+  font-size: .9rem;
+  color: var(--muted);
+}
+.diff-file input {
+  display: block;
+  max-width: min(12rem, 100%);
+}
+#diff-preview {
+  overflow: auto;
+  max-height: 420px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#diff-preview span {
+  display: block;
+  min-width: max-content;
+}
+#diff-preview [data-change="+"] { background: color-mix(in srgb, #16a34a 20%, transparent); }
+#diff-preview [data-change="-"] { background: color-mix(in srgb, #dc2626 20%, transparent); }
+#discord-result table {
+  width: 100%;
+}
+#discord-result td, #discord-result th {
+  overflow-wrap: anywhere;
+}

@@ -130,38 +130,47 @@ function icoFromPngs(pngs, sizes) {
 async function faviconZip(file, signal) {
   const { zipSync, strToU8 } = await import("fflate");
   const bitmap = await createImageBitmap(file);
-  signal.throwIfAborted();
   const sizes = [16, 32, 48, 64, 180, 192, 512];
   const files = {};
-  const icoPngs = [],
-    icoSizes = [];
-  for (const size of sizes) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    const scale = Math.min(size / bitmap.width, size / bitmap.height);
-    const w = Math.round(bitmap.width * scale),
-      h = Math.round(bitmap.height * scale);
-    ctx.drawImage(bitmap, (size - w) / 2, (size - h) / 2, w, h);
-    const blob = await new Promise((resolve) =>
-      canvas.toBlob(resolve, "image/png"),
-    );
-    const buf = new Uint8Array(await blob.arrayBuffer());
-    files["favicon-" + size + "x" + size + ".png"] = buf;
-    if (size <= 48) {
-      icoPngs.push(buf);
-      icoSizes.push(size);
+  const icoPngs = [], icoSizes = [];
+  try {
+    for (const size of sizes) {
+      signal.throwIfAborted();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const scale = size / Math.max(bitmap.width, bitmap.height);
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      ctx.drawImage(bitmap, (size - w) / 2, (size - h) / 2, w, h);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw Error("PNG export failed");
+      const png = new Uint8Array(await blob.arrayBuffer());
+      files["favicon-" + size + "x" + size + ".png"] = png;
+      if (size <= 48) {
+        icoPngs.push(png);
+        icoSizes.push(size);
+      }
     }
+  } finally {
+    bitmap.close();
   }
-  bitmap.close();
+  signal.throwIfAborted();
+  files["favicon-links.html"] = strToU8([
+    '<link rel="icon" href="/favicon.ico" sizes="any">',
+    '<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png">',
+    '<link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">',
+    '<link rel="manifest" href="/site.webmanifest">',
+    "",
+  ].join("\n"));
   files["favicon.ico"] = icoFromPngs(icoPngs, icoSizes);
   files["site.webmanifest"] = strToU8(
     JSON.stringify(
       {
         name: file.name.replace(/\.[^.]+$/, ""),
         icons: [
-          { src: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
-          { src: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+          { src: "favicon-192x192.png", sizes: "192x192", type: "image/png" },
+          { src: "favicon-512x512.png", sizes: "512x512", type: "image/png" },
         ],
       },
       null,

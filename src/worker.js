@@ -69,6 +69,16 @@ const pageUpdates = {
   "/guides/extract-url-from-qr-code/": "2026-12-22",
   "/tools/decimal-to-hex/": "2026-12-22",
   "/tools/video-to-m3u8/": "2026-12-23",
+  "/tools/diff-checker/": "2026-12-23",
+  "/tools/json-diff/": "2026-12-23",
+  "/tools/discord-timestamp/": "2026-12-23",
+  "/tools/regex-tester/": "2026-12-23",
+  "/tools/favicon-generator/": "2026-12-23",
+  "/tools/chmod-calculator/": "2026-12-23",
+  "/guides/compare-json-key-order/": "2026-12-23",
+  "/guides/discord-event-timestamp-time-zones/": "2026-12-23",
+  "/guides/install-favicon-ico-png/": "2026-12-23",
+  "/guides/m3u8-to-mp4-ffmpeg/": "2026-12-23",
   "/updates/": "2026-12-23",
   "/tools/token-generator/": "2026-12-23",
   "/tools/url-shortener/": "2026-12-23",
@@ -177,6 +187,11 @@ function render(origin, lang, path, rows) {
     `${brand} は JSON の整形、ツリー編集、JSONPath 検索、変換を提供します。`,
   );
   const descriptions = {
+    "/tools/diff-checker/": l(
+      "Compare two texts or UTF-8 files line by line. Highlight changes, ignore spacing or case and copy or download the differences.",
+      "逐行对比两段文本或 UTF-8 文件，高亮增删，可忽略空白和大小写并导出差异。",
+      "テキストや UTF-8 ファイルを行単位で比較し、空白・大文字小文字の無視や結果の保存が可能です。",
+    ),
     "/tools/url-shortener/": l(
       "Shorten a public URL, copy the redirect link and download its QR code as a PNG. Manage recent links in the same browser.",
       "缩短公开网址，复制短链并下载二维码 PNG，在同一浏览器管理最近生成的链接。",
@@ -256,10 +271,14 @@ function render(origin, lang, path, rows) {
             "qr-code-generator":
               "QR Code Generator – Live Preview & PNG Download",
             "url-parser": "URL Parser – Inspect Query Parameters and Fragments",
+            "diff-checker": "Diff Checker – Compare Text and Code Online",
+            "discord-timestamp": "Discord Timestamp Generator – Date, Time Zone and Countdown",
+            "favicon-generator": "Favicon Generator – PNG, ICO and HTML Tags",
+            "chmod-calculator": "Chmod Calculator – Convert Octal and rwx Permissions",
             "regex-tester":
               "JavaScript Regex Tester – Matches and Capture Groups",
             "json-to-csv": "JSON to CSV Converter – Export Objects as Rows",
-            "json-diff": "JSON Diff – Compare Objects and Arrays Online",
+            "json-diff": "JSON Diff – Compare JSON Values by Path",
             "json-key-sorter": "JSON Key Sorter – Sort Nested Object Keys",
             "color-converter": "Color Converter – HEX, RGB and HSL",
             "uuid-generator": "UUID Generator – Create Random v4 UUIDs",
@@ -705,6 +724,14 @@ ${upcoming}
         ),
       ]),
     ].slice(0, 4);
+    const crossTool = {
+      "timestamp-converter": "discord-timestamp",
+      "discord-timestamp": "timestamp-converter",
+      "diff-checker": "json-diff",
+      "json-diff": "diff-checker",
+    }[item.slug];
+    const crossToolLink = crossTool && findTool(crossTool);
+    const quickLink = crossToolLink ? `<p class="work-hint"><a href="${root + crossToolLink.path}">${esc(crossToolLink.title)}</a></p>` : "";
     const extra =
       lang !== "en"
         ? ""
@@ -728,6 +755,7 @@ ${upcoming}
             : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
 ${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon, root)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
+${quickLink}
 ${handbook({ entry, item, l, icon, esc, next, root, extra: extra + priorityNotes(item.slug, l, esc, root), links: guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
   } else if (developerEnglish) {

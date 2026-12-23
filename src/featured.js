@@ -1,7 +1,11 @@
+import { textDiffEditor } from "./text-diff.js";
+import { discordEditor } from "./discord-timestamp.js";
 import { tokenEditor } from "./token.js";
 export const urlId = "url-encoder-decoder",
   jsonId = "json-formatter";
 export function featuredEditor(id, t, icon, root) {
+  if (id === "diff-checker") return textDiffEditor(t);
+  if (id === "discord-timestamp") return discordEditor(t);
   if (id === "token-generator") return tokenEditor(t);
   if (id === "decimal-to-hex") {
     return `<div class="radix-editor">
