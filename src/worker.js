@@ -45,6 +45,7 @@ async function ensureCatalog(db) {
     await db.batch(catalog.seed.map((statement) => db.prepare(statement)));
 }
 const brand = "binorytools";
+const adsensePublisher = "pub-9937079049530221";
 const languages = { en: "English", zh: "简体中文", ja: "日本語" };
 const tags = { en: "en", zh: "zh-Hans", ja: "ja" };
 const prefix = (lang) => (lang === "en" ? "" : "/" + lang);
@@ -133,7 +134,7 @@ function publishedRows(rows, env) {
       !declaudeGuides.some((guide) => row.path === `/guides/${guide.slug}/`),
   );
 }
-function render(origin, lang, path, rows) {
+function render(origin, lang, path, rows, adsense) {
   const l = (a, b, c) => ({ en: a, zh: b, ja: c })[lang];
   const logo = `<img src="/mark.svg" width="36" height="36" alt="">${brand}`;
   const root = prefix(lang);
@@ -609,6 +610,13 @@ function render(origin, lang, path, rows) {
     `多数工具在本地运行。视频播放、跳转检查和 JSON 网址导入会在你主动操作后请求目标地址。粘贴的 JSON 和本地 JSON 文件只在浏览器中处理。短链接的目标网址保存在 D1，持有短链接的人都能访问。${imagePolicy}发布时浏览器会发送由浏览器版本、语言、时区、屏幕及设备特征生成的摘要。每日限额使用该摘要和 IP 地址各自的加密散列，重置后定时清理。最近记录、删除密钥、收藏和偏好保存在本浏览器。`,
     `多くの処理は端末内で行います。動画の再生、転送確認、JSON の URL 読み込みは実行時に指定先へ接続します。貼り付けた JSON とローカルの JSON ファイルはブラウザ内で処理します。短縮先は D1 に保存され、短縮 URL を知る人がアクセスできます。${imagePolicy}公開時にブラウザの種類、言語、タイムゾーン、画面、端末特性から作ったダイジェストを送信します。上限の判定にはその値と IP の鍵付きハッシュを使い、リセット後に消去します。履歴、削除キー、お気に入り、設定は端末に残ります。`,
   );
+  const advertising = adsense && path === "/about/" ? `<h3>${l("Google AdSense and cookies", "Google AdSense 与 Cookie", "Google AdSense と Cookie")}</h3>
+<p>${l(
+    "Google and its advertising partners may place or read cookies and use IP addresses, web beacons and other identifiers to serve and measure ads. Advertising cookies can help show ads based on visits to this and other sites.",
+    "Google 及其广告合作伙伴可能设置或读取 Cookie，并使用 IP 地址、网页信标及其他标识符投放和衡量广告。广告 Cookie 可根据对本站和其他网站的访问情况展示广告。",
+    "Google と広告パートナーは、広告の配信や計測のために Cookie の保存・読み取りを行い、IP アドレス、ウェブビーコン、その他の識別子を使用する場合があります。広告 Cookie は、このサイトや他のサイトへのアクセスに基づく広告の表示に使われます。",
+  )}</p>
+<p><a href="https://policies.google.com/technologies/partner-sites">${l("How Google uses data on partner sites", "Google 如何使用合作网站数据", "パートナーサイトでの Google のデータの利用")}</a> · <a href="https://myadcenter.google.com/">${l("Manage personalized Google ads", "管理 Google 个性化广告", "Google のパーソナライズ広告を管理")}</a> · <a href="https://optout.aboutads.info/">${l("Opt out with participating ad providers", "退出参与平台的个性化广告", "参加事業者の広告をオプトアウト")}</a></p>` : "";
   const searchBox = `<label class="search">${icon("Search", 23)}<input id="query" type="search" autocomplete="off" placeholder="${search}" aria-label="${search}"><kbd>⌘ K</kbd></label>`;
   const upcoming = `<a class="plan-link" href="${root}/roadmap/">${icon("ListTree", 18)}${l("See upcoming tools", "查看待开发工具", "開発予定のツールを見る")}${icon("ArrowRight", 16)}</a>`;
   let body = "";
@@ -813,7 +821,7 @@ ${section(
         ["m3u-playlist-generator", "video-to-m3u8", "qr-code-decoder"])}
     </div>`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${advertising}${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
@@ -897,7 +905,11 @@ ${section(
   const structured =
     (home ? jsonLd(website) : "") +
     jsonLd(trail ? { "@graph": [schema, trail] } : schema);
-  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="baidu-site-verification" content="codeva-ULkDL3vAqD"><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MF56Q667"></script>
+  const adsenseHead = adsense
+    ? `<meta name="google-adsense-account" content="ca-${adsensePublisher}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${adsensePublisher}" crossorigin="anonymous"></script>`
+    : "";
+  return `<!doctype html><html lang="${tags[lang]}" data-lang="${lang}"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="baidu-site-verification" content="codeva-ULkDL3vAqD">${adsenseHead}<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MF56Q667"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -964,6 +976,9 @@ export default {
           "Referrer-Policy": "no-referrer",
         },
       });
+    const adsense = url.hostname === "binorytools.com";
+    if (adsense && url.pathname === "/ads.txt")
+      return respond(`google.com, ${adsensePublisher}, DIRECT, f08c47fec0942fa0\n`, "text/plain");
     if (url.pathname === "/robots.txt")
       return respond(
         "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
@@ -1045,7 +1060,7 @@ export default {
       !!markdownPath || prefersMarkdown(req.headers.get("Accept") || "");
     if (!exists && markdown) return respond("404", "text/plain", 404);
     const canonical = origin + prefix(lang) + path;
-    const html = render(origin, lang, path, visible);
+    const html = render(origin, lang, path, visible, adsense && exists && !markdown);
     const response = respond(
       markdown && req.method !== "HEAD" ? pageMarkdown(html, canonical) : html,
       markdown ? "text/markdown" : "text/html",
