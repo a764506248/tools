@@ -365,18 +365,21 @@ export async function processMedia(id, s, o, files, t) {
   if (id === "video-to-m3u8") return videoPackage(files[0], t, o.signal, Number(o.n || 6), o.onProgress);
   if (id === "qr-code-decoder") return readQR(files[0], o.signal, t);
   if (id === "m3u8-player") {
-    const url = new URL(s);
-    if (!["http:", "https:"].includes(url.protocol)) throw Error("HTTP(S)");
+    const url = new URL(s.trim());
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password)
+      throw Error(t("Enter a direct HTTP(S) playlist URL", "请输入 HTTP(S) 播放列表直链", "HTTP(S) プレイリストの直接 URL を入力してください"));
+    if (location.protocol === "https:" && url.protocol === "http:")
+      throw Error(t("Use an HTTPS playlist on this page", "请使用 HTTPS 播放列表", "HTTPS プレイリストを使ってください"));
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = url.href;
-      return { video };
+      return { video, start: () => { video.src = url.href; } };
     }
     const { default: Hls } = await import("hls.js");
     o.signal.throwIfAborted();
-    if (!Hls.isSupported()) throw Error("HLS");
+    if (!Hls.isSupported())
+      throw Error(t("This browser does not support HLS playback", "当前浏览器不支持 HLS 播放", "このブラウザは HLS 再生に対応していません"));
     const player = new Hls();
     player.on(Hls.Events.ERROR, (_, event) => {
       if (event.fatal) {
@@ -385,9 +388,14 @@ export async function processMedia(id, s, o, files, t) {
         video.dispatchEvent(new Event("error"));
       }
     });
-    player.loadSource(url.href);
-    player.attachMedia(video);
-    return { video, player };
+    return {
+      video,
+      player,
+      start() {
+        player.loadSource(url.href);
+        player.attachMedia(video);
+      },
+    };
   }
   const canvas = document.createElement("canvas"),
     ctx = canvas.getContext("2d");

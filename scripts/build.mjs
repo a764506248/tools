@@ -365,6 +365,12 @@ for (const [i, lang] of locales.entries()) {
     const tool = tools.find((t) => t[0] === r[1]);
     if (!tool || r.length !== 9) throw Error(r);
     const path = "/guides/" + r[0] + "/";
+    const guideTerms = {
+      "url-encode-special-characters": ["url encode plus sign", "url encoding %20 vs +", "double url encoding %2520"],
+      "unix-seconds-milliseconds": ["unix timestamp 10 vs 13 digits", "unix timestamp seconds or milliseconds", "epoch milliseconds to iso javascript"],
+      "redirect-final-url": ["check 301 or 302 in chrome devtools", "redirect checker head vs get"],
+    }[r[0]] || [];
+    for (const term of guideTerms) keywords.set(term, path);
     if (r[0] === "can-a-jwt-be-decoded")
       keywords.set("can the jwt token decoded", path);
     keywords.set(r[2].toLowerCase(), path);
@@ -379,7 +385,7 @@ for (const [i, lang] of locales.entries()) {
       tool[2],
       r[5],
       r[1],
-      r.slice(2, 5).join(" "),
+      [...r.slice(2, 5), ...guideTerms].join(" "),
       n,
     );
   });
@@ -390,7 +396,7 @@ for (const [n, article] of jwtGuides.entries()) {
     (!article.existing && guideSlugs.has(slug)) ||
     description.length > 160 ||
     !tools.some((t) => t[0] === companion) ||
-    related.some((id) => !jwtGuideSlugs.has(id))
+    related.some((id) => !jwtGuideSlugs.has(id) && !developerGuides.some((guide) => guide.slug === id))
   )
     throw Error("Invalid JWT guide: " + slug);
   const path = "/guides/" + slug + "/";
@@ -450,8 +456,10 @@ for (const [n, guide] of developerGuides.entries()) {
     guide.slug,
     guide.title,
     guide.description,
-    ["video-to-m3u8", "m3u-playlist-generator"].includes(guide.tool)
+    ["video-to-m3u8", "m3u-playlist-generator", "m3u8-player"].includes(guide.tool)
       ? "video"
+      : guide.tool === "url-shortener"
+        ? "encoding"
       : guide.family === "media" || guide.tool === "qr-code-decoder"
         ? "image"
         : guide.tool?.startsWith("jwt") ||

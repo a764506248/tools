@@ -115,6 +115,8 @@ export const formatterGuides = [
       "json formatter vscode",
       "vscode format json on save",
       "vscode json formatter shortcut",
+      "vscode format document json not working",
+      "vscode json format selection",
     ],
     related: [
       "json-formatter-and-validator-errors",
@@ -137,7 +139,7 @@ export const formatterGuides = [
         "Run it once, then automate saves",
         "Choose Format Document from the editor menu. The default shortcut is Shift+Alt+F on Windows, Shift+Option+F on macOS and Ctrl+Shift+I on Linux. To format only JSON files on save, merge the following block into your user settings. Add the property to an existing `[json]` section if you already have one.",
         "Keep comments out of API fixtures",
-        "Put the theme back on one line, make a change and save. The nested accent should move onto its own line. If a configuration example works in `settings.json` but fails in an API client, check the language mode again. VS Code uses JSON with Comments for settings. Remove comments from the request copy and validate it as strict JSON before sending.",
+        "Put the theme back on one line, make a change and save. The nested accent should move onto its own line. If a configuration example works in `settings.json` but fails in an API client, check the language mode again. VS Code uses JSON with Comments for settings. Remove comments from the request copy and validate it as strict JSON before sending. If Format Document has no effect, first fix any JSON syntax errors, then run Format Document With… and select the built-in JSON formatter if another formatter is selected. For a fragment in a valid document, use Format Selection where available. Language-specific JSON settings apply separately from JSONC settings.",
       ),
       article(
         "VS Code 格式化 JSON 的快捷键和保存时自动格式化",
@@ -146,7 +148,7 @@ export const formatterGuides = [
         "先试快捷键，再开启保存时自动格式化",
         "右键选择「格式化文档」。默认快捷键在 Windows 上是 Shift+Alt+F，在 macOS 上是 Shift+Option+F，在 Linux 上是 Ctrl+Shift+I。想让设置只影响 JSON 文件，把下面这段合并进用户设置。如果已经有 `[json]`，只需在里面添加这一项。",
         "把配置片段拿去调接口时留意注释",
-        "把主题压回一行，改一个颜色再保存，检查 accent 是否独立成行。若在 `settings.json` 里能用，复制给接口却报错，看看状态栏是否显示「带注释的 JSON」。VS Code 允许设置文件写注释。发请求前把副本中的注释删掉，再按严格 JSON 校验。",
+        "把主题压回一行，改一个颜色再保存，检查 accent 是否独立成行。若在 `settings.json` 里能用，复制给接口却报错，看看状态栏是否显示「带注释的 JSON」。VS Code 允许设置文件写注释。发请求前把副本中的注释删掉，再按严格 JSON 校验。 如果文档完全没变化，先修复 JSON 语法错误，再用「使用…格式化文档」选择内置 JSON 格式化器。只想格式化合法文档里的片段时，可尝试「格式化选定内容」。JSON 与 JSONC 的语言专用设置分别生效。",
       ),
       article(
         "VS Code で JSON を整形するショートカットと保存時の設定",
@@ -155,7 +157,7 @@ export const formatterGuides = [
         "一度整形してから保存時の動作を決める",
         "右クリックして「ドキュメントのフォーマット」を実行します。標準のキーは Windows が Shift+Alt+F、macOS が Shift+Option+F、Linux が Ctrl+Shift+I です。JSON だけを保存時に整形するには次の内容をユーザー設定に統合します。`[json]` があればその中に項目を追加します。",
         "API に送る前にコメントを確認する",
-        "テーマを 1 行に戻して色を変え、保存したときに accent が独立した行になるか確認します。`settings.json` からのコピーが API で失敗したら、言語モードを見直してください。設定ファイルにはコメントが書ける JSONC が使われます。送信用のコピーからコメントを除き、通常の JSON として検証しましょう。",
+        "テーマを 1 行に戻して色を変え、保存したときに accent が独立した行になるか確認します。`settings.json` からのコピーが API で失敗したら、言語モードを見直してください。設定ファイルにはコメントが書ける JSONC が使われます。送信用のコピーからコメントを除き、通常の JSON として検証しましょう。 整形されない場合は、JSON の構文エラーを直し、「使用するフォーマッターを指定してドキュメントをフォーマット」から標準の JSON フォーマッターを選びます。文書の一部には選択範囲のフォーマットも試せます。JSON と JSONC の言語別設定は別々に適用されます。",
       ),
     ],
   },
@@ -167,6 +169,8 @@ export const formatterGuides = [
       "json formatter chrome",
       "format json in chrome without extension",
       "pretty print json response chrome devtools",
+      "chrome devtools copy json response",
+      "chrome デベロッパーツール json レスポンス 整形",
     ],
     related: [
       "json-formatter-chrome-extension",
@@ -188,7 +192,7 @@ export const formatterGuides = [
         "Copy just the response body",
         "On the request row, choose Copy → Copy response. Check the Response tab first if you see several similar requests. The request payload shows what you sent, while the response body contains the server’s answer. Remove personal data from any example you plan to share. Here is what the JSON formatter reveals in this one.",
         "Repeat the search on page one",
-        "The interface requested page four of a three-page result set. This can happen when a filter narrows a search while the page selector keeps its old position. Reset the page selector, repeat the request and check whether the list fills. If the Response tab shows a sign-in page beginning with `<html`, inspect the request status and session before looking for a JSON syntax problem.",
+        "The interface requested page four of a three-page result set. This can happen when a filter narrows a search while the page selector keeps its old position. Reset the page selector, repeat the request and check whether the list fills. If the Response tab shows a sign-in page beginning with `<html`, inspect the request status and session before looking for a JSON syntax problem. If Fetch/XHR shows nothing, confirm recording is active and repeat the request with Network open. Switch to All if the browser loaded JSON as a document. The original response text remains available in Response when Preview does not expand it.",
       ),
       article(
         "Chrome 不装扩展也能格式化 JSON 接口响应",
@@ -197,7 +201,7 @@ export const formatterGuides = [
         "只复制服务器返回的正文",
         "有多个相似请求时，先在 Response 中核对内容。右键请求行，选 Copy → Copy response。Payload 里是你发出去的参数，返回结果在 Response 里。要给同事发示例，先删掉个人信息。把上面的数据格式化，关键线索就有三条。",
         "把页码切回第一页再搜一次",
-        "筛选后只有三页，界面还在请求第四页。常见原因是用户在第四页缩小了搜索范围，列表没有重置页码。切回第一页，重新请求，观察结果是否恢复。如果 Response 里显示的是以 `<html` 开头的登录页，先检查请求状态和登录会话。",
+        "筛选后只有三页，界面还在请求第四页。常见原因是用户在第四页缩小了搜索范围，列表没有重置页码。切回第一页，重新请求，观察结果是否恢复。如果 Response 里显示的是以 `<html` 开头的登录页，先检查请求状态和登录会话。 Fetch/XHR 没有记录时，检查 Network 是否正在录制，再触发一次请求。直接打开的 JSON 可能归到文档请求，切回 All 查看。Preview 无法展开时，可在 Response 检查原始文本。",
       ),
       article(
         "Chrome の開発者ツールで拡張機能なしで JSON を整形する",
@@ -206,7 +210,7 @@ export const formatterGuides = [
         "応答本文だけをコピーする",
         "似たリクエストが複数あれば Response で中身を確認し、行を右クリックして Copy → Copy response を選択します。Payload は送信した条件で、結果は Response にあります。共有する際は個人情報を取り除きます。例を整形すると次の 3 点が分かります。",
         "先頭ページに戻して検索する",
-        "結果は全 3 ページなのに 4 ページ目を要求しています。4 ページ目で検索条件を絞ったときに、ページ番号が更新されないと起こります。先頭に戻して再検索し、一覧が表示されるか確認します。Response が `<html` で始まるログイン画面なら、先にステータスとログイン状態を調べましょう。",
+        "結果は全 3 ページなのに 4 ページ目を要求しています。4 ページ目で検索条件を絞ったときに、ページ番号が更新されないと起こります。先頭に戻して再検索し、一覧が表示されるか確認します。Response が `<html` で始まるログイン画面なら、先にステータスとログイン状態を調べましょう。 Fetch/XHR に項目が出ないときは、Network の記録が有効な状態で操作を繰り返します。JSON ファイルを直接開いた場合は、All に切り替えてドキュメントの要求を探します。Preview が展開できないときも Response で元の応答を確認できます。",
       ),
     ],
   },

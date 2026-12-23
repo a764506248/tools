@@ -1,3 +1,4 @@
+import { developerGuides } from "./developer-guides.js";
 import { jwtGuides } from "./jwt-guides.js";
 import { jwtSample } from "./jwt-samples.js";
 export function jwtArticle(item, esc, icon) {
@@ -24,7 +25,7 @@ export function jwtArticle(item, esc, icon) {
     <a class="next-tool" href="/tools/jwt-verifier/">Signature & claims verifier ${icon("ArrowRight", 16)}</a>
     <section><h2>Related JWT guides</h2>${a.related
       .map((id) => {
-        const g = jwtGuides.find((g) => g.slug === id);
+        const g = [...jwtGuides, ...developerGuides].find((g) => g.slug === id);
         return `<a class="next-tool" href="/guides/${id}/">${esc(g.title)}</a>`;
       })
       .join("")}</section></div></aside></div>`;

@@ -26,7 +26,7 @@ export function setup(el, t) {
       });
       output.value = generateTokens(options);
       const length = output.value.split("\n")[0].length;
-      info.textContent = `${options.bytes} ${t("random bytes per token", "随机字节／个", "ランダムバイト／個")} · ${length} ${t("characters per token", "字符／个", "文字／個")} · ${options.count} ${options.count === 1 ? t("token", "个令牌", "トークン") : t("tokens", "个令牌", "トークン")}`;
+      info.textContent = `${options.bytes} ${t("random bytes", "随机字节", "ランダムバイト")} · ${options.bytes * 8} ${t("bits of input randomness", "位输入随机量", "ビットの入力乱数")} · ${length} ${t("characters per token", "字符／个", "文字／個")} · ${options.count} ${options.count === 1 ? t("token", "个令牌", "トークン") : t("tokens", "个令牌", "トークン")}`;
       status.textContent = t(
         "Generated. Each click draws fresh random bytes.",
         "已生成。每次点击都会重新获取随机字节。",

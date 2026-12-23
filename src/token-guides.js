@@ -30,7 +30,7 @@ export const tokenGuides = [
     [
       "hex vs base64url token",
       "base64 vs base64url secret",
-      "random hex token generator",
+      "hex token vs base64 token",
     ],
     ["random-token-bytes-vs-characters", "url-safe-token-javascript"],
     { format: "base64" },
@@ -41,7 +41,7 @@ export const tokenGuides = [
     "Use Web Crypto to generate a Base64URL token in the browser. Verify its alphabet, decoded byte length and behavior inside URLSearchParams.",
     [
       "generate random token javascript",
-      "url safe token generator",
+      "generate base64url token in browser javascript",
       "crypto getrandomvalues token",
     ],
     ["hex-base64-base64url-tokens", "nodejs-random-token"],
@@ -72,7 +72,7 @@ export const tokenGuides = [
     "Generate Bulk Random Tokens and Export a Text File",
     "Generate one token per line, verify batch count and byte size, and export a text file. Separate local batches from application provisioning.",
     [
-      "bulk random token generator",
+      "export bulk tokens to txt",
       "generate multiple random tokens",
       "random token list generator",
     ],

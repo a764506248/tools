@@ -1,5 +1,27 @@
 export const mediaGuides = [
   {
+    slug: "hls-master-vs-media-playlist",
+    title: "HLS Master vs Media Playlist: Which M3U8 URL Should You Use?",
+    description: "Identify master and media M3U8 playlists, resolve relative variants and segments, and choose the right HLS address for a browser playback test.",
+    tool: "m3u8-player",
+    tools: ["video-to-m3u8", "url-parser"],
+    terms: ["hls master vs media playlist", "m3u8 master playlist vs media playlist", "which m3u8 url to use"],
+    related: ["m3u8-playback-errors", "mp4-to-hls", "hls-segment-duration-keyframes"],
+    family: "reference",
+    date: "2026-12-23",
+  },
+  {
+    slug: "short-url-qr-code-for-print",
+    title: "Test a Short URL and QR Code Before Printing",
+    description: "Download a QR PNG and check the encoded short URL, redirect destination and print scan before sending a menu, flyer or sign to production.",
+    tool: "url-shortener",
+    tools: ["qr-code-decoder", "redirect-checker"],
+    terms: ["test qr code before printing", "download short link qr code png", "check qr code redirect destination"],
+    related: ["qr-code-from-link", "extract-url-from-qr-code", "redirect-final-url"],
+    family: "reference",
+    date: "2026-12-23",
+  },
+  {
     slug: "video-to-m3u-playlist",
     title: "Create an M3U Playlist from MP4 Video URLs",
     description:

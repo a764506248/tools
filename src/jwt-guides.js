@@ -58,19 +58,21 @@ export const jwtGuides = [
   },
   {
     slug: "read-jwt-expiration",
-    updated: "2026-12-18",
+    updated: "2026-12-23",
     existing: true,
     title: "Check JWT Expiration and Convert exp to a UTC Date",
     description:
       "Convert JWT exp to a UTC date, compare seconds with milliseconds and inspect iat and nbf using a reproducible expired-token example.",
     terms: [
       "jwt exp to date",
+      "convert jwt exp to utc",
+      "jwt exp seconds or milliseconds",
       "jwt decoder expiration time",
       "check jwt expiration date",
       "jwt iat nbf exp explained",
     ],
     companion: "jwt-expiry-checker",
-    related: ["jwt-header-payload-claims", "jwt-decode-vs-verify"],
+    related: ["jwt-header-payload-claims", "jwt-decode-vs-verify", "jwt-clock-skew-nbf"],
     lead: "An API returns 401 and the payload contains an exp value with ten digits. Before changing the client, turn that number into a UTC date. The sample uses fixed timestamps so its result is reproducible. It was issued on 14 November 2023 and expires an hour later. Its expiration status should therefore be true when opened today.",
     sections: [
       section(
@@ -88,10 +90,9 @@ export const jwtGuides = [
       section("A remaining lifetime does not settle a 401", [
         "If the dates look right, compare the intended issuer and audience with your application configuration. A server can also reject a revoked session or a bad signature. Record the UTC comparison in the bug report, then inspect the server’s validation result. Do not change expiration checks merely to make a failing test token pass.",
       ]),
-      section("Replay a boundary instead of trusting a countdown", [
-        "I write down the exp value and the clock used by the verifier before deciding whether the token should be accepted. A browser countdown describes that browser’s calculation. A service can have another clock or an explicit tolerance, so I compare the server’s UTC timestamp at the failing request as well.",
-        "With a fixed signed test token, I move only the verifier’s now setting across exp and then across nbf. The first change tests expiration and the second tests the earliest acceptance time. A small explicitly configured tolerance changes the boundary; it does not refresh the token or correct an audience mismatch. This is why I keep time, key and recipient tests independent.",
-        "For a useful regression record I preserve a just-before and a just-after case, the selected tolerance and the exact error. I also test an absent or incorrectly typed claim according to the issuer contract. Iat is not a universal replacement for an expiration rule, and a date that looks plausible in local time should still be compared in UTC.",
+      section("Check a missing or malformed exp value", [
+        "A compact JWT can contain no exp claim, a quoted number or a number in the wrong unit. The decoder distinguishes a missing claim from an invalid NumericDate and preserves the original payload for inspection. If the value has 13 digits, compare it with the issuer’s documented contract before drawing a conclusion. NumericDate uses seconds.",
+        "For a server-side rejection near the boundary, use the clock-skew guide to reproduce exp and nbf with a fixed verifier clock. This page uses the browser clock to display and inspect the claims.",
       ]),
     ],
     sources: [

@@ -24,7 +24,7 @@ export const samples = {
   "color-converter": "#bbf554",
   "sha256-generator": "abc",
   "css-formatter-minifier": ".card{color:red;margin:4px 8px}",
-  "redirect-checker": "https://example.org/",
+  "redirect-checker": "https://binorytools.com/about",
   "m3u8-player": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
   "uuid-generator": "",
   "binary-translator": "Hello",
@@ -242,9 +242,12 @@ export function setup(el, t, $) {
         css ? t("Minify", "压缩", "圧縮") : t("Decode", "解码", "デコード"),
       ) +
       "</select>";
+  if (id === "redirect-checker")
+    options = '<label>' + t("Request method", "请求方式", "リクエスト方法") +
+      ' <select id="mode"><option value="head">HEAD</option><option value="get">GET</option></select></label>';
   if (id === "timestamp-converter")
     options =
-      '<select id="mode" aria-label="Unit">' +
+      '<select id="mode" aria-label="' + t("Input unit", "输入单位", "入力単位") + '">' +
       option("auto", t("Auto", "自动", "自動")) +
       option("seconds", t("Seconds", "秒", "秒")) +
       option("ms", t("Milliseconds", "毫秒", "ミリ秒")) +
@@ -395,6 +398,9 @@ export function setup(el, t, $) {
         "拖放、粘贴或选择文件",
         "ドロップ、貼り付け、またはファイルを選択",
       );
+  const streamHint = id === "m3u8-player"
+    ? '<p class="work-hint">' + t("Paste a direct HTTPS HLS playlist URL, or load the public sample.", "粘贴 HTTPS HLS 播放列表直链，或填入公开示例。", "HTTPS の HLS プレイリスト URL を入力するか、公開サンプルを使います。") + '</p>'
+    : "";
   const hlsFileHint = videoToHls
     ? `<p class="work-hint" id="hls-file-hint">${t(
         "Start with an MP4 with H.264 video and AAC audio. Packaging starts when you select a file.",
@@ -412,7 +418,7 @@ export function setup(el, t, $) {
   if (!el.hasChildNodes())
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
- ${hlsFileHint}${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
+ ${streamHint}${hlsFileHint}${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
  ${hasExtra ? '<div class="bar"><strong>' + extraLabel + '</strong></div><textarea id="extra" aria-label="' + extraLabel + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${id === "qr-code-decoder" ? '<div id="qr-links" class="work-hint" aria-live="polite"></div>' : ""}${hlsOutputHint}${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>
@@ -442,6 +448,13 @@ export function setup(el, t, $) {
   function clearResult() {
     if (dest) dest.value = "";
     $("#qr-links")?.replaceChildren();
+    const video = preview?.querySelector("video");
+    if (video) {
+      video.oncanplay = video.onplaying = video.onwaiting = video.onerror = null;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
     if (preview) preview.replaceChildren();
     if (blobURL) URL.revokeObjectURL(blobURL);
     blobURL = null;
@@ -487,7 +500,7 @@ export function setup(el, t, $) {
   async function sample() {
     reset();
     const current = revision;
-    src.value = src.defaultValue || sampleFor(id);
+    src.value = src.defaultValue || (id === "redirect-checker" ? location.origin + "/about" : sampleFor(id));
     if (hasExtra)
       extra.value =
         id === "json-diff"
@@ -621,13 +634,15 @@ export function setup(el, t, $) {
     const current = revision;
     job = new AbortController();
     el.setAttribute("aria-busy", "true");
+    let hasProgress = false;
     const waiting = setTimeout(() => {
-      if (current === revision) message(t("Working…", "处理中…", "処理中…"));
+      if (!hasProgress && current === revision) message(t("Working…", "处理中…", "処理中…"));
     }, 200);
     const s = src?.value || "",
       o = {
         signal: job.signal,
         onProgress: (value) => {
+          hasProgress = true;
           if (current === revision) message(value);
         },
         n: param?.value,
@@ -709,15 +724,33 @@ export function setup(el, t, $) {
           }
         }
         if (res.video) {
-          preview.append(res.video);
+          const { video } = res;
           player = res.player;
-          res.video.play().catch(() => {});
-          res.video.onerror = () =>
-            current === revision &&
-            message(
-              t("Cannot load stream", "无法播放该视频流", "再生できません") + (res.video.dataset.hlsError ? " · " + res.video.dataset.hlsError : ""),
-              true,
-            );
+          let failed = false;
+          const streamStatus = (value) => {
+            if (!failed && current === revision) message(value);
+          };
+          video.oncanplay = () => {
+            if (video.paused)
+              streamStatus(t("Ready. Press play in the video controls.", "已就绪，请点播放器内的播放按钮。", "再生できます。プレーヤーの再生ボタンを押してください。"));
+          };
+          video.onplaying = () => streamStatus(t("Playing", "播放中", "再生中"));
+          video.onwaiting = () => streamStatus(t("Buffering…", "正在缓冲…", "バッファリング中…"));
+          video.onerror = () => {
+            if (current !== revision) return;
+            failed = true;
+            const detail = video.dataset.hlsError || {
+              2: t("Network error", "网络错误", "ネットワークエラー"),
+              3: t("Media decoding error", "媒体解码错误", "メディアのデコードエラー"),
+              4: t("Check the playlist address and media format", "请核对播放列表地址和媒体格式", "プレイリストの URL とメディア形式を確認してください"),
+            }[video.error?.code];
+            message(t("Cannot load stream", "无法播放该视频流", "再生できません") + (detail ? " · " + detail : ""), true);
+          };
+          message(t("Loading playlist…", "正在加载播放列表…", "プレイリストを読み込み中…"));
+          preview.append(video);
+          res.start();
+          video.play().catch(() => {});
+          return;
         }
       } else {
         const value = await convert(id, s, o, t);

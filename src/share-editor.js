@@ -33,7 +33,7 @@ export function shareEditor(id, t, icon) {
     <div class="result-body"><strong>${icon("Check", 18)} ${image ? t("Image link ready", "图片直链已生成", "画像リンクを作成しました") : t("Short link ready", "短链接已生成", "短縮 URL を作成しました")}</strong>
     <a id="published-url" target="_blank" rel="noopener noreferrer nofollow ugc"></a>
     <div class="row"><button id="copy-url">${icon("Copy", 16)}${t("Copy link", "复制链接", "リンクをコピー")}</button>
-    ${image ? `<button id="copy-md">${icon("Code", 16)} Markdown</button>` : ""}
+    ${image ? `<button id="copy-md">${icon("Code", 16)} Markdown</button>` : `<button id="download-qr" disabled>${t("Download QR PNG", "下载二维码 PNG", "QR を PNG で保存")}</button>`}
     <button id="remove-share">${t("Delete", "删除", "削除")}</button></div></div>
     ${image ? "" : `<canvas id="share-qr" aria-label="${t("Short link QR code", "短链接二维码", "短縮 URL の QR コード")}"></canvas>`}
    </div>

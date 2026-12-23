@@ -15,9 +15,9 @@ export const targets = {
       "Bytes per token: 32\nEncoding: Base64URL\nQuantity: 10\nExpected: 10 lines, each 43 characters",
       "Generate the batch, check the line count, and download tokens.txt. The export ends with a newline. Keep account provisioning in the receiving application.",
     ],
-    title: "Token Generator Online – Hex, Base64URL & Bulk Tokens",
+    title: "Random Token Generator – Hex, Base64 & Base64URL",
     description: "Generate random tokens locally with Web Crypto. Choose bytes, Hex, Base64 or Base64URL, create up to 100 tokens, then copy or download a text file.",
-    terms: ["token generator", "token generator online", "token creator online", "free token generator online", "random token generator"],
+    terms: ["token generator", "token generator online", "token creator online", "free token generator online", "random token generator", "random hex token generator", "base64url token generator", "url safe token generator", "bulk random token generator"],
     related: ["base64url", "password-generator", "hmac-generator"],
   },
   [urlId]: {
@@ -189,10 +189,10 @@ export const targets = {
     related: ["word-counter", "regex-tester", "url-parser", urlId],
   },
   "redirect-checker": {
-    title: "Redirect Checker – Find the Final URL and HTTP Status",
+    title: "Redirect Checker – Final URL and HTTP Status",
     description:
-      "Check the final URL of a public link with a browser HEAD request. See the response status and understand cross-origin and redirect chain limits.",
-    terms: ["redirect checker", "check url redirect destination"],
+      "Check the final URL and HTTP status with HEAD or GET from your browser. Learn how to inspect 301 and 302 hops in DevTools.",
+    terms: ["redirect checker", "check url redirect destination", "check final redirect url", "url redirect status checker"],
     example: [
       "How can I test a redirect?",
       "/tools → /tools/",
@@ -205,7 +205,7 @@ export const targets = {
     title: "M3U8 Player Online – Play an HLS Stream in Your Browser",
     description:
       "Play a public M3U8 link in your browser, check HLS playback and learn how to diagnose unavailable segments and cross-origin errors.",
-    terms: ["m3u8 player", "hls player online", "m3u8 play online", "play m3u8 link online"],
+    terms: ["m3u8 player", "hls player online", "m3u8 play online", "play m3u8 link online", "hls stream tester", "test m3u8 url", "live hls player online"],
     related: ["video-to-m3u8", "redirect-checker", "url-parser"],
   },
 };
@@ -365,7 +365,26 @@ export function guideDetail(slug) {
  <pre>https://example.org/search?q=A%2BB%20%26%20C&amp;lang=en</pre>
  <p>Paste the address into the <a href="/tools/url-parser/">URL parser</a>. You should see two query entries. The ampersand inside the product name was escaped as <code>%26</code>. The one before lang separates the entries.</p>
  <h2>What if a plus sign turns into a space?</h2>
- <p>Try replacing <code>%2B</code> with a literal plus in the same address. The query parser follows form rules, so the name now starts with A, a space and B. Restore the encoded plus to keep it intact. If the sender builds a form, use the <a href="/tools/url-query-builder/">query builder</a> and enter the raw name only once. Encoding an already escaped value can turn each percent sign into <code>%25</code>.</p></section>`;
+ <p>Try replacing <code>%2B</code> with a literal plus in the same address. The query parser follows form rules, so the name now starts with A, a space and B. Restore the encoded plus to keep it intact. If the sender builds a form, use the <a href="/tools/url-query-builder/">query builder</a> and enter the raw name only once. Encoding an already escaped value can turn each percent sign into <code>%25</code>.</p>
+ <h2>Diagnose %2520 and double URL encoding</h2>
+ <p>Compare <code>tea%20milk</code> with <code>tea%2520milk</code>. Parse the query once. The first becomes <code>tea milk</code> and the second becomes the literal text <code>tea%20milk</code>. Check what your application intends the recipient to receive before changing the encoding step. For a normal query value, pass the raw string to <code>URLSearchParams.set()</code> and let the API encode it when serializing. For a nested URL, pass the complete inner URL as the outer parameter value and parse each layer once. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams">MDN URLSearchParams</a>.</p></section>`;
+    case "redirect-final-url":
+      return `<section class="notes">
+        <h2>Choose HEAD for a quick check or GET for navigation behavior</h2>
+        <p>Start with HEAD. If the host returns 405 or handles HEAD differently, choose GET and retry a URL you have permission to check. The result names the request method, the final URL and its HTTP status. The browser follows redirects and applies CORS rules. When the browser blocks a response, the checker cannot establish the destination or status.</p>
+        <h2>Inspect the 301 or 302 hops in DevTools</h2>
+        <p>Open Network in a separate browser tab, enable Preserve log, then visit the original address. Select each document request and read Status Code and the response Location header in Headers. Compare each Location with the next request. A final 200 only describes the final response. The earlier requests tell you whether the first hop used 301, 302, or another redirect status.</p>
+        <p>When testing a page you manage, compare HTTP, HTTPS and a path without its trailing slash. Record the first failing status and check whether a source link can point directly to the canonical destination. See <a href="https://developer.chrome.com/docs/devtools/network/reference">Chrome Network documentation</a>.</p>
+      </section>`;
+    case "unix-seconds-milliseconds":
+      return `<section class="notes">
+        <h2>Check the detected Unix timestamp unit</h2>
+        <p>The <a href="/tools/timestamp-converter/">Timestamp Converter</a> displays its interpretation as <code>inputUnit</code>. Auto treats absolute values below 100,000,000,000 as seconds and larger values as milliseconds. For older dates or unusually large seconds values, choose the unit specified by your source. For example, <code>86400000</code> milliseconds corresponds to 1970-01-02T00:00:00Z, while Auto interprets it as seconds.</p>
+        <h2>Convert epoch milliseconds to an ISO date in JavaScript</h2>
+        <pre><code>new Date(1700000000123).toISOString()
+new Date(1700000000 * 1000).toISOString()</code></pre>
+        <p>The first expression preserves the .123 second in the event log. The second turns seconds into milliseconds before constructing the Date. Negative values refer to times before the epoch. For JWT <code>exp</code>, use seconds and compare the result with the <a href="/guides/read-jwt-expiration/">JWT expiration guide</a>. See the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date">JavaScript Date reference</a>.</p>
+      </section>`;
     default:
       return "";
   }

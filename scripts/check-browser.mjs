@@ -66,6 +66,11 @@ async function checkPublishing(id) {
       await readCode(await p.locator("#share-qr").screenshot()),
       publicUrl,
     );
+    const download = p.waitForEvent("download");
+    await p.click("#download-qr");
+    const png = await download;
+    assert.match(png.suggestedFilename(), /^short-link-[\w-]+\.png$/);
+    assert.equal(await readCode(fs.readFileSync(await png.path())), publicUrl);
   }
   await p.reload();
   await p.click("#history summary");

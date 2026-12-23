@@ -1408,14 +1408,16 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     case "base64url":
       return base64(s, decode, id === "base64url");
     case "timestamp-converter": {
-      if (!s.trim() || !Number.isFinite(+s)) throw Error("Unix");
-      const ms =
-        +s *
-        (o.mode === "seconds" || (o.mode === "auto" && Math.abs(+s) < 1e11)
-          ? 1000
-          : 1);
-      const date = new Date(ms);
+      const value = s.trim();
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))
+        throw Error(t("Enter a decimal Unix timestamp", "请输入十进制 Unix 时间戳", "10 進数の Unix 時刻を入力してください"));
+      const secondsInput = o.mode === "seconds" || (o.mode === "auto" && Math.abs(Number(value)) < 1e11);
+      const date = new Date(Number(value) * (secondsInput ? 1000 : 1));
+      const ms = date.getTime();
+      if (!Number.isFinite(ms))
+        throw Error(t("Timestamp is outside the supported date range", "时间戳超出支持的日期范围", "対応する日付の範囲外です"));
       return pretty({
+        inputUnit: secondsInput ? "seconds" : "milliseconds",
         UTC: date.toISOString(),
         local: date.toLocaleString(),
         seconds: ms / 1000,
@@ -1581,21 +1583,23 @@ export async function convert(id, s, o = {}, t = (en) => en) {
             .join("\n");
     }
     case "redirect-checker": {
-      const u = new URL(s);
-      if (!["https:", "http:"].includes(u.protocol)) throw Error("HTTP(S)");
-      const response = await fetch(u, {
-        method: "HEAD",
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        signal: o.signal
-          ? AbortSignal.any([o.signal, AbortSignal.timeout(10000)])
-          : AbortSignal.timeout(10000),
-      });
-      return pretty({
-        redirected: response.redirected,
-        finalURL: response.url,
-        status: response.status,
-      });
+      const url = new URL(s.trim());
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password)
+        throw Error(t("Use an HTTP(S) URL without credentials", "请输入不含账号密码的 HTTP(S) 网址", "認証情報のない HTTP(S) URL を入力してください"));
+      const method = o.mode === "get" ? "GET" : "HEAD";
+      const timeout = AbortSignal.timeout(10000);
+      const signal = o.signal ? AbortSignal.any([o.signal, timeout]) : timeout;
+      let response;
+      try {
+        response = await fetch(url, { method, credentials: "omit", referrerPolicy: "no-referrer", signal });
+      } catch (error) {
+        if (o.signal?.aborted) throw error;
+        throw Error(timeout.aborted
+          ? t("Request timed out after 10 seconds", "请求超过 10 秒", "10 秒でタイムアウトしました")
+          : t("The browser could not read the response. Check the address, HTTPS and cross-origin access.", "浏览器无法读取响应，请检查网址、HTTPS 和跨域权限。", "応答を読み取れません。URL、HTTPS、クロスオリジン設定を確認してください。"));
+      }
+      if (response.body) await response.body.cancel().catch(() => {});
+      return pretty({ method, redirected: response.redirected, finalURL: response.url, status: response.status });
     }
     case "binary-translator": {
       const clean = s.replace(/\s+/g, "");

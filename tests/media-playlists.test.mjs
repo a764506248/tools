@@ -88,7 +88,7 @@ test("long-tail content keeps existing guide URLs and gives new articles distinc
     csv.includes('"video to m3u converter",/tools/m3u-playlist-generator/'),
   );
   assert.ok(csv.includes('"m3u8 play online",/tools/m3u8-player/'));
-  assert.equal(new Set(mediaGuides.map((guide) => guide.slug)).size, 3);
+  assert.equal(new Set(mediaGuides.map((guide) => guide.slug)).size, mediaGuides.length);
   assert.deepEqual(Object.keys(mediaGuideDetails).sort(), [
     "extract-url-from-qr-code",
     "m3u8-playback-errors",

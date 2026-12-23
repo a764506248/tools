@@ -130,12 +130,16 @@ export function setup(el, t, $) {
     if (!image) {
       const canvas = $("#share-qr");
       canvas.hidden = true;
+      const download = $("#download-qr");
+      download.disabled = true;
       try {
         const qr = (await import("qrcode")).default;
         if (current !== entry) return;
         await qr.toCanvas(canvas, entry.url, { width: 384, margin: 4 });
+        if (current !== entry) return;
         canvas.removeAttribute("style");
         canvas.hidden = false;
+        download.disabled = false;
       } catch {}
     }
   }
@@ -152,6 +156,18 @@ export function setup(el, t, $) {
   }
   $("#copy-url").onclick = () => copy(current.url);
   if (image) $("#copy-md").onclick = () => copy("![](" + current.url + ")");
+  else $("#download-qr").onclick = () => {
+    const entry = current;
+    $("#share-qr").toBlob((png) => {
+      if (current !== entry || !png) return;
+      const url = URL.createObjectURL(png);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "short-link-" + entry.code + ".png";
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+  };
   $("#remove-share").onclick = async () => {
     if (
       busy ||

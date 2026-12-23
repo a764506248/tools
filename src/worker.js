@@ -61,15 +61,27 @@ const pageUpdates = {
   "/": "2026-12-22",
   "/tools/": "2026-12-21",
   "/tools/json-to-zod/": "2026-12-21",
-  "/tools/m3u8-player/": "2026-12-22",
+  "/tools/m3u8-player/": "2026-12-23",
   "/tools/qr-code-decoder/": "2026-12-22",
   "/tools/jwt-decoder/": "2026-12-22",
-  "/guides/mp4-to-hls/": "2026-12-22",
+  "/guides/mp4-to-hls/": "2026-12-23",
   "/guides/m3u8-playback-errors/": "2026-12-22",
   "/guides/extract-url-from-qr-code/": "2026-12-22",
   "/tools/decimal-to-hex/": "2026-12-22",
-  "/tools/video-to-m3u8/": "2026-12-22",
-  "/guides/unix-seconds-milliseconds/": "2026-12-22",
+  "/tools/video-to-m3u8/": "2026-12-23",
+  "/updates/": "2026-12-23",
+  "/tools/token-generator/": "2026-12-23",
+  "/tools/url-shortener/": "2026-12-23",
+  "/tools/redirect-checker/": "2026-12-23",
+  "/tools/timestamp-converter/": "2026-12-23",
+  "/guides/url-encode-special-characters/": "2026-12-23",
+  "/guides/json-formatter-vscode/": "2026-12-23",
+  "/guides/json-formatter-chrome-devtools/": "2026-12-23",
+  "/guides/read-jwt-expiration/": "2026-12-23",
+  "/guides/redirect-final-url/": "2026-12-23",
+  "/guides/hls-master-vs-media-playlist/": "2026-12-23",
+  "/guides/short-url-qr-code-for-print/": "2026-12-23",
+  "/guides/unix-seconds-milliseconds/": "2026-12-23",
   "/guides/claude-alternatives-json-workflows/": "2026-12-21",
 };
 // Keep every file at the root so each sitemap can cover its localized URLs.
@@ -165,6 +177,11 @@ function render(origin, lang, path, rows) {
     `${brand} は JSON の整形、ツリー編集、JSONPath 検索、変換を提供します。`,
   );
   const descriptions = {
+    "/tools/url-shortener/": l(
+      "Shorten a public URL, copy the redirect link and download its QR code as a PNG. Manage recent links in the same browser.",
+      "缩短公开网址，复制短链并下载二维码 PNG，在同一浏览器管理最近生成的链接。",
+      "公開 URL を短縮し、リンクのコピーや QR の PNG 保存ができます。同じブラウザで履歴を管理できます。",
+    ),
     "/": l(
       `Format JSON, run JSONPath queries and validate data locally. Explore ${tools.length} tools for JSON to Zod, M3U8 playback, URL encoding and images.`,
       `在浏览器中格式化、校验和编辑 JSON，运行 JSONPath 查询。另有 ${tools.length} 款工具，涵盖 JSON 转 Zod、M3U8 播放、URL 编码和图片处理。`,
@@ -191,9 +208,9 @@ function render(origin, lang, path, rows) {
       "公開済みの JSON ビューアーと今後の開発予定を紹介します。",
     ),
     "/updates/": l(
-      "Explore the latest changes to URL encoding, JSON formatting and local file support.",
-      "查看 URL 编码方式和 JSON 格式化更新。",
-      "JSON 整形と URL 変換の更新情報です。",
+      "See recent BinoryTools releases for HLS playback, short-link QR downloads, redirects and JSON workflows.",
+      "查看 BinoryTools 的近期更新，包括 HLS 播放、短链二维码下载、跳转检查和 JSON 工具。",
+      "HLS 再生、短縮リンクの QR 保存、リダイレクト確認、JSON ツールの更新情報です。",
     ),
   };
   const desc =
@@ -229,8 +246,8 @@ function render(origin, lang, path, rows) {
       : lang === "en"
         ? target?.title ||
           {
-            "url-shortener": "URL Shortener – Create a Short Link and QR Code",
             "image-hosting": "Image Hosting – Upload Images for Direct Links",
+            "url-shortener": "URL Shortener with QR Code – Create a Short Link",
             "jwt-decoder":
               "JWT Reader – Decode Headers, Payloads and UTC Dates",
             "qr-code-decoder":
@@ -754,8 +771,21 @@ ${section(
       .slice(0, 4),
   ),
 )}`;
+  } else if (path === "/updates/") {
+    const release = (date, heading, details, ids) =>
+      `<section class="notes"><h2>${heading}</h2><time datetime="${date}">${date}</time><p>${details}</p>${guideList(ids.map(findTool).filter(Boolean))}</section>`;
+    body = `<div class="subpage"><h1>${title}</h1>
+      ${release("2026-12-23",
+        l("Playback, short links and diagnostics", "播放器、短链接与排查工具", "再生・短縮リンク・診断"),
+        l("See when HLS playback starts or buffers, download short-link QR codes as PNG, choose HEAD or GET for redirects and check which Unix time unit was used.", "查看 HLS 加载与缓冲状态，下载短链接二维码 PNG，使用 HEAD 或 GET 检查跳转，并查看时间戳采用的单位。", "HLS の読み込み・バッファリング状態、短縮リンクの QR の PNG 保存、HEAD と GET の切り替え、Unix 時刻の入力単位を確認できます。"),
+        ["m3u8-player", "url-shortener", "redirect-checker", "timestamp-converter"])}
+      ${release("2026-12-22",
+        l("Video playlists and QR decoding", "视频播放列表和二维码识别", "動画プレイリストと QR 読み取り"),
+        l("Build an M3U playlist from video URLs, package an MP4 with a selectable HLS segment target and review links extracted from QR screenshots.", "用视频链接生成 M3U，按目标时长将 MP4 打包为 HLS 分片，并核对从二维码截图读出的链接。", "動画 URL から M3U を作成し、目標時間を選んで MP4 を HLS に分割し、QR 画像から抽出したリンクを確認できます。"),
+        ["m3u-playlist-generator", "video-to-m3u8", "qr-code-decoder"])}
+    </div>`;
   } else {
-    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : path === "/updates/" ? `<p>2026-12-15 · ${tools.length} ${nav["/tools/"]}, ${guides.length} ${nav["/guides/"]} · English / 简体中文 / 日本語</p>${section(nav["/tools/"], grid(tools.filter((r) => [...services, urlId, jsonId, "json-viewer"].includes(r.slug))))}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
+    body = `<div class="subpage"><h1>${title}</h1>${path === "/guides/" ? directory() : path === "/about/" ? `<p>${siteIntro}</p><h2>${l("Privacy", "隐私说明", "プライバシー")}</h2><p>${privacy}</p>${lang === "en" ? '<h2>How we check the tools</h2><p>Examples use synthetic inputs. Automated tests check round trips, invalid syntax and sample outputs. The <a href="https://github.com/a764506248/tools">source and tests</a> are public. To report a problem, share a minimal example in the <a href="https://github.com/a764506248/tools/issues">issue tracker</a>. Remove credentials and personal details first.</p>' : ""}` : `<a href="${root}/">← ${brand}</a>`}</div>`;
   }
   const trail = item
     ? {
