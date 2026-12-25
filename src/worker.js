@@ -70,9 +70,9 @@ const pageUpdates = {
   "/guides/extract-url-from-qr-code/": "2026-12-22",
   "/tools/decimal-to-hex/": "2026-12-22",
   "/tools/video-to-m3u8/": "2026-12-23",
-  "/tools/diff-checker/": "2026-12-23",
+  "/tools/diff-checker/": "2026-12-25",
   "/tools/json-diff/": "2026-12-23",
-  "/tools/discord-timestamp/": "2026-12-23",
+  "/tools/discord-timestamp/": "2026-12-25",
   "/tools/regex-tester/": "2026-12-23",
   "/tools/favicon-generator/": "2026-12-23",
   "/tools/chmod-calculator/": "2026-12-23",
@@ -273,7 +273,7 @@ function render(origin, lang, path, rows, adsense) {
               "QR Code Generator – Live Preview & PNG Download",
             "url-parser": "URL Parser – Inspect Query Parameters and Fragments",
             "diff-checker": "Diff Checker – Compare Text and Code Online",
-            "discord-timestamp": "Discord Timestamp Generator – Date, Time Zone and Countdown",
+            "discord-timestamp": "Discord Timestamp – Time Zone & Countdown Generator",
             "favicon-generator": "Favicon Generator – PNG, ICO and HTML Tags",
             "chmod-calculator": "Chmod Calculator – Convert Octal and rwx Permissions",
             "regex-tester":
@@ -735,11 +735,16 @@ ${upcoming}
     const crossTool = {
       "timestamp-converter": "discord-timestamp",
       "discord-timestamp": "timestamp-converter",
-      "diff-checker": "json-diff",
       "json-diff": "diff-checker",
     }[item.slug];
     const crossToolLink = crossTool && findTool(crossTool);
     const quickLink = crossToolLink ? `<p class="work-hint"><a href="${root + crossToolLink.path}">${esc(crossToolLink.title)}</a></p>` : "";
+    const diffFollowups = item.slug === "diff-checker"
+      ? `<section id="diff-related" aria-labelledby="diff-related-title">
+        <h2 id="diff-related-title">${l("Related tools", "相关工具", "関連ツール")}</h2>
+        ${guideList(["json-diff", "json-formatter", "jsonl-converter", "duplicate-line-remover"].map(findTool).filter(Boolean))}
+      </section>`
+      : "";
     const extra =
       lang !== "en"
         ? ""
@@ -763,8 +768,8 @@ ${upcoming}
             : "");
     body = `${crumb("/tools/")}<div class="tool-title">${tile(item)}<h1>${esc(title)}</h1>${star(item)}</div><p class="lead">${esc(desc)}</p>
 ${desk ? homeEditor(l, icon, item.slug) : `<div id="work" data-tool="${item.slug}">${sharing ? shareEditor(item.slug, l, icon) : featuredEditor(item.slug, l, icon, root)}</div><p class="note">${icon(sharing ? "Globe" : "Lock", 15)}${sharing ? shareNote : ["m3u8-player", "redirect-checker"].includes(item.slug) ? network : l("Runs locally. Your input stays in this tab.", "在浏览器本地运行，输入内容仅在本标签页中处理。", "入力内容はこのタブ内で処理されます。")}</p>`}
-${quickLink}
-${handbook({ entry, item, l, icon, esc, next, root, extra: extra + priorityNotes(item.slug, l, esc, root), links: guideList(related) })}
+${quickLink}${diffFollowups}
+${handbook({ entry, item, l, icon, esc, next, root, extra: extra + priorityNotes(item.slug, l, esc, root), links: diffFollowups ? "" : guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
   } else if (developerEnglish) {
     body = crumb("/guides/") + developerArticle(item, rows, esc, icon);

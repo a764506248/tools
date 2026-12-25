@@ -5,7 +5,7 @@ export const developerTools = [
     id: "discord-timestamp",
     category: "frontend",
     icon: "Clock",
-    titles: ["Discord Timestamp Generator", "Discord 时间戳生成器", "Discord タイムスタンプ生成"],
+    titles: ["Discord Timestamp", "Discord 时间戳生成器", "Discord タイムスタンプ生成"],
     descriptions: [
       "Generate Discord timestamp codes from a date and time zone. Preview and copy all nine formats, including relative countdowns.",
       "选择日期和时区，预览并复制 Discord 的 9 种时间格式，包括相对倒计时。",

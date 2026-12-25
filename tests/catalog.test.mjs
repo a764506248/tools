@@ -321,7 +321,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const faq = [
         ...manual.matchAll(/class="answer"><h3>(.+?)<\/h3><p>(.+?)<\/p>/g),
       ];
-      assert.equal(faq.length, 2, url);
+      assert.equal(faq.length, url.endsWith("/tools/diff-checker/") ? 5 : 2, url);
       for (const [, q] of faq) questions.add(q);
       assert.ok(
         manual.includes('class="next-tool" href="' + prefix + "/tools/"),
@@ -371,7 +371,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     }
   }
   assert.equal(intros.size, 357 + developerTools.length * 3);
-  assert.equal(questions.size, 714 + developerTools.length * 6);
+  assert.equal(questions.size, 723 + developerTools.length * 6);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);

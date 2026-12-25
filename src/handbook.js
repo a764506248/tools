@@ -16,19 +16,19 @@ export function readHandbook(text, tools) {
       throw Error("Invalid example or related tool: " + header);
     const localized = translations.map((row) => {
       const fields = row.split("|");
-      if (fields.length !== 8 || fields.some((s) => !s.trim()))
+      if (fields.length < 8 || fields.length % 2 !== 0 || fields.some((s) => !s.trim()))
         throw Error(
           "Check handbook fields for " + id + " (" + fields.length + ")",
         );
-      const [intro, a, b, c, q1, r1, q2, r2] = fields;
+      const [intro, a, b, c, ...answers] = fields;
+      const faq = [];
+      for (let i = 0; i < answers.length; i += 2)
+        faq.push([answers[i], answers[i + 1]]);
       return {
         intro,
         steps: [a, b, c],
         example: example.join("|").replaceAll("↵", "\n"),
-        faq: [
-          [q1, r1],
-          [q2, r2],
-        ],
+        faq,
       };
     });
     book.set(id, { next, localized });
@@ -73,7 +73,7 @@ export function handbook({
       <a href="#work">${icon(item.icon, 17)}${esc(item.title)}</a>
       <a href="#how">${icon("BookOpen", 17)}${l("Instructions & example", "用法与示例", "使い方と例")}</a>
       <a href="#faq">${icon("MessageCircleQuestion", 17)}${qa}</a></section>
-      <section><h2>${related}</h2>${links}</section>
+      ${links ? `<section><h2>${related}</h2>${links}</section>` : ""}
     </div></aside>
   </div>`;
 }
