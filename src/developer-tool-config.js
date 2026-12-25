@@ -5,7 +5,11 @@ export const developerTools = [
     id: "discord-timestamp",
     category: "frontend",
     icon: "Clock",
-    titles: ["Discord Timestamp", "Discord 时间戳生成器", "Discord タイムスタンプ生成"],
+    titles: [
+      "Discord Timestamp",
+      "Discord 时间戳生成器",
+      "Discord タイムスタンプ生成",
+    ],
     descriptions: [
       "Generate Discord timestamp codes from a date and time zone. Preview and copy all nine formats, including relative countdowns.",
       "选择日期和时区，预览并复制 Discord 的 9 种时间格式，包括相对倒计时。",
@@ -177,6 +181,66 @@ export const developerTools = [
       "Repairs can infer missing structure. Review values and truncation before using the output; schema validation is a separate step.",
       "修复可能推断缺失结构。请检查字段值和截断位置，再进行 Schema 校验。",
       "欠落した構造を推測する場合があります。値を確認してからスキーマ検証を行ってください。",
+    ],
+  },
+  {
+    id: "claude-json-output-checker",
+    category: "json",
+    icon: "FileCheck",
+    titles: [
+      "Claude JSON Output Checker",
+      "Claude JSON 输出检查器",
+      "Claude JSON 出力チェッカー",
+    ],
+    descriptions: [
+      "Check Claude API stop reasons, incomplete JSON and JSON Schema errors locally. Diagnose schema_enforcement_failed before using a response.",
+      "本地检查 Claude API 停止原因、JSON 截断及 Schema 错误，排查 schema_enforcement_failed。",
+      "Claude API の停止理由、JSON の途切れとスキーマエラーをローカルで確認します。",
+    ],
+    sample: json({
+      type: "message",
+      role: "assistant",
+      stop_reason: "schema_enforcement_failed",
+      content: [{ type: "text", text: '{"invoice_id":"0007","amount":' }],
+    }),
+    modesLabel: ["Input format", "输入格式", "入力形式"],
+    modes: [
+      ["message", "Messages API response"],
+      ["json", "JSON value"],
+    ],
+    modeSamples: {
+      message: json({
+        type: "message",
+        role: "assistant",
+        stop_reason: "schema_enforcement_failed",
+        content: [{ type: "text", text: '{"invoice_id":"0007","amount":' }],
+      }),
+      json: '{"invoice_id":"0007","amount":"19.50","currency":"USD"}',
+    },
+    extra: json({
+      type: "object",
+      properties: {
+        invoice_id: { type: "string" },
+        amount: { type: "number" },
+        currency: { type: "string", enum: ["USD"] },
+      },
+      required: ["invoice_id", "amount", "currency"],
+      additionalProperties: false,
+    }),
+    extraLabel: [
+      "Your JSON Schema (optional)",
+      "你的 JSON Schema（选填）",
+      "JSON Schema（任意）",
+    ],
+    inputLabel: [
+      "Full Messages API response or extracted JSON",
+      "完整 Messages API 响应或提取的 JSON",
+      "Messages API 応答全体または JSON",
+    ],
+    hint: [
+      "Choose the input format and paste a saved response. Messages mode accepts a complete non-streaming assistant message and checks stop_reason before the last text block. JSON value mode checks extracted JSON. Paste the application schema to check fields and types. Processing stays in this tab. Review source values before use.",
+      "选择输入格式后粘贴已保存的响应。Messages 模式接受完整的非流式 assistant message，先检查 stop_reason，再检查最后一个 text 块。JSON 模式检查已提取的数据。填写业务 Schema 可检查字段和类型。内容在本标签页处理，使用前请核对源数据。",
+      "形式を選び、保存した応答を貼り付けます。Messages モードは非ストリームの assistant message と停止理由、最後の text を確認します。JSON モードは抽出済みデータ用です。スキーマで項目と型を検証し、元の値も確認してください。",
     ],
   },
   {

@@ -59,6 +59,9 @@ const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
 const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/", "/roadmap/"];
 const pageUpdates = {
+  "/tools/claude-json-output-checker/": "2026-12-25",
+  "/guides/claude-schema-enforcement-failed/": "2026-12-25",
+  "/tools/json-schema-validator/": "2026-12-25",
   "/": "2026-12-22",
   "/tools/": "2026-12-21",
   "/tools/json-to-zod/": "2026-12-21",

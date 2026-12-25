@@ -9,7 +9,7 @@ export function setup(el, t) {
       <button id="clear">${t("Clear", "清空", "クリア")}</button>
       <button class="primary" id="run">${t("Run", "运行", "実行")}</button>
     </div>
-    <div class="panes"><div><div class="bar"><label for="input"><strong>${t("Input", "输入", "入力")}</strong></label></div>
+    <div class="panes"><div><div class="bar"><label for="input"><strong>${label(config.inputLabel || ["Input", "输入", "入力"])}</strong></label></div>
     <textarea id="input" spellcheck="false" autocomplete="off"></textarea>
     ${config.extra !== undefined ? `<label for="extra">${label(config.extraLabel)}</label><textarea id="extra" spellcheck="false" autocomplete="off"></textarea>` : ""}</div>
     <div><div class="bar"><label for="output"><strong>${t("Result", "结果", "結果")}</strong></label><div class="row"><button id="copy" disabled>${t("Copy", "复制", "コピー")}</button><button id="download" disabled>${t("Download", "下载", "保存")}</button></div></div>

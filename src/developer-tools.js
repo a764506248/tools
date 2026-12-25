@@ -342,6 +342,108 @@ async function compileSchema(schema) {
   return { validate, draft };
 }
 
+async function inspectClaudeOutput(source, options) {
+  const schemaSource = (options.extra || "").trim();
+  const report = {
+    usable: false,
+    status: "unchecked",
+    stopReason: null,
+    jsonValid: null,
+    schemaValid: null,
+    schemaChecked: false,
+    errors: [],
+    nextSteps: [],
+    scope:
+      "Local checks of a pasted Messages API response or JSON value. Source facts and business rules require review. Schema formats are annotations. Remote references are not fetched.",
+  };
+  let text = source;
+  if ((options.mode || "message") === "message") {
+    const message = uniqueJSON(source);
+    if (
+      !object(message) ||
+      message.type !== "message" ||
+      message.role !== "assistant" ||
+      !Array.isArray(message.content)
+    )
+      throw Error(
+        "Paste a complete assistant Messages API response with type, role, content and stop_reason. For extracted JSON use JSON value mode.",
+      );
+    report.stopReason =
+      typeof message.stop_reason === "string" ? message.stop_reason : null;
+    if (report.stopReason !== "end_turn") {
+      const advice = {
+        schema_enforcement_failed:
+          "Discard this response. Review any server-tool side effects before a bounded retry. Check required values and schema compatibility if it repeats.",
+        max_tokens:
+          "The response reached an output limit. Review the token budget and source data before a bounded retry.",
+        refusal:
+          "Review the refusal and your request. Route it for review instead of automatically retrying the same request.",
+        tool_use:
+          "This turn requests tool handling. Validate each tool input against that tool's schema in your application. Check the final JSON response after the tool loop finishes.",
+        pause_turn:
+          "Resume the paused server-tool turn according to the API protocol before checking final JSON.",
+        stop_sequence:
+          "A stop sequence ended the response. Check whether the sequence cut off the JSON.",
+      };
+      report.status = report.stopReason || "missing-stop-reason";
+      report.nextSteps.push(
+        advice[report.stopReason] ||
+          "Inspect the complete response and handle this stop reason explicitly before consuming its content.",
+      );
+      return report;
+    }
+    const textBlocks = message.content.filter(
+      (block) => object(block) && block.type === "text",
+    );
+    const last = textBlocks.at(-1);
+    if (!last || typeof last.text !== "string" || !last.text.trim()) {
+      report.status = "missing-text";
+      report.nextSteps.push(
+        "No final text is available. Inspect the full response and request settings.",
+      );
+      return report;
+    }
+    text = last.text;
+  } else if (options.mode !== "json") {
+    throw Error("Choose Messages API response or JSON value mode");
+  }
+  let data;
+  try {
+    data = uniqueJSON(text);
+    report.jsonValid = true;
+  } catch (error) {
+    report.status = "invalid-json";
+    report.jsonValid = false;
+    report.errors.push({ message: error.message });
+    report.nextSteps.push(
+      "Inspect the original output for truncation, duplicate keys, unsafe numbers or Markdown fences. Obtain complete source values before accepting a repair.",
+    );
+    return report;
+  }
+  const compiled = schemaSource
+    ? await compileSchema(uniqueJSON(schemaSource))
+    : null;
+  if (!compiled) {
+    report.status = "schema-needed";
+    report.nextSteps.push(
+      "JSON parses successfully. Supply your application's JSON Schema to check required fields and types.",
+    );
+    return report;
+  }
+  report.schemaChecked = true;
+  report.schemaValid = compiled.validate(data);
+  report.errors = compiled.validate.errors || [];
+  report.usable = report.schemaValid;
+  report.status = report.schemaValid ? "checks-passed" : "schema-mismatch";
+  report.nextSteps.push(
+    report.usable
+      ? "Check extracted values against the source and your business rules before use."
+      : "Review the error paths and compare the source, prompt and schema. Preserve the original values while correcting the mismatch.",
+  );
+  if (report.usable) report.data = data;
+  return report;
+}
+
 export async function performDeveloperTool(id, source, options = {}) {
   if (
     encoder.encode(source).length > 5 * 1024 * 1024 ||
@@ -369,6 +471,8 @@ export async function performDeveloperTool(id, source, options = {}) {
     jsonTree(repaired);
     return repaired;
   }
+  if (id === "claude-json-output-checker")
+    return pretty(await inspectClaudeOutput(source, options));
   if (id === "json-schema-validator") {
     const data = uniqueJSON(source);
     const schema = uniqueJSON(options.extra || "{}");

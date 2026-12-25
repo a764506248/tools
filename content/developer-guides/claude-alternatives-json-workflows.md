@@ -65,3 +65,5 @@ Add inputs with an absent amount, a different currency and an ambiguous identifi
 Track observed response time, failures and actual usage for each run. Keep the raw response and the validated application record as separate fields in your experiment notes. This makes a retry, schema error or value correction visible when you review the comparison later.
 
 For fenced output or malformed syntax, follow the existing [JSON repair and schema validation guide](/guides/json-repair-vs-schema-validation/). For the wider event, read the [Declaude overview](https://declaude.binorytools.com/guides/declaude/). The [community discussion](https://declaude.binorytools.com/#comments) can hold a reproducible task and the observed result from your own comparison.
+
+For a saved Claude Messages API response, begin with its stop reason before comparing extracted records. The [Claude JSON Output Checker](/tools/claude-json-output-checker/#work) checks that boundary locally. Follow the [schema_enforcement_failed troubleshooting guide](/guides/claude-schema-enforcement-failed/) for a failed response, a truncated result and a syntactically valid record with the wrong field type.

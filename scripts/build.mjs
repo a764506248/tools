@@ -94,6 +94,8 @@ for (const tool of developerTools) {
     })),
   });
 }
+book.get("claude-json-output-checker").next = "json-schema-validator";
+book.get("json-schema-validator").next = "claude-json-output-checker";
 const discordBook = book.get("discord-timestamp");
 discordBook.next = "timestamp-converter";
 discordBook.localized.forEach((entry, i) => {
