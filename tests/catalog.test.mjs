@@ -4,6 +4,7 @@ import { jwtGuides } from "../src/jwt-guides.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { parse as parseYaml } from "yaml";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../src/worker.js";
 import { cleanJSON } from "../src/home-json.js";
@@ -321,7 +322,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const faq = [
         ...manual.matchAll(/class="answer"><h3>(.+?)<\/h3><p>(.+?)<\/p>/g),
       ];
-      assert.equal(faq.length, url.endsWith("/tools/diff-checker/") ? 5 : 2, url);
+      assert.equal(faq.length, { "diff-checker": 5, "yaml-validator": 3 }[url.split("/").at(-2)] ?? 2, url);
       for (const [, q] of faq) questions.add(q);
       assert.ok(
         manual.includes('class="next-tool" href="' + prefix + "/tools/"),
@@ -371,7 +372,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     }
   }
   assert.equal(intros.size, 357 + developerTools.length * 3);
-  assert.equal(questions.size, 723 + developerTools.length * 6);
+  assert.equal(questions.size, 726 + developerTools.length * 6);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
@@ -477,6 +478,19 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       { destination: path, volume, cpc_usd: cpc },
     );
   }
+  for (const [term, path] of [
+    ["http 503 errors", "/guides/http-503-service-unavailable/"],
+    ["uri vs url", "/guides/uri-vs-url/"],
+    ["yaml formatter", "/tools/yaml-validator/"],
+    ["title case converter", "/tools/case-converter/"],
+    ["token counter", "/tools/llm-token-counter/"],
+    ["yaml to json", "/tools/yaml-to-json/"],
+  ]) {
+    assert.deepEqual(
+      { ...metrics.get(term) },
+      { destination: path, volume: null, cpc_usd: null },
+    );
+  }
 });
 test("text converters accept samples", async () => {
   for (const row of readFileSync("src/tools.txt", "utf8").trim().split("\n")) {
@@ -503,6 +517,27 @@ test("text converters accept samples", async () => {
     });
     assert.equal(typeof result, "string", id);
   }
+});
+test("YAML formatting retains document data, comments and aliases", async () => {
+  const fixture = '# defaults\ndefaults: &base\n    active: true\n    text: |-\n      hello\n      world\njob: *base\nname: "true"\n';
+  const format = (source) => convert("yaml-validator", source, { mode: "format" });
+  const result = await format(fixture);
+  assert.match(result, /^# defaults\ndefaults: &base\n {2}active: true/m);
+  assert.match(result, /^job: \*base$/m);
+  assert.deepEqual(parseYaml(result), parseYaml(fixture));
+  assert.equal(await format(result), result);
+  await assert.rejects(format("name: 1\nname: 2"));
+  await assert.rejects(format("name: Ada\n---\nname: Lin"));
+  assert.match(await convert("yaml-validator", "name: Ada"), /^Valid YAML\n/);
+});
+test("English title case preserves punctuation and legacy identifier modes", async () => {
+  const heading = 'a guide to local tools: "getting started"\nwar and peace — a re-read';
+  assert.equal(
+    await convert("case-converter", heading, { mode: "heading" }),
+    'A Guide to Local Tools: "Getting Started"\nWar and Peace — A Re-Read',
+  );
+  assert.equal(await convert("case-converter", "userProfileName", { mode: "title" }), "User Profile Name");
+  assert.equal(await convert("case-converter", "userProfileName", { mode: "snake" }), "user_profile_name");
 });
 test("Unicode round trips, query strings, JWT dates and invalid content", async () => {
   const input = "上海 A+B & ☃";

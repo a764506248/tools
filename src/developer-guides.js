@@ -14,6 +14,28 @@ const guide = (slug, title, description, tool, terms, related, tools = []) => ({
 export const developerGuides = [
   ...mediaGuides,
   {
+    slug: "http-503-service-unavailable",
+    title: "HTTP 503 Service Unavailable: What It Means and How to Fix It",
+    description: "Find which layer returned HTTP 503, check Retry-After and upstream health, and verify recovery after maintenance or overload.",
+    tool: "http-status-codes",
+    tools: ["redirect-checker"],
+    terms: ["http 503 errors", "503 service unavailable", "how to fix 503 service unavailable", "503 retry-after"],
+    related: ["redirect-final-url"],
+    family: "reference",
+    date: "2026-12-25",
+  },
+  {
+    slug: "uri-vs-url",
+    title: "URI vs URL: What's the Difference? Examples for Developers",
+    description: "Compare web URLs, URNs and relative references. See when a field needs an absolute HTTP(S) URL and how to resolve a relative path.",
+    tool: "url-parser",
+    tools: ["url-query-builder"],
+    terms: ["uri vs url", "difference between uri and url", "uri vs url examples", "urn vs url"],
+    related: ["double-encoded-url", "url-encode-special-characters"],
+    family: "reference",
+    date: "2026-12-25",
+  },
+  {
     slug: "discord-event-timestamp-time-zones",
     title: "Schedule a Discord Event Across Time Zones with a Timestamp",
     description: "Post one Discord time code for readers in different time zones. Show an absolute date and a countdown, and resolve daylight-saving transitions.",

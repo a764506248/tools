@@ -52,7 +52,7 @@ export const samples = {
   "cidr-calculator": "192.168.1.0/25\n192.168.1.128/25",
   "xml-formatter": "<items><item id=\"1\"><name>Ada</name></item></items>",
   "sql-formatter": "select id, name from users where id = 1 order by name",
-  "yaml-validator": "name: Ada\nactive: true",
+  "yaml-validator": "# Service settings\nservice:\n    name: api\n    active: true",
   "html-formatter": "<div class=\"card\">   <h1>Hello</h1>   <p>World<span>!</span></p> </div>",
   "html-minifier": "<div class=\"card\">   <h1>Hello</h1>   <!-- note --> <p>World</p> </div>",
   "javascript-beautifier": "function add(a,b){return a+b}const x={a:1,b:[1,2,3]};",
@@ -270,17 +270,26 @@ export function setup(el, t, $) {
       '">' +
       [
         ["camel", "camelCase"],
+        ["heading", t("English Title Case", "英文标题大小写", "英語タイトルケース")],
         ["pascal", "PascalCase"],
         ["snake", "snake_case"],
         ["kebab", "kebab-case"],
         ["constant", "CONSTANT_CASE"],
-        ["title", "Title Case"],
+        ["title", t("Capitalize Every Word", "每个单词首字母大写", "各単語の先頭を大文字にする")],
         ["sentence", "Sentence case"],
         ["lower", "lowercase"],
         ["upper", "UPPERCASE"],
       ]
         .map(([k, label]) => option(k, label))
         .join("") +
+      "</select>";
+  if (id === "yaml-validator")
+    options =
+      '<select id="mode" aria-label="' +
+      t("YAML action", "YAML 操作", "YAML の操作") +
+      '">' +
+      option("format", t("Format YAML", "格式化 YAML", "YAML を整形")) +
+      option("validate", t("Validate and preview JSON", "校验并预览 JSON", "検証して JSON をプレビュー")) +
       "</select>";
   if (id === "sort-text")
     options =
@@ -519,7 +528,13 @@ ORD-456</textarea>
   async function sample() {
     reset();
     const current = revision;
-    src.value = src.defaultValue || (id === "redirect-checker" ? location.origin + "/about" : sampleFor(id));
+    const example =
+      id === "redirect-checker"
+        ? location.origin + "/about"
+        : id === "case-converter" && mode?.value === "heading"
+          ? "a guide to local tools: getting started"
+          : sampleFor(id);
+    src.value = src.defaultValue || example;
     if (hasExtra)
       extra.value =
         id === "json-diff"
@@ -661,7 +676,9 @@ ORD-456</textarea>
       a.href =
         blobURL ||
         URL.createObjectURL(new Blob([dest.value], { type: "text/plain" }));
-      a.download = filename;
+      a.download = id === "yaml-validator" && mode?.value === "format"
+        ? "formatted.yaml"
+        : filename;
       a.click();
       if (!blobURL) setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };

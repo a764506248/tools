@@ -220,6 +220,23 @@ function splitWords(line) {
     .split(/[\s_\-.]+/)
     .filter(Boolean);
 }
+const titleMinorWords = new Set("a an the and but for nor or so yet as at by in of on per to via".split(" "));
+function titleCaseHeading(line) {
+  const word = /\p{L}[\p{L}\p{M}\p{N}]*(?:['’]\p{L}[\p{L}\p{M}\p{N}]*)*/gu;
+  const matches = [...line.matchAll(word)];
+  let index = 0;
+  return line.replace(word, (text, offset) => {
+    const previous = matches[index - 1];
+    const gap = previous ? line.slice(previous.index + previous[0].length, offset) : "";
+    const capitalize =
+      index === 0 ||
+      index === matches.length - 1 ||
+      /[:!?—]\s*["“‘(]*$/u.test(gap) ||
+      !titleMinorWords.has(text.toLowerCase());
+    index++;
+    return capitalize ? WORD(text) : text.toLowerCase();
+  });
+}
 function convertCase(line, style) {
   const words = splitWords(line);
   const key = style || "camel";
@@ -233,6 +250,7 @@ function convertCase(line, style) {
   if (key === "constant")
     return words.map((w) => w.toUpperCase()).join("_");
   if (key === "title") return words.map(WORD).join(" ");
+  if (key === "heading") return titleCaseHeading(line);
   if (key === "sentence") {
     const s = words.join(" ").toLowerCase();
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -1677,6 +1695,12 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     }
     case "yaml-validator": {
       const YAML = await import("yaml");
+      if (o.mode === "format") {
+        const document = YAML.parseDocument(s, { schema: "core" });
+        const issue = document.errors[0] || document.warnings[0];
+        if (issue) throw issue;
+        return document.toString({ indent: 2 });
+      }
       const doc = YAML.parse(s, { schema: "core", maxAliasCount: 50 });
       return "Valid YAML\n" + pretty(doc);
     }
