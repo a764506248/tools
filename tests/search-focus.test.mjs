@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { XMLParser } from "fast-xml-parser";
+import { queryJSON } from "../src/json-query.js";
 import worker from "../src/worker.js";
 import { priorityTools } from "../src/topics.js";
 import { developerGuides } from "../src/developer-guides.js";
@@ -113,6 +114,28 @@ test("localized homepages and directories expose priority tools and current cata
   }
 });
 
+test("homepages demonstrate a working order query and leave formatting to a distinct landing page", async () => {
+  for (const [prefix, heading] of [
+    ["", "JSON Workspace"],
+    ["/zh", "JSON 工作台"],
+    ["/ja", "JSON ワークスペース"],
+  ]) {
+    const home = await (await request(prefix + "/")).text();
+    const formatter = await (await request(prefix + "/tools/json-formatter/")).text();
+    assert.ok(home.includes(`<h1>${heading}</h1>`));
+    assert.ok(!formatter.includes(heading));
+    const sample = home.match(/<textarea id="input"[^>]*>(.*?)<\/textarea>/s)[1];
+    const path = home.match(/id="json-path" value="([^"]+)"/)[1];
+    assert.ok(home.includes(`<code>${path}</code>`));
+    assert.deepEqual(JSON.parse(queryJSON(sample, path).text), ["tea"]);
+    const edited = JSON.parse(sample);
+    edited.items[1].qty = 3;
+    assert.deepEqual(JSON.parse(queryJSON(JSON.stringify(edited), path).text), ["tea", "coffee"]);
+    assert.ok(!formatter.includes(sample));
+    assert.ok(formatter.includes('id="json-path" value="$..name"'));
+  }
+});
+
 test("sitemap lastmod marks changed existing pages and preserves the public URL set", async () => {
   const parser = new XMLParser();
   let count = 0;
@@ -124,7 +147,7 @@ test("sitemap lastmod marks changed existing pages and preserves the public URL 
       const rows = parser.parse(xml).urlset.url;
       count += rows.length;
       const changed = {
-        pages: [["/", "2026-12-22"], ["/tools/", "2026-12-21"]],
+        pages: [["/", "2026-12-28"], ["/tools/", "2026-12-21"]],
         tools: [
           ...priorityTools.slice(0, 2).map((id) => [`/tools/${id}/`, id === "m3u8-player" ? "2026-12-23" : "2026-12-21"]),
           ["/tools/decimal-to-hex/", "2026-12-22"],

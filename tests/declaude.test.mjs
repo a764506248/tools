@@ -121,7 +121,7 @@ test("Declaude subdomain has independent SEO, server-rendered totals and isolate
     origin + "/",
   );
   const main = await (await call("/", {}, "https://binorytools.com")).text();
-  assert.ok(main.includes("<h1>JSON Formatter</h1>"));
+  assert.ok(main.includes("<h1>JSON Workspace</h1>"));
   const local = await (
     await call("/declaude/", {}, "http://localhost:8793")
   ).text();

@@ -209,10 +209,10 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       if (locale === "en") {
         assert.equal(
           title,
-          "JSON Formatter, Viewer &amp; JSONPath | binorytools",
+          "JSON Workspace – Edit &amp; Query API Responses | binorytools",
         );
-        assert.ok(html.includes("<h1>JSON Formatter</h1>"));
-        assert.ok(html.includes('name="keywords" content="JSON Formatter,'));
+        assert.ok(html.includes("<h1>JSON Workspace</h1>"));
+        assert.equal(app.name, "JSON Workspace");
         assert.ok(html.includes("run JSONPath queries"));
       }
       assert.doesNotMatch(html, /data-share=|id="quick-share"/);
@@ -224,6 +224,9 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         (id) => prefix + "/tools/" + id + "/",
       );
       assert.equal(hrefs.length, 36);
+      assert.equal(hrefs[2], prefix + "/tools/json-formatter/");
+      assert.ok(!html.includes('name="keywords"'));
+      assert.ok(html.includes('href="' + prefix + '/guides/m3u8-playback-errors/"'));
       for (const id of [
         "json-viewer",
         "url-encoder-decoder",

@@ -13,7 +13,12 @@ const defaultExample =
   '{"id":42,"name":"Ada Lovelace","skills":["Mathematics","Programming"],"active":true}';
 const maxBytes = 5 * 1024 * 1024;
 
-export function homeEditor(t, icon, id = "json-formatter") {
+export const orderQuery = "$.items[?@.qty > 1].sku";
+const orderExample =
+  '{"order":"A17","customer":{"name":"Ada"},"items":[{"sku":"tea","qty":2},{"sku":"coffee","qty":1}]}';
+
+export function homeEditor(t, icon, id) {
+  const homepage = id === undefined;
   const viewer = id === "json-viewer";
   const example = viewer
     ? `{
@@ -27,7 +32,10 @@ export function homeEditor(t, icon, id = "json-formatter") {
   ],
   "note": null
 }`
-    : defaultExample;
+    : homepage
+      ? orderExample
+      : defaultExample;
+  const query = homepage ? orderQuery : "$..name";
   const initial = viewer ? "tree" : "format";
   const modes = [
     ["format", "Braces", t("Format", "格式化", "整形")],
@@ -39,7 +47,7 @@ export function homeEditor(t, icon, id = "json-formatter") {
   const load = t("Load URL", "从网址导入", "URL 読込");
   const input = t("Input", "输入", "入力");
   const output = t("Output", "输出", "出力");
-  return `<div id="work" class="json-desk no-wrap" data-tool="${id}" data-mode-active="${initial}">
+  return `<div id="work" class="json-desk no-wrap" data-tool="${id ?? "json-formatter"}" data-mode-active="${initial}">
     <div class="desk-tools">
       <div class="desk-modes" role="group" aria-label="${t("Mode", "模式", "モード")}">
         ${modes.map(([id, symbol, label]) => `<button data-mode="${id}" aria-pressed="${id === initial}">${icon(symbol, 17)}${label}</button>`).join("")}
@@ -65,7 +73,7 @@ export function homeEditor(t, icon, id = "json-formatter") {
       <label><input type="checkbox" id="json-unicode">${t("Read Unicode", "显示 Unicode 字符", "Unicode 表示")}</label>
     </div>
     <div id="path-controls" hidden>
-      <label for="json-path">JSONPath</label><input id="json-path" value="$..name" spellcheck="false" aria-label="JSONPath" placeholder="$.items[?@.qty > 1]">
+      <label for="json-path">JSONPath</label><input id="json-path" value="${query}" spellcheck="false" aria-label="JSONPath" placeholder="$.items[?@.qty > 1]">
       <button id="path-run">${icon("Search", 15)}${t("Run query", "运行查询", "クエリを実行")}</button>
       <span>${t("Example", "示例", "例")} <button data-path="$..name">$..name</button> <button data-path="$.items[*]">$.items[*]</button></span>
       <p>${t("Filter numbers use JavaScript precision. Use strings for large identifiers.", "数值筛选使用 JavaScript 数值精度，大整数 ID 建议使用字符串。", "数値の比較は JavaScript の精度に従います。大きな ID には文字列を使用してください。")}</p>

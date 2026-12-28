@@ -25,7 +25,7 @@ function parseQueries(file) {
     "上位のクエリ",
   );
   const c = col("clicks", "点击次数", "点击量", "クリック数");
-  const i = col("impressions", "展示次数", "曝光次数", "表示回数");
+  const i = col("impressions", "展示", "展示次数", "曝光次数", "表示回数");
   const p = col("position", "average position", "排名", "平均排名", "掲載順位");
   if (errors.length) throw Error(errors[0].message);
   const numeric = (value) => Number(value?.trim().replaceAll(",", "") || NaN);

@@ -92,7 +92,7 @@ UPDATE shares SET disabled = 1 WHERE code = 'REPLACE_WITH_CONFIRMED_CODE';
 
 ### 搜索表现复盘
 
-首页优先展示 JSON Formatter。10 篇 JSON 格式化专题指南的正文、参考资料和关键词配置在 `src/formatter-guides.js`，可在编辑器打开的固定示例来自 `src/formatter-samples.js`。专题与工具页的目标词纳入 GSC 对照表。`json formatter`、`format json`、`json formater` 和 `jsonformatter` 共用格式化工具页，`json validator` 对应独立校验器。拼写变体仅用于搜索与统计。工具目录位于 `/tools/`。英文落地页的标题、专题内容、长尾词及相关推荐配置在 `src/topics.js`。其他语言沿用原有路由。
+首页是 JSON 工作台，使用示例订单演示如何在树视图中编辑数据并用 JSONPath 复查。格式化相关搜索词统一指向 `/tools/json-formatter/`。10 篇 JSON 格式化专题指南的正文、参考资料和关键词配置在 `src/formatter-guides.js`，可在编辑器打开的固定示例来自 `src/formatter-samples.js`。专题与工具页的目标词纳入 GSC 对照表。`json formatter`、`format json`、`json formater` 和 `jsonformatter` 共用格式化工具页，`json validator` 对应独立校验器。拼写变体仅用于搜索与统计。工具目录位于 `/tools/`。英文落地页的标题、专题内容、长尾词及相关推荐配置在 `src/topics.js`。其他语言沿用原有路由。
 
 在 Search Console 中固定同一资源、国家、设备和搜索类型，分别导出本期和上期的查询 CSV，放在已忽略的 `generated/` 目录，执行以下命令。支持单期输入。
 

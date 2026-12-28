@@ -14,7 +14,7 @@ import { developerArticle } from "./developer-article.js";
 import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
 import { jwtArticle } from "./jwt-article.js";
 import { roadmap } from "./roadmap.js";
-import { homeEditor } from "./home-json.js";
+import { homeEditor, orderQuery } from "./home-json.js";
 import { formatterSamples } from "./formatter-samples.js";
 import { shareTools } from "./sharing.js";
 import { shareEditor } from "./share-editor.js";
@@ -62,7 +62,7 @@ const pageUpdates = {
   "/tools/claude-json-output-checker/": "2026-12-25",
   "/guides/claude-schema-enforcement-failed/": "2026-12-25",
   "/tools/json-schema-validator/": "2026-12-25",
-  "/": "2026-12-22",
+  "/": "2026-12-28",
   "/tools/": "2026-12-21",
   "/tools/json-to-zod/": "2026-12-21",
   "/tools/m3u8-player/": "2026-12-23",
@@ -188,7 +188,7 @@ function render(origin, lang, path, rows, adsense) {
   const englishTarget = lang === "en" ? target : null;
   const more = tools.length - 1;
   const title = home
-    ? l("JSON Formatter", "JSON 格式化工具", "JSON フォーマッター")
+    ? l("JSON Workspace", "JSON 工作台", "JSON ワークスペース")
     : englishTarget?.heading || item?.title || nav[path] || "404";
   const siteIntro = l(
     `${brand} offers a JSON workspace for formatting, tree editing, JSONPath queries and data conversion.`,
@@ -207,9 +207,9 @@ function render(origin, lang, path, rows, adsense) {
       "公開 URL を短縮し、リンクのコピーや QR の PNG 保存ができます。同じブラウザで履歴を管理できます。",
     ),
     "/": l(
-      `Format JSON, run JSONPath queries and validate data locally. Explore ${tools.length} tools for JSON to Zod, M3U8 playback, URL encoding and images.`,
-      `在浏览器中格式化、校验和编辑 JSON，运行 JSONPath 查询。另有 ${tools.length} 款工具，涵盖 JSON 转 Zod、M3U8 播放、URL 编码和图片处理。`,
-      `ブラウザで JSON を整形・検証・編集し、JSONPath で検索。JSON から Zod、M3U8 再生、URL 変換、画像処理など全 ${tools.length} ツールを利用できます。`,
+      `Inspect API responses, edit a JSON tree and run JSONPath queries in one tab. Explore ${tools.length} tools for data conversion, URLs, images and HLS video.`,
+      `在同一标签页中查看 API 响应、编辑 JSON 树并运行 JSONPath 查询。还可搜索全站 ${tools.length} 款工具，涵盖数据转换、URL 编码、图片处理和 M3U8 播放。`,
+      `API レスポンスの確認、JSON ツリーの編集、JSONPath 検索を一つのタブで。データ変換、URL、画像処理、M3U8 再生など全 ${tools.length} ツールを検索できます。`,
     ),
     "/tools/": l(
       `Browse all ${tools.length} tools on ${brand} for JSON, URLs, data conversion, images and HLS video. Search by task, filter by category or save favorites.`,
@@ -263,9 +263,9 @@ function render(origin, lang, path, rows, adsense) {
     localizedTitles[path] ||
     (home
       ? l(
-          "JSON Formatter, Viewer & JSONPath",
-          "JSON 格式化、树形编辑与 JSONPath 查询",
-          "JSON 整形・ツリー編集・JSONPath 検索",
+          "JSON Workspace – Edit & Query API Responses",
+          "JSON 工作台 – 编辑和查询 API 响应",
+          "JSON ワークスペース – API レスポンスを編集・検索",
         )
       : lang === "en"
         ? target?.title ||
@@ -317,13 +317,7 @@ function render(origin, lang, path, rows, adsense) {
     brandedTitle.length <= 60 && !metaTitle.includes(brand)
       ? brandedTitle
       : metaTitle;
-  const keywords = home
-    ? l(
-        `JSON Formatter, format JSON, JSON validator, pretty print JSON, minify JSON, ${brand}`,
-        `JSON 格式化, JSON 在线校验, JSON 压缩, JSON 美化, ${brand}`,
-        `JSON フォーマッター, JSON 整形, JSON 検証, JSON 圧縮, ${brand}`,
-      )
-    : englishTarget?.metaKeywords;
+  const keywords = englishTarget?.metaKeywords;
   const keywordsTag = keywords
     ? `<meta name="keywords" content="${esc(keywords)}">`
     : "";
@@ -633,7 +627,9 @@ function render(origin, lang, path, rows, adsense) {
   let body = "";
   if (home) {
     const shortcuts = [...new Set([
-      ...priorityTools,
+      ...priorityTools.slice(0, 2),
+      jsonId,
+      ...priorityTools.slice(2),
       ...services,
       urlId,
       "json-viewer",
@@ -664,8 +660,8 @@ function render(origin, lang, path, rows, adsense) {
       "redirect-checker",
       "base64url",
       "uuid-generator",
-      "sha256-generator",
       "word-counter",
+      "sha256-generator",
       "duplicate-line-remover",
       "qr-code-decoder",
       "image-compressor",
@@ -674,17 +670,17 @@ function render(origin, lang, path, rows, adsense) {
     ])].slice(0, 36);
     const guideIds = [
       "json-formatter-online-nested-arrays",
-      "json-formatter-and-validator-errors",
       "json-formatter-chrome-devtools",
       "json-formatter-vscode",
-      "format-escaped-json-string",
-      "format-json-large-integers",
+      "url-encode-special-characters",
+      "unix-seconds-milliseconds",
+      "m3u8-playback-errors",
     ];
     const rowTitle = (text, href, label) =>
       `<div class="home-links"><h2>${text}</h2><a href="${root + href}">${label} ${icon("ArrowRight", 16)}</a></div>`;
     body = `<div class="desk-head">
       <div><h1>${esc(title)}</h1>
-      <p>${l("Paste JSON or drop a file to format, validate, minify or explore it as a tree.", "粘贴 JSON 或拖入文件，实时格式化、校验、压缩或查看 JSON 树。", "JSON を貼り付けるかファイルをドロップすると、すぐに整形・検証・圧縮やツリー表示ができます。")}</p></div>
+      <p>${l("Paste an API response or drop a JSON file. Explore the tree, edit a value or query a field.", "粘贴接口响应或拖入 JSON 文件，展开树视图、编辑数值或查询字段。", "API レスポンスを貼り付けるか、JSON ファイルをドロップして、ツリーの確認、値の編集、フィールドの検索ができます。")}</p></div>
       <form class="search" role="search" action="${root}/tools/">
         <button aria-label="${l("Search", "搜索", "検索")}">${icon("Search", 19)}</button>
         <input type="search" id="home-search" name="q" placeholder="${l(`Search ${tools.length} tools…`, `搜索 ${tools.length} 款工具…`, `${tools.length} のツールを検索…`)}" aria-label="${search}" maxlength="90" required><kbd>⌘ K</kbd>
@@ -693,13 +689,21 @@ function render(origin, lang, path, rows, adsense) {
     ${homeEditor(l, icon)}
     ${rowTitle(l("Tools", "工具", "ツール"), "/tools/", allTools)}
     ${guideList(shortcuts.map(findTool))}
-    ${rowTitle(formatterLabel, "/guides/", l("All guides", "全部指南", "すべてのガイド"))}
+    ${rowTitle(l("Practical guides", "使用指南", "使い方ガイド"), "/guides/", l("All guides", "全部指南", "すべてのガイド"))}
     ${guideList(guideIds.map((id) => guides.find((g) => g.slug === id)).filter(Boolean))}
     <section class="notes home-notes">
-      <h2>${l("How to format JSON online", "怎样在线格式化 JSON", "オンラインで JSON を整形するには")}</h2>
-      <p>${l("Paste a response body into Input. The JSON formatter adds line breaks as you type. Choose two spaces for a compact view or four to trace nested fields. In the sample, the two skills belong to one array. Switch to Minify to copy the same data as a single line.", "把接口响应正文粘贴到输入框，格式化结果会随输入更新。选择两个空格让结构更紧凑，或选择四个空格看清嵌套关系。示例中的两项技能属于同一个数组。切换到「压缩」，就可以复制成一行。", "入力欄に応答本文を貼り付けると、編集に合わせて整形されます。コンパクトに見るなら 2 文字、階層を追うなら 4 文字のインデントを選びます。例の二つのスキルは同じ配列に入っています。「圧縮」で 1 行にできます。")}</p>
-      <h3>${l("Can I fix invalid JSON?", "JSON 报错时怎么修复？", "無効な JSON は修正できますか？")}</h3>
-      <p>${l('Try <code>{"count":2,}</code>. The comma promises another field, but the closing brace ends the object. When removing comments and trailing commas alone produces valid JSON, a repair button appears. Review the input before applying it. For other errors, check the reported line and column, including the character just before the error.', '试试 <code>{"count":2,}</code>。逗号后应当还有字段，这里却直接结束了对象。如果移除注释和末尾逗号就能恢复有效 JSON，页面会提供修复按钮。确认后再点击。其他错误请按提示的行列号检查，也要留意报错位置之前的字符。', '<code>{"count":2,}</code> を試してください。カンマの後に項目がなく、オブジェクトが終了しています。コメントと末尾のカンマを消すだけで有効な JSON になる場合は修正ボタンが表示されます。ほかのエラーは、表示された行と列の直前も確認してください。')}</p>
+      <h2>${l("Which items have a quantity above one?", "哪些商品的数量大于 1？", "数量が 1 を超える商品を探すには？")}</h2>
+      <p>${l(
+        `With the sample order open, select JSONPath and run <code>${orderQuery}</code>. Only <code>tea</code> matches. The second item has a quantity of exactly 1.`,
+        `用示例订单打开 JSONPath，运行 <code>${orderQuery}</code>。只有 <code>tea</code> 符合条件，第二件商品的数量刚好是 1。`,
+        `サンプルの注文で JSONPath を選び、<code>${orderQuery}</code> を実行します。2 番目の商品の数量はちょうど 1 なので、<code>tea</code> だけが一致します。`,
+      )}</p>
+      <h3>${l("Check the result after an edit", "修改后再查一次", "編集後に結果を確認する")}</h3>
+      <p>${l(
+        'In Tree, change <code>items[1].qty</code> from 1 to 3. Switch back to JSONPath and the result now includes <code>coffee</code>. Use Format to see the entire order again.',
+        '切换到树视图，把 <code>items[1].qty</code> 从 1 改成 3。回到 JSONPath，结果中会多出 <code>coffee</code>。切换到格式化即可重新查看完整订单。',
+        'ツリーで <code>items[1].qty</code> を 1 から 3 に変更します。JSONPath に戻ると結果に <code>coffee</code> が加わります。整形に切り替えると注文全体を確認できます。',
+      )}</p>
       <h3>${l("Where does my JSON go?", "JSON 数据会上传吗？", "入力データは送信されますか？")}</h3>
       <p>${l("Text and local files are processed in this tab. Load URL makes a request from your browser to the HTTPS address you confirm. If the server blocks cross-origin requests, save the response and open the file instead.", "粘贴的文本和本地文件都在当前标签页处理。只有确认从网址导入时，浏览器才会请求指定的 HTTPS 地址。若对方不允许跨域读取，可以把响应保存为文件后再打开。", "貼り付けたテキストやファイルはこのタブで処理します。URL の読み込みを実行するとブラウザから指定した HTTPS アドレスに接続します。アクセスできない場合は応答を保存してファイルを開いてください。")}</p>
       <p class="desk-related">${[
