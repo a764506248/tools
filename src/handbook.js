@@ -1,3 +1,5 @@
+import { toolQA } from "./tool-qa.js";
+
 // The three rows following each header are English, Chinese and Japanese.
 export function readHandbook(text, tools) {
   const ids = new Set(tools.map(([id]) => id));
@@ -56,6 +58,10 @@ export function handbook({
   );
   const qa = l("Frequently asked questions", "常见问题", "よくある質問");
   const related = l("Related tools", "相关工具", "関連ツール");
+  const community = toolQA[item.slug];
+  const answers = community
+    ? [...entry.faq, [...l(...community.localized), community.source]]
+    : entry.faq;
   return `<div class="reading">
     <article class="manual">
       <section id="how">
@@ -66,7 +72,15 @@ export function handbook({
         <a class="next-tool" href="${root + next.path}">${l("Continue with", "接着使用", "次に使うツール")} ${esc(next.title)} ${icon("ArrowRight", 16)}</a>
       </section>
       ${entry.story ? `<section class="notes"><h2>${esc(entry.story.heading)}</h2><p>${esc(entry.story.first)}</p><p>${esc(entry.story.second)}</p></section>` : extra}
-      <section id="faq"><h2>${qa}</h2>${entry.faq.map(([q, a]) => `<div class="answer"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join("")}</section>
+      <section id="faq"><h2>${qa}</h2>${answers.map(([q, a, source]) => {
+        let link = "";
+        if (source) {
+          const [site, url] = source;
+          const label = l(`Original discussion on ${site}`, `${site} 原帖`, `${site} の元の投稿`);
+          link = `<p><a href="${esc(url)}">${esc(label)}</a></p>`;
+        }
+        return `<div class="answer"><h3>${esc(q)}</h3><p>${esc(a)}</p>${link}</div>`;
+      }).join("")}</section>
     </article>
     <aside><div class="reader-links">
       <section><h2>${l("On this page", "本页目录", "このページの内容")}</h2>

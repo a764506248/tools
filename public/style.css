@@ -1109,6 +1109,7 @@ textarea,
   padding: 2px 4px;
 }
 .notes a,
+.answer a,
 .subpage p a {
   text-decoration: underline;
   text-underline-offset: 3px;

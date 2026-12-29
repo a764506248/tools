@@ -12,6 +12,7 @@ import { formatterGuides } from "../src/formatter-guides.js";
 import { formatterSamples } from "../src/formatter-samples.js";
 import { convert } from "../src/convert.js";
 import { sampleFor } from "../src/workspace.js";
+import { toolQA } from "../src/tool-qa.js";
 import { readFileSync } from "node:fs";
 const origin = "https://test.example";
 const db = new DatabaseSync(":memory:");
@@ -325,7 +326,15 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       const faq = [
         ...manual.matchAll(/class="answer"><h3>(.+?)<\/h3><p>(.+?)<\/p>/g),
       ];
-      assert.equal(faq.length, { "diff-checker": 5, "yaml-validator": 3 }[url.split("/").at(-2)] ?? 2, url);
+      const slug = new URL(url).pathname.split("/").at(-2);
+      const community = toolQA[slug];
+      const baseCount = { "diff-checker": 5, "yaml-validator": 3 }[slug] ?? 2;
+      assert.equal(faq.length, baseCount + Number(Boolean(community)), url);
+      if (community) {
+        const [question] = community.localized[["en", "zh", "ja"].indexOf(locale)];
+        assert.equal(faq.at(-1)[1], question, url);
+        assert.ok(manual.includes(`href="${community.source[1]}"`), url);
+      }
       for (const [, q] of faq) questions.add(q);
       assert.ok(
         manual.includes('class="next-tool" href="' + prefix + "/tools/"),
@@ -375,7 +384,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     }
   }
   assert.equal(intros.size, 357 + developerTools.length * 3);
-  assert.equal(questions.size, 726 + developerTools.length * 6);
+  assert.equal(questions.size, 726 + developerTools.length * 6 + 3 * Object.keys(toolQA).length);
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);
