@@ -215,6 +215,44 @@ test("HTTP inspector distinguishes successful HTML, redirects, no content and va
   );
 });
 
+test("HTTP inspector preserves repeated headers and flags ambiguous summaries", async () => {
+  const source = [
+    "HTTP/1.1 302 Found",
+    "Content-Type: application/json",
+    "content-type: text/plain",
+    "Location: /first",
+    "location: /second",
+    "Set-Cookie: a=1; Path=/",
+    "Set-Cookie: b=2; Expires=Wed, 21 Oct 2030 07:28:00 GMT",
+    "",
+    '{"ok":true}',
+  ].join("\r\n");
+  const result = JSON.parse(await run("http-json-response-inspector", source));
+  assert.deepEqual(result.headers, [
+    { name: "Content-Type", value: "application/json" },
+    { name: "content-type", value: "text/plain" },
+    { name: "Location", value: "/first" },
+    { name: "location", value: "/second" },
+    { name: "Set-Cookie", value: "a=1; Path=/" },
+    { name: "Set-Cookie", value: "b=2; Expires=Wed, 21 Oct 2030 07:28:00 GMT" },
+  ]);
+  assert.equal(result.contentType, null);
+  assert.equal(result.location, null);
+  assert.equal(result.warnings.length, 2);
+  assert.match(result.warnings[0], /Conflicting Content-Type/);
+  assert.match(result.warnings[1], /Conflicting Location/);
+  assert.equal(result.validJson, true);
+  const same = JSON.parse(
+    await run(
+      "http-json-response-inspector",
+      "HTTP/1.1 200 OK\nContent-Type: application/json\ncontent-type: application/json\n\n{}",
+    ),
+  );
+  assert.equal(same.contentType, "application/json");
+  assert.deepEqual(same.warnings, []);
+  assert.equal(same.headers.length, 2);
+});
+
 test("JSON prompt and fixture outputs are deterministic, bounded and use string IDs", async () => {
   const prompt = await run("json-prompt-generator", "Extract product", {
     extra: '{"type":"object"}',

@@ -1498,10 +1498,6 @@ export async function convert(id, s, o = {}, t = (en) => en) {
       });
     case "json-to-yaml":
       return (await import("yaml")).stringify(json());
-    case "yaml-to-json":
-      return pretty(
-        (await import("yaml")).parse(s, { schema: "core", maxAliasCount: 50 }),
-      );
     case "json-to-csv":
     case "json-to-html-table":
     case "json-to-markdown-table":
@@ -1693,16 +1689,28 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         linesBetweenQueries: 1,
       });
     }
+    case "yaml-to-json":
     case "yaml-validator": {
-      const YAML = await import("yaml");
-      if (o.mode === "format") {
-        const document = YAML.parseDocument(s, { schema: "core" });
-        const issue = document.errors[0] || document.warnings[0];
-        if (issue) throw issue;
+      const { parseDocument } = await import("yaml");
+      const document = parseDocument(s, { schema: "core" });
+      if (document.errors.length) throw document.errors[0];
+      const unresolvedTag = document.warnings.find(
+        (warning) => warning.code === "TAG_RESOLVE_FAILED",
+      );
+      if (unresolvedTag) {
+        const message = t(
+          "This tool cannot resolve custom YAML tags or load referenced files.",
+          "此工具无法解析自定义 YAML 标签或读取引用的文件。",
+          "このツールはカスタム YAML タグの解決や参照ファイルの読み込みに対応していません。",
+        );
+        throw Error(message + "\n" + unresolvedTag.message);
+      }
+      if (id === "yaml-validator" && o.mode === "format") {
+        if (document.warnings.length) throw document.warnings[0];
         return document.toString({ indent: 2 });
       }
-      const doc = YAML.parse(s, { schema: "core", maxAliasCount: 50 });
-      return "Valid YAML\n" + pretty(doc);
+      const result = pretty(document.toJS({ maxAliasCount: 50 }));
+      return id === "yaml-validator" ? "Valid YAML\n" + result : result;
     }
     case "html-formatter":
     case "javascript-beautifier": {

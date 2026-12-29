@@ -542,6 +542,27 @@ test("YAML formatting retains document data, comments and aliases", async () => 
   await assert.rejects(format("name: Ada\n---\nname: Lin"));
   assert.match(await convert("yaml-validator", "name: Ada"), /^Valid YAML\n/);
 });
+test("YAML tools report unresolved application tags instead of changing them to strings", async () => {
+  const included = "service:\n  config: !include sensors.yaml\n";
+  for (const [id, options] of [
+    ["yaml-to-json", {}],
+    ["yaml-validator", {}],
+    ["yaml-validator", { mode: "format" }],
+  ]) {
+    await assert.rejects(
+      convert(id, included, options),
+      /cannot resolve custom YAML tags[\s\S]*!include at line 2, column 11/,
+    );
+  }
+  assert.deepEqual(
+    JSON.parse(await convert("yaml-to-json", 'value: "!include sensors.yaml"\n')),
+    { value: "!include sensors.yaml" },
+  );
+  await assert.rejects(
+    convert("yaml-to-json", "name: Ada\n---\nname: Lin"),
+    /multiple documents/,
+  );
+});
 test("English title case preserves punctuation and legacy identifier modes", async () => {
   const heading = 'a guide to local tools: "getting started"\nwar and peace — a re-read';
   assert.equal(

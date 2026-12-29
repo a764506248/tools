@@ -532,19 +532,29 @@ export async function performDeveloperTool(id, source, options = {}) {
     const headersText = source.slice(0, split);
     const body = source.slice(split).replace(/^\r?\n\r?\n/, "");
     const status = Number(headersText.match(/^HTTP\/\S+\s+(\d{3})/i)[1]);
-    const headers = Object.fromEntries(
-      headersText
-        .split(/\r?\n/)
-        .slice(1)
-        .map((line) => {
-          const i = line.indexOf(":");
-          if (i < 1) throw Error("Malformed HTTP header");
-          return [
-            line.slice(0, i).toLowerCase().trim(),
-            line.slice(i + 1).trim(),
-          ];
-        }),
-    );
+    const headers = headersText.split(/\r?\n/).slice(1).map((line) => {
+      const separator = line.indexOf(":");
+      if (separator < 1) throw Error("Malformed HTTP header");
+      return {
+        name: line.slice(0, separator).trim(),
+        value: line.slice(separator + 1).trim(),
+      };
+    });
+    const warnings = [];
+    function singleHeader(name) {
+      const lowerName = name.toLowerCase();
+      const values = headers
+        .filter((header) => header.name.toLowerCase() === lowerName)
+        .map((header) => header.value);
+      const [first, ...rest] = values;
+      if (rest.some((value) => value !== first)) {
+        warnings.push(
+          "Conflicting " + name + " values. Review the original header lines.",
+        );
+        return null;
+      }
+      return first || null;
+    }
     let validJson = false,
       parseError = null;
     try {
@@ -567,8 +577,10 @@ export async function performDeveloperTool(id, source, options = {}) {
                 : "Body is not valid JSON. Inspect the reported offset and original response.";
     return pretty({
       status,
-      contentType: headers["content-type"] || null,
-      location: headers.location || null,
+      contentType: singleHeader("Content-Type"),
+      location: singleHeader("Location"),
+      headers,
+      warnings,
       validJson,
       parseError,
       diagnosis,
