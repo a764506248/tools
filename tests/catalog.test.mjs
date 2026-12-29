@@ -184,25 +184,44 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       ([, json]) => JSON.parse(json),
     );
     const home = url === origin + prefix + "/";
-    assert.equal(blocks.length, home ? 2 : 1);
+    const siteHome = home && locale === "en";
+    assert.equal(blocks.length, siteHome ? 2 : 1);
     const main = blocks.at(-1)["@graph"]?.[0] || blocks.at(-1);
+    assert.equal(main.url, url);
+    assert.equal(main.inLanguage, locale === "zh" ? "zh-Hans" : locale);
     assert.equal(main.publisher.name, "binorytools");
     assert.equal(main.publisher.url, origin + "/");
     assert.equal(main.publisher.logo, origin + "/mark.svg");
     assert.equal(main.isPartOf["@id"], origin + "/#website");
-    if (home) {
-      assert.match(title, /^JSON .* \| binorytools$/);
-      const [site, app] = blocks;
+    if (siteHome) {
+      const [site] = blocks;
       assert.equal(site["@context"], "https://schema.org");
       assert.equal(site["@type"], "WebSite");
-      assert.equal(site["@id"], app.isPartOf["@id"]);
+      assert.equal(site["@id"], main.isPartOf["@id"]);
       assert.equal(site.name, "binorytools");
       assert.equal(site.url, origin + "/");
       assert.ok(site.description.startsWith("binorytools"));
-      assert.equal(site.inLanguage, app.inLanguage);
-      assert.deepEqual(site.publisher, app.publisher);
-      assert.equal(app["@type"], "WebApplication");
-      assert.equal(app.url, url);
+      assert.deepEqual(site.inLanguage, ["en", "zh-Hans", "ja"]);
+      assert.deepEqual(site.publisher, main.publisher);
+    }
+    if (home || toolPages.includes(url)) {
+      assert.equal(main["@type"], "WebApplication");
+      assert.equal(main["@id"], url + "#application");
+      assert.equal(main.mainEntityOfPage, url);
+      assert.equal(main.isAccessibleForFree, true);
+      assert.equal(main.offers.price, 0);
+    }
+    if (/^\/(?:zh\/|ja\/)?guides\/[^/]+\/$/.test(new URL(url).pathname)) {
+      assert.ok(["Article", "TechArticle"].includes(main["@type"]), url);
+      assert.equal(main["@id"], url + "#article");
+      assert.equal(main.mainEntityOfPage, url);
+      assert.deepEqual(main.author, main.publisher);
+      assert.ok(html.includes(`<div class="byline"><a href="${prefix}/about/">binorytools</a>`), url);
+      for (const date of [main.datePublished, main.dateModified].filter(Boolean))
+        assert.ok(html.includes(`<time datetime="${date}">`), url);
+    }
+    if (home) {
+      assert.match(title, /^JSON .* \| binorytools$/);
       assert.doesNotMatch(
         html,
         /URL Encoder &(?:amp;)? JSON Formatter|free browser tools/i,
@@ -213,7 +232,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
           "JSON Workspace – Edit &amp; Query API Responses | binorytools",
         );
         assert.ok(html.includes("<h1>JSON Workspace</h1>"));
-        assert.equal(app.name, "JSON Workspace");
+        assert.equal(main.name, "JSON Workspace");
         assert.ok(html.includes("run JSONPath queries"));
       }
       assert.doesNotMatch(html, /data-share=|id="quick-share"/);
@@ -394,7 +413,9 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     edges.get(origin + "/").includes(origin + "/tools/json-formatter/"),
   );
   assert.ok(edges.get(origin + "/").includes(origin + "/tools/json-viewer/"));
-  assert.equal((await fetch("/unknown/")).status, 404);
+  const notFound = await fetch("/token-generator/");
+  assert.equal(notFound.status, 404);
+  assert.doesNotMatch(await notFound.text(), /application\/ld\+json/);
   assert.equal((await fetch("/zh")).status, 301);
   // Without the IMAGES binding, image hosting is excluded from public tools.
   const production = "https://binorytools.com";

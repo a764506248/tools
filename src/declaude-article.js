@@ -1,3 +1,5 @@
+import { jsonLd, publisherOrganization } from "./structured-data.js";
+
 const esc = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -7,22 +9,21 @@ const esc = (value) =>
 
 export function declaudeArticle(article, guides, base, origin) {
   const url = `${origin}guides/${article.slug}/`;
-  const schema = JSON.stringify({
-    "@context": "https://schema.org",
+  const publisher = publisherOrganization("https://binorytools.com");
+  const schema = jsonLd({
     "@graph": [
       {
         "@type": "Article",
+        "@id": url + "#article",
         headline: article.title,
         description: article.description,
+        url,
         mainEntityOfPage: url,
         datePublished: article.date,
-        dateModified: article.date,
         inLanguage: "en",
-        author: {
-          "@type": "Organization",
-          name: "binorytools",
-          url: "https://binorytools.com/",
-        },
+        isPartOf: { "@id": origin + "#website" },
+        author: publisher,
+        publisher,
       },
       {
         "@type": "BreadcrumbList",
@@ -32,7 +33,7 @@ export function declaudeArticle(article, guides, base, origin) {
         ],
       },
     ],
-  }).replaceAll("<", "\\u003c");
+  });
   // Markdown is compiled from the repository. Keep local previews within the subsite.
   const body = article.html.replaceAll(
     'href="/guides/',
@@ -45,7 +46,7 @@ export function declaudeArticle(article, guides, base, origin) {
     <meta property="og:type" content="article"><meta property="og:site_name" content="Declaude">
     <meta property="og:title" content="${esc(article.title)}"><meta property="og:description" content="${esc(article.description)}"><meta property="og:url" content="${url}">
     <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(article.title)}"><meta name="twitter:description" content="${esc(article.description)}">
-    <script type="application/ld+json">${schema}</script>
+    ${schema}
   </head><body><div class="page guide-page">
     <header><a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a><a class="back-link" href="${base}/#guides">All guides ↗</a></header>
     <main>
@@ -53,7 +54,7 @@ export function declaudeArticle(article, guides, base, origin) {
       <div class="article-heading"><p class="eyebrow">Time to declaude</p>
       <h1>${esc(article.title)}</h1>
       <p class="article-summary">${esc(article.description)}</p>
-      <p class="article-meta">Public sources reviewed on <time datetime="${article.date}">${article.date}</time></p></div>
+      <p class="article-meta">Published <time datetime="${article.date}">${article.date}</time>. Public sources reviewed on the same date.</p></div>
       <div class="article-layout"><article class="article-content">${body}<p class="source-note">Platform instructions follow the linked official help pages. Check the current account status and provider instructions when completing these steps.</p></article>
       <aside><nav class="article-toc" aria-label="On this page"><h2>On this page</h2>${article.headings.map((heading) => `<a href="#${esc(heading.id)}">${esc(heading.text)}</a>`).join("")}</nav><a class="discussion-link" href="${base}/#comments">Share your experience ↗</a></aside></div>
       <section class="guide-section"><h2>Continue with Declaude</h2><div class="instruction-grid related-guides">${guides

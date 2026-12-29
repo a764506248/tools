@@ -11,6 +11,7 @@ import { cleanCommunity } from "./declaude-community.js";
 import { tokenGuideSlugs } from "./token-guides.js";
 import { developerGuideSlugs, referenceGuideSlugs } from "./developer-guides.js";
 import { developerArticle } from "./developer-article.js";
+import { jsonLd, publisherOrganization } from "./structured-data.js";
 import { jwtGuides, jwtGuideSlugs } from "./jwt-guides.js";
 import { jwtArticle } from "./jwt-article.js";
 import { roadmap } from "./roadmap.js";
@@ -49,6 +50,7 @@ const adsensePublisher = "pub-9937079049530221";
 const languages = { en: "English", zh: "简体中文", ja: "日本語" };
 const tags = { en: "en", zh: "zh-Hans", ja: "ja" };
 const prefix = (lang) => (lang === "en" ? "" : "/" + lang);
+const isFormatterGuide = (guide) => Object.hasOwn(formatterSamples, guide.slug);
 const esc = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -188,6 +190,21 @@ function render(origin, lang, path, rows, adsense) {
     developerEnglish ||
     (jwtEnglish && !jwtGuides.find((g) => g.slug === item.slug).existing);
   const referenceEnglish = developerEnglish && referenceGuideSlugs.has(item.slug);
+  const guide = item?.kind === "guides";
+  const formatterGuide = guide && isFormatterGuide(item);
+  const guideData =
+    formatterGuide || jwtEnglish || developerEnglish ? JSON.parse(item.example) : null;
+  const datePublished = formatterGuide
+    ? "2026-12-15"
+    : jwtEnglish
+      ? "2026-12-16"
+      : guideData?.date;
+  const dateModified = guideData?.updated;
+  const bylineDate = (label, value) =>
+    value ? ` · ${label} <time datetime="${esc(value)}">${esc(value.slice(0, 10))}</time>` : "";
+  const byline = guide
+    ? `<div class="byline"><a href="${root}/about/">${brand}</a>${bylineDate(l("Published", "发布于", "公開日"), datePublished)}${bylineDate(l("Updated", "更新于", "更新日"), dateModified)}</div>`
+    : "";
   const pageLanguages = englishOnly ? ["en"] : Object.keys(tags);
   const target = targets[item?.slug];
   const englishTarget = lang === "en" ? target : null;
@@ -507,7 +524,6 @@ function render(origin, lang, path, rows, adsense) {
     `<div class="crumb"><a href="${root + p}">${nav[p]}</a>${icon("ChevronRight", 15)}${referenceEnglish ? "AI workflows" : groups[item.category]}</div>`;
   const examples = (g) =>
     `<div class="example"><strong>${l("Example", "示例", "使用例")}</strong><pre>${esc(g.example)}</pre><p>${esc(g.description)}</p></div>`;
-  const isFormatterGuide = (g) => Object.hasOwn(formatterSamples, g.slug);
   const formatterLabel = l(
     "JSON Formatter guides",
     "JSON 格式化专题",
@@ -567,7 +583,7 @@ function render(origin, lang, path, rows, adsense) {
       ),
     );
   function formatterArticle() {
-    const data = JSON.parse(item.example);
+    const data = guideData;
     const formatter = findTool(jsonId);
     const inline = (text) => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>");
     const figure = (label, text) =>
@@ -580,7 +596,7 @@ function render(origin, lang, path, rows, adsense) {
     <div class="reading lesson">
       <article class="manual">
         <h1>${esc(title)}</h1>
-        <div class="byline"><a href="${root}/about/">${brand}</a> · <time datetime="2026-12-15">2026-12-15</time>${data.updated ? ` · Updated <time datetime="${data.updated}">${data.updated}</time>` : ""}</div>
+        ${byline}
         <p>${inline(data.lead)}</p>
         ${figure(l("Sample input", "输入示例", "入力例"), data.sample)}
         <a class="next-tool" href="${root + formatter.path}#example=${item.slug}">${l("Try this example in JSON Formatter", "在 JSON 格式化工具中试这个示例", "この例を JSON 整形で試す")} ${icon("ArrowRight", 16)}</a>
@@ -792,10 +808,10 @@ ${quickLink}${diffFollowups}
 ${handbook({ entry, item, l, icon, esc, next, root, extra: extra + priorityNotes(item.slug, l, esc, root), links: diffFollowups ? "" : guideList(related) })}
 ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/"], guideList(matches)) : ""}${desk ? upcoming : ""}`;
   } else if (developerEnglish) {
-    body = crumb("/guides/") + developerArticle(item, rows, esc, icon);
+    body = crumb("/guides/") + developerArticle(guideData, rows, esc, icon, byline);
   } else if (jwtEnglish) {
-    body = crumb("/guides/") + jwtArticle(item, esc, icon);
-  } else if (item && isFormatterGuide(item)) {
+    body = crumb("/guides/") + jwtArticle(guideData, esc, icon, byline);
+  } else if (formatterGuide) {
     body = formatterArticle();
   } else if (item) {
     const tool = tools.find((t) => t.slug === item.related);
@@ -818,7 +834,7 @@ ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/
         <p>${l("Both values represent", "两者对应同一时刻", "どちらも同じ時刻を表します")} <time datetime="2023-11-14T22:13:20Z">2023-11-14 22:13:20 UTC</time>.</p>
         <p>${esc(item.description)}</p>
       </div>` : examples(item);
-    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${example}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(toolLabel)} ${icon("ArrowRight")}</a></div>
+    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${byline}${example}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(toolLabel)} ${icon("ArrowRight")}</a></div>
 ${section(
   nav["/guides/"],
   guideList(
@@ -864,53 +880,42 @@ ${section(
       }
     : null;
   const siteId = origin + "/#website";
-  const publisher = {
-    "@type": "Organization",
-    "@id": origin + "/#organization",
-    name: brand,
-    url: origin + "/",
-    logo: origin + "/mark.svg",
-  };
+  const publisher = publisherOrganization(origin);
+  const app = home || item?.kind === "tools";
   const schema = {
     "@type":
-      home || item?.kind === "tools"
+      app
         ? "WebApplication"
-        : item
+        : guide
           ? referenceEnglish
             ? "Article"
             : "TechArticle"
           : path === "/about/"
             ? "AboutPage"
             : "CollectionPage",
+    "@id": url + (app ? "#application" : guide ? "#article" : "#webpage"),
     name: title,
     publisher,
     isPartOf: { "@id": siteId },
-    ...(item?.kind === "guides" ? { headline: title } : {}),
-    ...(item && (isFormatterGuide(item) || jwtEnglish || developerEnglish)
+    ...(guide
       ? {
-          datePublished: developerEnglish
-            ? JSON.parse(item.example).date
-            : jwtEnglish
-              ? "2026-12-16"
-              : "2026-12-15",
-          ...(developerEnglish
-            ? { dateModified: JSON.parse(item.example).date }
-            : JSON.parse(item.example).updated
-              ? { dateModified: JSON.parse(item.example).updated }
-              : {}),
+          headline: title,
           author: publisher,
           mainEntityOfPage: url,
-          image: origin + "/share.png",
+          datePublished,
+          dateModified,
         }
       : {}),
     url,
     description: desc,
     inLanguage: tags[lang],
-    ...(home || item?.kind === "tools"
+    ...(app
       ? {
+          mainEntityOfPage: url,
           applicationCategory: "UtilitiesApplication",
           operatingSystem: "Any",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: 0 },
         }
       : {}),
   };
@@ -922,14 +927,14 @@ ${section(
     name: brand,
     url: origin + "/",
     description: siteIntro,
-    inLanguage: tags[lang],
+    inLanguage: Object.values(tags),
     publisher,
   };
-  const jsonLd = (data) =>
-    `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll("<", "\\u003c")}</script>`;
   const structured =
-    (home ? jsonLd(website) : "") +
-    jsonLd(trail ? { "@graph": [schema, trail] } : schema);
+    pages.includes(path) || item
+      ? (home && lang === "en" ? jsonLd(website) : "") +
+        jsonLd(trail ? { "@graph": [schema, trail] } : schema)
+      : "";
   const adsenseHead = adsense
     ? `<meta name="google-adsense-account" content="ca-${adsensePublisher}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${adsensePublisher}" crossorigin="anonymous"></script>`

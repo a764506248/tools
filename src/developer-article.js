@@ -1,5 +1,4 @@
-export function developerArticle(item, rows, esc, icon) {
-  const article = JSON.parse(item.example);
+export function developerArticle(article, rows, esc, icon, byline) {
   const reference = article.family === "reference";
   const exampleHash =
     article.family === "media" || reference ? "#work" : `#case=${article.slug}`;
@@ -10,7 +9,7 @@ export function developerArticle(item, rows, esc, icon) {
       : "";
   };
   return `<div class="reading lesson"><article class="manual">
-    <h1>${esc(article.title)}</h1><div class="byline"><a href="/about/">binorytools</a> · <time datetime="${article.date}">${article.date}</time></div>
+    <h1>${esc(article.title)}</h1>${byline}
     <nav class="guide-toc" aria-label="On this page">${article.headings.map((heading) => `<a href="#${heading.id}">${esc(heading.text)}</a>`).join("")}</nav>
     ${article.html}
     ${reference ? `<p class="note">Public sources reviewed on ${article.date}. Platform instructions follow the linked official help pages.</p>` : article.family === "media" ? `<p class="note">Browser measurements recorded on ${article.date} with the downloadable synthetic PNGs in this article. Encoder and fixture checks are available in the <a href="https://github.com/a764506248/tools/blob/main/tests/png-compression.test.mjs">PNG regression tests</a>. Browser-dependent export sizes can vary.</p>` : article.family === "mcp-jsonl" ? `<p class="note">Examples and file-reading boundaries checked on ${article.date} with synthetic inputs. See the <a href="https://github.com/a764506248/tools/blob/main/tests/mcp-jsonl.test.mjs">MCP and JSONL regression tests</a>. MCP checks cover configuration structure. JSONL file limits and diagnostics appear in the tool.</p>` : article.family === "token" ? `<p class="note">Generator and worked examples checked on ${article.date}. Synthetic encoding fixtures and runnable examples are covered in the <a href="https://github.com/a764506248/tools/blob/main/tests/token.test.mjs">token regression tests</a>. Generated values vary on each run.</p>` : `<p class="note">Worked examples checked on ${article.date} with Node.js 26.5.0 and Chrome 159. Synthetic fixtures and regression checks are available in the <a href="https://github.com/a764506248/tools/blob/main/tests/developer-tools.test.mjs">test source</a>. ${article.tool === "jsonb-query-builder" ? "PostgreSQL statements use a local PGlite test engine. JDBC integration depends on the receiving Java application." : ""}</p>`}

@@ -7,6 +7,7 @@ import {
 } from "./declaude-comments.js";
 import { developerGuides } from "./developer-guides.js";
 import { declaudeArticle } from "./declaude-article.js";
+import { jsonLd, publisherOrganization } from "./structured-data.js";
 
 export const declaudeHost = "declaude.binorytools.com";
 export const declaudeGuides = developerGuides.filter(
@@ -46,25 +47,36 @@ function page(total, voted, base, anonymous) {
     "AI belongs to humanity. Join an independent pledge, find official Claude cancellation and uninstall guides, and share your experience.";
   const imageAlt =
     "AI belongs to humanity. Many open human hands support a glowing structure made of light and fingerprints. Declaude cancellation guides and community.";
-  const schema = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: title,
-    description,
-    url: canonical,
-    inLanguage: "en",
-    image: {
-      "@type": "ImageObject",
-      url: shareImage,
-      width: 1200,
-      height: 630,
-      caption: imageAlt,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "binorytools",
-      url: "https://binorytools.com/",
-    },
+  const publisher = publisherOrganization("https://binorytools.com");
+  const siteId = canonical + "#website";
+  const schema = jsonLd({
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": siteId,
+        name: "Declaude",
+        url: canonical,
+        inLanguage: "en",
+        publisher,
+      },
+      {
+        "@type": "WebPage",
+        "@id": canonical + "#webpage",
+        name: title,
+        description,
+        url: canonical,
+        inLanguage: "en",
+        isPartOf: { "@id": siteId },
+        publisher,
+        image: {
+          "@type": "ImageObject",
+          url: shareImage,
+          width: 1200,
+          height: 630,
+          caption: imageAlt,
+        },
+      },
+    ],
   });
   return `<!doctype html><html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -79,7 +91,7 @@ function page(total, voted, base, anonymous) {
     <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}">
     <meta name="twitter:image" content="${shareImage}"><meta name="twitter:image:alt" content="${imageAlt}">
     <link rel="stylesheet" href="/declaude.css">
-    <script type="application/ld+json">${schema}</script><script type="module" src="/declaude.js?v=anonymous"></script>
+    ${schema}<script type="module" src="/declaude.js?v=anonymous"></script>
   </head><body><div class="page">
     <header>
       <a class="wordmark" href="${base}/" aria-label="Declaude home">declaude<span>↗</span></a>

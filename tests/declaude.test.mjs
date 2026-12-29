@@ -138,6 +138,14 @@ test("Declaude sitemap covers five focused, self-canonical pages with the shared
   ]);
   assert.equal(urls.length, 5);
   const home = await (await call()).text();
+  const homepageSchema = JSON.parse(
+    home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
+  );
+  const [site, page] = homepageSchema["@graph"];
+  assert.equal(site["@type"], "WebSite");
+  assert.equal(site.name, "Declaude");
+  assert.equal(site["@id"], origin + "/#website");
+  assert.equal(page.isPartOf["@id"], site["@id"]);
   assert.ok(!home.includes("claude-alternatives-json-workflows"));
   assert.ok(!home.includes("JSON Schema"));
   for (const guide of declaudeGuides) {
@@ -167,6 +175,9 @@ test("Declaude sitemap covers five focused, self-canonical pages with the shared
     assert.equal(schema["@graph"][0].mainEntityOfPage, origin + path);
     assert.equal(schema["@graph"][0]["@type"], "Article");
     assert.equal(schema["@graph"][0].datePublished, guide.date);
+    assert.equal(schema["@graph"][0].isPartOf["@id"], site["@id"]);
+    assert.deepEqual(schema["@graph"][0].publisher, site.publisher);
+    assert.ok(html.includes(`Published <time datetime="${guide.date}">`));
     const head = await call(path, { method: "HEAD" });
     assert.equal(head.status, 200);
     assert.equal(await head.text(), "");
@@ -237,9 +248,10 @@ test("Declaude sharing has a public PNG card and a ready-to-edit X intent before
     const schema = JSON.parse(
       html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
     );
-    assert.equal(schema.image.url, origin + "/declaude-share-v1.png");
-    assert.equal(schema.image.width, 1200);
-    assert.equal(schema.image.height, 630);
+    const image = schema["@graph"].find((node) => node["@type"] === "WebPage").image;
+    assert.equal(image.url, origin + "/declaude-share-v1.png");
+    assert.equal(image.width, 1200);
+    assert.equal(image.height, 630);
   }
   const image = readFileSync("dist/declaude-share-v1.png");
   assert.equal(image.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
