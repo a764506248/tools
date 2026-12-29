@@ -1503,12 +1503,24 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     case "json-to-markdown-table":
       return table(id, json(), o.mode === "flatten");
     case "csv-to-json": {
-      const { data, errors } = (await import("papaparse")).default.parse(s, {
-        header: true,
-        skipEmptyLines: true,
-      });
+      const { data, errors, meta } = (await import("papaparse")).default.parse(
+        s,
+        { header: true, skipEmptyLines: true },
+      );
       if (errors.some((e) => e.type !== "Delimiter"))
         throw Error(errors[0].message);
+      const renamed = Object.entries(meta.renamedHeaders ?? {});
+      if (renamed.length && o.onWarning) {
+        const names = renamed
+          .map(([key, header]) => `${JSON.stringify(header)} → ${JSON.stringify(key)}`)
+          .join(", ");
+        const label = t(
+          "Duplicate headers renamed",
+          "重复表头已重命名",
+          "重複する列名を変更しました",
+        );
+        o.onWarning(label + " · " + names);
+      }
       return pretty(data);
     }
     case "json-to-xml": {

@@ -691,9 +691,13 @@ ORD-456</textarea>
     const waiting = setTimeout(() => {
       if (!hasProgress && current === revision) message(t("Working…", "处理中…", "処理中…"));
     }, 200);
+    let warning = "";
     const s = src?.value || "",
       o = {
         signal: job.signal,
+        onWarning: (value) => {
+          warning = value;
+        },
         onProgress: (value) => {
           hasProgress = true;
           if (current === revision) message(value);
@@ -814,7 +818,8 @@ ORD-456</textarea>
       if (!decimalToHex) {
         message(
           dest
-            ? new TextEncoder().encode(dest.value).length + " B"
+            ? new TextEncoder().encode(dest.value).length + " B" +
+                (warning ? " · " + warning : "")
             : t("Done", "完成", "完了"),
         );
       }

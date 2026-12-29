@@ -61,6 +61,7 @@ const icon = (name, size = 20) =>
   `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
 const pages = ["/", "/tools/", "/guides/", "/about/", "/updates/", "/roadmap/"];
 const pageUpdates = {
+  "/tools/csv-to-json/": "2026-12-29",
   "/tools/image-compressor/": "2026-12-29",
   "/tools/json-to-csv/": "2026-12-29",
   "/tools/json-validator/": "2026-12-29",

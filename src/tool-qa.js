@@ -1,5 +1,25 @@
 // Each localized pair contains a question and an answer, in en, zh and ja order.
 export const toolQA = {
+  "csv-to-json": {
+    source: [
+      "GitHub",
+      "https://github.com/mholt/PapaParse/issues/1024",
+    ],
+    localized: [
+      [
+        "Why did my CSV header become value_1 in the JSON output?",
+        'Paste id,value,value on the first line and 007,planned,actual on the second. Check the status for "value" → "value_1" and the output for both values and the string "007". The converter gives repeated headers distinct keys so both columns survive. For a predictable schema, name the columns planned_value and actual_value in the CSV and run the conversion again.',
+      ],
+      [
+        "为什么 CSV 表头在 JSON 结果里变成了 value_1？",
+        '第一行输入 id,value,value，第二行输入 007,planned,actual。转换后状态栏会显示 "value" → "value_1"，结果保留两列的值和字符串 "007"。转换器为同名列分配不同的键，保留每一列的数据。如果下游要求固定字段名，请在 CSV 中把两列命名为 planned_value 和 actual_value，再重新转换。',
+      ],
+      [
+        "CSV の列名が JSON の出力で value_1 になるのはなぜですか？",
+        '1 行目に id,value,value、2 行目に 007,planned,actual を入力します。ステータスに "value" → "value_1" と表示され、出力には両列の値と文字列 "007" が残ります。重複した列名には異なるキーを付けて各列の値を保持します。決まったキーが必要な場合は、CSV の列名を planned_value と actual_value に変更して再度変換します。',
+      ],
+    ],
+  },
   "json-validator": {
     source: [
       "Stack Overflow",

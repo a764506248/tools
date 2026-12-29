@@ -658,6 +658,22 @@ test("formatting and minifying preserve JSON tokens", async () => {
   );
 });
 
+test("CSV reports duplicate header mappings while preserving JSON rows", async () => {
+  const warnings = [];
+  const options = { onWarning: (warning) => warnings.push(warning) };
+  const repeated = 'id,"value, USD","value, USD"\n007,planned,actual';
+  assert.deepEqual(JSON.parse(await convert("csv-to-json", repeated, options)), [
+    { id: "007", "value, USD": "planned", "value, USD_1": "actual" },
+  ]);
+  assert.deepEqual(warnings, [
+    'Duplicate headers renamed · "value, USD" → "value, USD_1"',
+  ]);
+  warnings.length = 0;
+  await convert("csv-to-json", "id,planned,actual\n007,8,9", options);
+  await assert.rejects(convert("csv-to-json", "id,value,value\n007,one", options));
+  assert.deepEqual(warnings, []);
+});
+
 test("worked examples match the browser converters", async () => {
   const book = readFileSync("src/handbook.txt", "utf8")
     .trim()
