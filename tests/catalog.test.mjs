@@ -210,6 +210,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       assert.equal(main.mainEntityOfPage, url);
       assert.equal(main.isAccessibleForFree, true);
       assert.equal(main.offers.price, 0);
+      assert.equal(main.offers.priceCurrency, "USD");
     }
     if (/^\/(?:zh\/|ja\/)?guides\/[^/]+\/$/.test(new URL(url).pathname)) {
       assert.ok(["Article", "TechArticle"].includes(main["@type"]), url);
