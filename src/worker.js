@@ -100,7 +100,7 @@ const pageUpdates = {
   "/tools/token-generator/": "2026-12-23",
   "/tools/url-shortener/": "2026-12-23",
   "/tools/redirect-checker/": "2026-12-23",
-  "/tools/timestamp-converter/": "2026-12-23",
+  "/tools/timestamp-converter/": "2026-12-30",
   "/guides/url-encode-special-characters/": "2026-12-23",
   "/guides/json-formatter-vscode/": "2026-12-23",
   "/guides/json-formatter-chrome-devtools/": "2026-12-23",

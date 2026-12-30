@@ -20,6 +20,26 @@ export const toolQA = {
       ],
     ],
   },
+  "timestamp-converter": {
+    source: [
+      "Reddit",
+      "https://www.reddit.com/r/excel/comments/1jw3jmq/converting_unix_timestamp_like_167253e12_into/",
+    ],
+    localized: [
+      [
+        "How do I convert a Unix timestamp from Excel when it displays as 1.7E+12?",
+        "Check the formula bar for the full value. If the copied text has been rounded, retrieve the original value from the source export. To check one row, paste 1700000000123 here, select Milliseconds, and look for 2023-11-14T22:13:20.123Z in the UTC field. For a column in Excel, enter =DATE(1970,1,1)+A2/86400000, format the result as a date and time, and fill down. The formula gives UTC when the source value is Unix milliseconds.",
+      ],
+      [
+        "Excel 把 Unix 时间戳显示成 1.7E+12，怎么换算成日期？",
+        "先在公式栏查看完整数值。如果复制出来的文本已被四舍五入，就从原始导出文件找回完整数字。单条核对时，在此输入 1700000000123 并选择毫秒，UTC 字段应显示 2023-11-14T22:13:20.123Z。要在 Excel 中批量换算，在新列输入 =DATE(1970,1,1)+A2/86400000，把结果设为日期和时间格式，再向下填充。源值为 Unix 毫秒时，公式算出的是 UTC 时间。",
+      ],
+      [
+        "Excel で 1.7E+12 と表示された Unix 時刻を日時に変換するには？",
+        "数式バーで元の桁を確認します。コピーした文字列が丸められている場合は、元のエクスポートから完全な値を取得してください。このツールに 1700000000123 を入力してミリ秒を選ぶと、UTC 欄に 2023-11-14T22:13:20.123Z と表示されます。Excel の列をまとめて変換する場合は =DATE(1970,1,1)+A2/86400000 を入力し、表示形式を日時に設定して下にコピーします。元の値が Unix ミリ秒なら、計算結果は UTC の日時です。",
+      ],
+    ],
+  },
   "json-validator": {
     source: [
       "Stack Overflow",
