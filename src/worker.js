@@ -981,6 +981,11 @@ export default {
       return handleSharing(req, env, origin, ensureCatalog);
     if (!["GET", "HEAD"].includes(req.method))
       return new Response(null, { status: 405 });
+    if (/^\/(?:en\/)?token-generator\/?$/.test(url.pathname))
+      return Response.redirect(
+        new URL("/tools/token-generator/" + url.search, origin),
+        301,
+      );
     const movedGuide = declaudeGuides.find(
       (guide) =>
         url.pathname === `/guides/${guide.slug}/` ||

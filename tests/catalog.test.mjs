@@ -414,7 +414,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     edges.get(origin + "/").includes(origin + "/tools/json-formatter/"),
   );
   assert.ok(edges.get(origin + "/").includes(origin + "/tools/json-viewer/"));
-  const notFound = await fetch("/token-generator/");
+  const notFound = await fetch("/token-generator-missing/");
   assert.equal(notFound.status, 404);
   assert.doesNotMatch(await notFound.text(), /application\/ld\+json/);
   assert.equal((await fetch("/zh")).status, 301);

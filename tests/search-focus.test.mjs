@@ -68,6 +68,26 @@ test("HTTP pages redirect to the configured HTTPS origin while keeping path and 
   );
 });
 
+test("legacy token generator URLs redirect directly to the canonical tool", async () => {
+  const search = "?source=a%20b&next=%2Fdocs%2F";
+  const path = "/tools/token-generator/";
+  for (const host of ["http://binorytools.com", origin]) {
+    for (const legacy of ["/token-generator", "/token-generator/", "/en/token-generator", "/en/token-generator/"]) {
+      for (const method of ["GET", "HEAD"]) {
+        const response = await worker.fetch(
+          new Request(host + legacy + search, { method }),
+          { SITE_ORIGIN: origin },
+        );
+        assert.equal(response.status, 301);
+        assert.equal(response.headers.get("location"), origin + path + search);
+      }
+    }
+  }
+  const destination = await request(path + search);
+  assert.equal(destination.status, 200);
+  assert.ok((await destination.text()).includes(`rel="canonical" href="${origin + path}"`));
+});
+
 test("localized homepages and directories expose priority tools and current catalog counts", async () => {
   assert.equal(priorityTools.length, 10);
   const toolCount = String(118 + developerTools.length);
