@@ -552,6 +552,26 @@ test("text converters accept samples", async () => {
     assert.equal(typeof result, "string", id);
   }
 });
+test("colour contrast uses the displayed text colour over an opaque background", async () => {
+  const contrast = (text, extra = "#ffffff") =>
+    convert("color-contrast-checker", text, { extra });
+
+  const displayed = await contrast("#999999");
+  assert.match(displayed, /^contrast 2\.85:1\nfails WCAG AA normal text/);
+  assert.equal(await contrast("rgba(0, 0, 0, 0.4)"), displayed);
+  assert.equal(await contrast("#0006"), displayed);
+  assert.match(await contrast("#000"), /^contrast 21\.00:1\npasses WCAG AA normal text/);
+  assert.match(await contrast("transparent", "#2371a3"), /^contrast 1\.00:1/);
+  assert.equal(
+    await contrast("rgba(255, 0, 0, 0.2)", "#0000ff"),
+    await contrast("#3300cc", "#0000ff"),
+  );
+  await assert.rejects(
+    contrast("#000", "rgba(255, 255, 255, 0.5)"),
+    /opaque background colour/,
+  );
+});
+
 test("YAML formatting retains document data, comments and aliases", async () => {
   const fixture = '# defaults\ndefaults: &base\n    active: true\n    text: |-\n      hello\n      world\njob: *base\nname: "true"\n';
   const format = (source) => convert("yaml-validator", source, { mode: "format" });

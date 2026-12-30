@@ -1021,8 +1021,22 @@ function luminance(rgb) {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-function contrastText(a, b) {
-  const la = luminance(colorRgb(a)), lb = luminance(colorRgb(b));
+function contrastText(foreground, background, t) {
+  const backdrop = Color(background.trim()).rgb();
+  if (backdrop.alpha() !== 1) {
+    throw Error(t(
+      "Enter an opaque background colour, or composite it over the actual backdrop first.",
+      "请输入不透明的背景色，或先将背景色与实际底色合成。",
+      "不透明な背景色を入力するか、実際の下地に背景色を合成してください。",
+    ));
+  }
+  const text = Color(foreground.trim()).rgb();
+  const opacity = text.alpha();
+  const backgroundRgb = backdrop.array();
+  const displayedRgb = text.array().slice(0, 3).map(
+    (channel, i) => channel * opacity + backgroundRgb[i] * (1 - opacity),
+  );
+  const la = luminance(displayedRgb), lb = luminance(backgroundRgb);
   const ratio = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   return [
     "contrast " + ratio.toFixed(2) + ":1",
@@ -1842,7 +1856,7 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     case "color-picker":
       return colorFormats(s);
     case "color-contrast-checker":
-      return contrastText(s, o.extra || "");
+      return contrastText(s, o.extra || "", t);
     case "har-file-viewer":
       return harSummary(s);
     case "cron-parser":

@@ -479,9 +479,9 @@ Show one colour in HEX, RGB, HSL, HSV and OKLCH formats.|Paste a colour value in
 1つの色を HEX、RGB、HSL、HSV、OKLCH で表示します。|#ff8800 や rgb()、hsl() など一般的な表記を貼り付けます。|5行の結果をそれぞれの表記で確認します。|CSS やデザインファイルに必要な行をコピーします。|画像から色を取れますか？|いいえ。入力した色を変換して表記を並べます。|HSV が rgb と表示されることがあるのはなぜですか？|ここでは hsv() の数値として出力します。
 
 color-contrast-checker|color-picker|#000000
-Check WCAG contrast between two colours.|Enter the first colour in the input box and the second in the other box.|Read the contrast ratio, such as 21:1.|Check whether normal and large text pass AA and AAA.|What threshold is used?|AA needs 4.5:1 for normal text and 3:1 for large text; AAA needs 7:1 and 4.5:1.|Do translucent colours work?|They are compared as given; composite the colour over its background first.
-检查两种颜色之间的 WCAG 对比度。|在输入框输入第一个颜色，在另一个框输入第二个颜色。|读取对比度，例如 21:1。|确认普通文字和大号文字是否通过 AA、AAA。|阈值是多少？|AA 普通文字 4.5:1、大号文字 3:1；AAA 为 7:1 和 4.5:1。|半透明颜色可以用吗？|按填写的颜色直接比较，建议先把它与背景混合。
-2つの色の WCAG コントラスト比を確認します。|一方の欄に1つ目の色、もう一方の欄に2つ目の色を入れます。|21:1 のような比率を確認します。|通常サイズと大きな文字が AA・AAA を満たすか見ます。|基準はいくつですか？|AA は通常 4.5:1、大きい文字 3:1。AAA は 7:1 と 4.5:1 です。|半透明の色は使えますか？|入力した色のまま比較します。背景と合成してから確認してください。
+Check WCAG contrast between two colours.|Enter the text colour and its opaque background colour.|Read the contrast ratio, such as 21:1.|Check the result against the displayed WCAG thresholds.|What threshold is used?|AA needs 4.5:1 for normal text and 3:1 for large text. AAA needs 7:1 and 4.5:1, respectively.|How is translucent text handled?|The tool composites translucent text over the background you enter. If your background has transparency, enter the final opaque colour after compositing it over the actual backdrop.
+检查两种颜色之间的 WCAG 对比度。|输入文字颜色和不透明的背景色。|读取对比度，例如 21:1。|按结果中的 WCAG 阈值判断是否达标。|阈值是多少？|AA 普通文字为 4.5:1，大号文字为 3:1。AAA 分别为 7:1 和 4.5:1。|如何处理半透明文字？|工具会把半透明文字与输入的背景色合成。若背景色也有透明度，请先将它与实际底色合成，再输入不透明的结果。
+2つの色の WCAG コントラスト比を確認します。|文字色と不透明な背景色を入力します。|21:1 のような比率を確認します。|表示された WCAG の基準を満たすか確認します。|基準はいくつですか？|AA は通常の文字で 4.5:1、大きな文字で 3:1 です。AAA はそれぞれ 7:1 と 4.5:1 です。|半透明の文字はどう扱われますか？|文字色を入力された背景色に合成します。背景色にも透明度がある場合は、実際の下地と合成してから不透明な色を入力してください。
 
 image-to-base64|base64-encoder-decoder|x
 Turn an image file into a data URL that can be pasted into HTML or CSS.|Drop or choose an image file.|Read the generated data:MIME;base64 text in the output box.|Copy the string into src or background-image.|Is the image uploaded?|No. The file is read in this tab and encoded locally.|How large is the result?|Base64 adds about a third of the original size plus the prefix, so use it for small images.

@@ -208,7 +208,7 @@ export function setup(el, t, $) {
     id === "json-diff"
       ? "JSON B"
       : id === "color-contrast-checker"
-        ? t("Second colour", "第二个颜色", "2番目の色")
+        ? t("Background colour (opaque)", "背景色（不透明）", "背景色（不透明）")
         : id === "hmac-generator" || id === "jwt-generator"
           ? t("Secret key", "密钥", "秘密鍵")
           : id === "aes-encryption"
@@ -403,7 +403,9 @@ export function setup(el, t, $) {
           : t("Check redirect", "检查跳转", "転送を確認");
   if (manual || uuid)
     options += `<button class="primary" id="run">${run} →</button>`;
-  const input = t("Input", "输入", "入力"),
+  const input = id === "color-contrast-checker"
+    ? t("Text colour", "文字颜色", "文字色")
+    : t("Input", "输入", "入力"),
     output = manual
       ? t("Output", "输出", "出力")
       : t("Live output", "实时输出", "リアルタイム出力");
