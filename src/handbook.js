@@ -64,6 +64,15 @@ export function handbook({
     : entry.faq;
   return `<div class="reading">
     <article class="manual">
+      <section id="faq"><h2>${qa}</h2>${answers.map(([q, a, source], index) => {
+        let link = "";
+        if (source) {
+          const [site, url] = source;
+          const label = l(`Original discussion on ${site}`, `${site} 原帖`, `${site} の元の投稿`);
+          link = `<p><a href="${esc(url)}">${esc(label)}</a></p>`;
+        }
+        return `<div id="faq-${index + 1}" class="answer"><h3>${esc(q)}</h3><p>${esc(a)}</p>${link}</div>`;
+      }).join("")}</section>
       <section id="how">
         <h2>${esc(how)}</h2>
         <p>${esc(entry.intro)}</p>
@@ -72,21 +81,12 @@ export function handbook({
         <a class="next-tool" href="${root + next.path}">${l("Continue with", "接着使用", "次に使うツール")} ${esc(next.title)} ${icon("ArrowRight", 16)}</a>
       </section>
       ${entry.story ? `<section class="notes"><h2>${esc(entry.story.heading)}</h2><p>${esc(entry.story.first)}</p><p>${esc(entry.story.second)}</p></section>` : extra}
-      <section id="faq"><h2>${qa}</h2>${answers.map(([q, a, source]) => {
-        let link = "";
-        if (source) {
-          const [site, url] = source;
-          const label = l(`Original discussion on ${site}`, `${site} 原帖`, `${site} の元の投稿`);
-          link = `<p><a href="${esc(url)}">${esc(label)}</a></p>`;
-        }
-        return `<div class="answer"><h3>${esc(q)}</h3><p>${esc(a)}</p>${link}</div>`;
-      }).join("")}</section>
     </article>
     <aside><div class="reader-links">
       <section><h2>${l("On this page", "本页目录", "このページの内容")}</h2>
       <a href="#work">${icon(item.icon, 17)}${esc(item.title)}</a>
-      <a href="#how">${icon("BookOpen", 17)}${l("Instructions & example", "用法与示例", "使い方と例")}</a>
-      <a href="#faq">${icon("MessageCircleQuestion", 17)}${qa}</a></section>
+      <a href="#faq">${icon("MessageCircleQuestion", 17)}${qa}</a>
+      <a href="#how">${icon("BookOpen", 17)}${l("Instructions & example", "用法与示例", "使い方と例")}</a></section>
       ${links ? `<section><h2>${related}</h2>${links}</section>` : ""}
     </div></aside>
   </div>`;

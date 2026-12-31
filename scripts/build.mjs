@@ -1,3 +1,4 @@
+import { addToolQuestions } from "./tool-questions.mjs";
 import { developerGuides } from "../src/developer-guides.js";
 import { declaudeSchema } from "../src/declaude.js";
 import { marked } from "marked";
@@ -59,28 +60,7 @@ for (const tool of developerTools) {
                 "処理の範囲と制限を確認して結果を保存します。",
               ],
       example: tool.sample,
-      faq: [
-        [
-          i === 0
-            ? "How do I use " + title + "?"
-            : i === 1
-              ? title + "如何处理输入？"
-              : title + "の使い方は？",
-          tool.hint[i],
-        ],
-        [
-          i === 0
-            ? "What input limits apply to " + title + "?"
-            : i === 1
-              ? title + "的输入限制是什么？"
-              : title + "の入力制限は？",
-          i === 0
-            ? "The workbench accepts 5 MB input, 1 MB settings and a 15-second processing window. Network services and application authorization require separate checks."
-            : i === 1
-              ? "输入上限 5 MB，设置上限 1 MB，处理上限 15 秒。网络服务和应用权限需另行检查。"
-              : "入力 5 MB、設定 1 MB、処理 15 秒が上限です。",
-        ],
-      ],
+      faq: [],
       ...(i === 0
         ? {
             story: {
@@ -103,11 +83,6 @@ discordBook.localized.forEach((entry, i) => {
     ["Choose the event date and its IANA time zone.", "Check the UTC instant and local preview.", "Copy :F for a full date or :R for a countdown, then paste the code in Discord."],
     ["选择活动日期及 IANA 时区。", "核对 UTC 时间和本地预览。", "复制 :F 完整日期或 :R 倒计时，粘贴到 Discord。"],
     ["イベントの日時と IANA タイムゾーンを選びます。", "UTC の時刻と表示例を確認します。", ":F の日時や :R の相対時刻を Discord に貼り付けます。"],
-  ][i];
-  entry.faq[1] = [
-    ["What if the local clock changes?", "A skipped time prompts you to pick another time. For a repeated time, select the intended UTC offset."],
-    ["遇到夏令时怎么办？", "跳过的时间需要另选，重复的时间需要明确选择 UTC 偏移。"],
-    ["夏時間の切り替えは？", "存在しない時刻は選び直し、重複時刻は UTC オフセットを選びます。"],
   ][i];
 });
 const combinationBook = book.get("json-combination-generator");
@@ -231,6 +206,7 @@ logBook.localized[0].story = {
     "Select Invalid lines only to isolate line four, or choose ERROR to locate the nested log.level record on line three. Selecting the first raw line preserves its 9007199254740993 identifier exactly.",
 };
 book.get("mcp-config-validator").next = "json-validator";
+addToolQuestions(book, fs.readFileSync("src/tool-questions.txt", "utf8"));
 for (const [id, heading, first, second] of read("src/cases.txt")) {
   const record = book.get(id)?.localized[0];
   if (

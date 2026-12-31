@@ -80,7 +80,17 @@ test("Every localized llms.txt link resolves to a published Markdown page", asyn
       assert.equal(page.status, 200, href);
       assert.match(page.headers.get("content-type"), /^text\/markdown/);
       assert.match(page.headers.get("link"), /rel="canonical"/);
-      assert.match(await page.text(), /# /, href);
+      const markdown = await page.text();
+      assert.match(markdown, /# /, href);
+      if (/\/tools\/[^/]+\/index\.md$/.test(href)) {
+        const faq = markdown.match(
+          /^## (?:Frequently asked questions|常见问题|よくある質問)\n([\s\S]*?)^## /m,
+        );
+        assert.ok(faq, href);
+        const pairs = [...faq[1].matchAll(/^### (.+[?？])\n\n(\S.*)/gm)];
+        assert.ok(pairs.length >= 3, href);
+        assert.doesNotMatch(faq[1], /What input limits apply to|的输入限制是什么？|の入力制限は？/);
+      }
     }
   }
 });

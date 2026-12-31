@@ -197,9 +197,9 @@ test("sitemap lastmod marks changed existing pages and preserves the public URL 
       const changed = {
         pages: [["/", "2026-12-28"], ["/tools/", "2026-12-21"]],
         tools: [
-          ...priorityTools.slice(0, 2).map((id) => [`/tools/${id}/`, id === "m3u8-player" ? "2026-12-29" : "2026-12-21"]),
-          ["/tools/decimal-to-hex/", "2026-12-22"],
-          ["/tools/video-to-m3u8/", "2026-12-23"],
+          ...priorityTools.slice(0, 2).map((id) => [`/tools/${id}/`, "2026-12-31"]),
+          ["/tools/decimal-to-hex/", "2026-12-31"],
+          ["/tools/video-to-m3u8/", "2026-12-31"],
         ],
         guides: [["/guides/unix-seconds-milliseconds/", "2026-12-23"]],
       }[kind];

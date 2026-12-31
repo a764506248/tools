@@ -1048,12 +1048,12 @@ function contrastText(foreground, background, t) {
 function colorFormats(src) {
   const rgb = colorRgb(src);
   const c = Color(src.trim());
-  const [L, C, H] = oklchOf(rgb);
+  const [h, s, v] = c.hsv().round(2).array();
   return [
     "HEX      " + c.hex(),
     "RGB      " + c.rgb().string(),
     "HSL      " + c.hsl().string(),
-    "HSV      " + c.hsv().string(),
+    `HSV      hsv(${h}, ${s}%, ${v}%)`,
     "OKLCH    " + oklchString(rgb),
   ].join("\n");
 }

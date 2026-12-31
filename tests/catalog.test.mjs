@@ -334,7 +334,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
         /<article class="manual">(.*?)<\/article>/s,
       )?.[1];
       assert.ok(manual, url);
-      const intro = manual.match(/<p>(.*?)<\/p>/s)[1];
+      const intro = manual.match(/<section id="how">.*?<p>(.*?)<\/p>/s)[1];
       assert.ok(!intros.has(intro), url);
       intros.add(intro);
       assert.equal(manual.match(/<li>/g)?.length, 3, url);
@@ -348,14 +348,25 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
       ];
       const slug = new URL(url).pathname.split("/").at(-2);
       const community = toolQA[slug];
-      const baseCount = { "diff-checker": 5, "yaml-validator": 3 }[slug] ?? 2;
-      assert.equal(faq.length, baseCount + Number(Boolean(community)), url);
+      const baseCount = { "diff-checker": 6, "yaml-validator": 4 }[slug] ?? 3;
+      assert.ok(html.includes('id="work"') && html.indexOf('id="work"') < html.indexOf('id="faq"'), url);
+      assert.ok(manual.indexOf('id="faq"') < manual.indexOf('id="how"'), url);
+      assert.doesNotMatch(manual, /What input limits apply to|如何处理输入？|の入力制限は？/);
+      for (const [index, [, q, a]] of faq.entries()) {
+        assert.ok(manual.includes(`id="faq-${index + 1}" class="answer"`), url);
+        assert.match(q, /[?？]$/, url + " " + q);
+        assert.ok(a.trim(), url);
+      }
+      assert.ok(faq.length >= baseCount + Number(Boolean(community)), url);
       if (community) {
         const [question] = community.localized[["en", "zh", "ja"].indexOf(locale)];
         assert.equal(faq.at(-1)[1], question, url);
         assert.ok(manual.includes(`href="${community.source[1]}"`), url);
       }
-      for (const [, q] of faq) questions.add(q);
+      for (const [, q] of faq) {
+        assert.ok(!questions.has(q), "Repeated question on " + url + ": " + q);
+        questions.add(q);
+      }
       assert.ok(
         manual.includes('class="next-tool" href="' + prefix + "/tools/"),
         url,
@@ -404,7 +415,7 @@ test("first visit seeds D1 and renders every localized canonical page", async ()
     }
   }
   assert.equal(intros.size, 357 + developerTools.length * 3);
-  assert.equal(questions.size, 726 + developerTools.length * 6 + 3 * Object.keys(toolQA).length);
+
   const reached = new Set([origin + "/"]);
   for (const url of reached)
     for (const target of edges.get(url)) reached.add(target);

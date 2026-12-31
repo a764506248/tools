@@ -1,0 +1,758 @@
+qr-code-generator
+Will my printed QR code stop working if I close this page?|A static QR code stores the text you entered. Scan the downloaded PNG after closing the tab. A website link still depends on that address staying online.
+关掉生成器，印好的二维码还有效吗？|静态二维码把内容写进了图案。关掉页面，再扫一次下载的 PNG 就能验证。若里面放的是网址，网页能否打开取决于该地址是否还有效。
+作成画面を閉じても印刷した QR コードは使えますか？|入力内容は図柄に記録されます。タブを閉じて保存した PNG を読み取ってみてください。リンク先を開くには、その URL が引き続き有効である必要があります。
+
+url-encoder-decoder
+Why does my return URL lose everything after the first &?|Encode the inner URL as one parameter value. For example, a=1&b=2 inside that value becomes a%3D1%26b%3D2. Keep the outer query separators intact.
+回调地址里第二个参数怎么丢了？|内层网址里的 & 会被当成外层参数的分隔符。把完整的回调地址作为一个值编码一次，例如其中的 a=1&b=2 会变成 a%3D1%26b%3D2，再拼到外层网址。
+戻り先 URL の 2 番目のパラメータが消えるのはなぜですか？|内側の & が外側の区切りとして扱われます。戻り先全体を一つの値としてエンコードすると、その中の a=1&b=2 は a%3D1%26b%3D2 になります。
+
+json-formatter
+Why does my JSON work in a config file but fail to format here?|Some configuration parsers accept comments and trailing commas. Try {"id":1,} and remove the last comma. Review the proposed repair before applying it to the full file.
+配置文件能用，为什么粘贴到 JSON 格式化工具就报错？|有的配置文件允许注释和末尾逗号，标准 JSON 不允许。比如 {"id":1,} 要去掉 1 后面的逗号。使用修复功能时，先核对改动再应用。
+設定ファイルでは動くのに JSON の整形でエラーになるのはなぜですか？|設定によってはコメントや末尾のカンマを許容します。標準 JSON では {"id":1,} の最後のカンマを削除します。修正案は適用前に確認してください。
+
+qr-code-decoder
+How can I read a QR code on my own phone without opening the link?|Save a screenshot and select it from your photos here. Read the decoded text before tapping any link. For a short URL you can only see the address encoded in the image.
+二维码就在我手机屏幕上，怎么不打开链接先看网址？|截屏后在这里选取相册中的截图，识别完成就能查看原文，无需点开链接。若码里写的是短网址，识别结果只显示这个短网址。
+自分のスマホに表示された QR コードの URL だけを確認できますか？|スクリーンショットを撮り、ここで写真から選びます。リンクを開かずに読み取り結果を確認できます。短縮 URL の場合は画像に記録された短縮先の文字列までが表示されます。
+
+jwt-decoder
+Should I paste the whole Authorization header into a JWT decoder?|Remove the Authorization: label. This reader accepts a leading Bearer prefix or just the three dot-separated parts of a test token.
+解码 JWT 时，前面的 Bearer 也要粘贴吗？|可以保留 Bearer，也可以只粘贴测试令牌里用两个点隔开的三段。去掉请求头名称 Authorization: 和多余的引号。
+JWT のデコードに Bearer も含めますか？|先頭の Bearer は残しても省いても構いません。テスト用のヘッダーから Authorization: と余分な引用符を外します。
+
+image-compressor
+How can I get a photo under 500 KB without making the text blurry?|Crop unused margins first. Reduce the width to the largest size you need, then lower quality gradually. Check the output byte count and read the smallest text at actual size.
+照片要压到 500 KB 以内，怎么让上面的小字还能看清？|先裁掉无用边缘，把宽度缩到实际需要的尺寸，再逐步降低质量。每次看导出字节数，按原尺寸检查最小的字，达标就停。
+写真の文字を読めるまま 500 KB 以下にするには？|不要な余白を切り、必要な表示幅に縮めてから画質を少しずつ下げます。出力サイズを確認し、等倍で小さな文字が読めるか確かめます。
+
+base64-encoder-decoder
+Why do I get a different Base64 string for the same word in a terminal?|Check for a trailing line feed. The UTF-8 text hello encodes to aGVsbG8=, while hello followed by LF gives aGVsbG8K. Decode both and compare the last character.
+同样是 hello，为什么命令行和网页算出的 Base64 不一样？|检查末尾有没有换行。UTF-8 文本 hello 对应 aGVsbG8=，末尾多一个换行符 LF 就变成 aGVsbG8K。解码后对照最后一个字符。
+同じ「日本語」なのに Base64 の末尾に Cg== が付くのはなぜですか？|末尾の改行を確認してください。UTF-8 の「日本語」だけなら 5pel5pys6Kqe、末尾に LF が一つあると 5pel5pys6KqeCg== になります。
+
+timestamp-converter
+Is 1700000000123 a Unix timestamp in seconds or milliseconds?|For a recent event, try milliseconds. This value gives 2023-11-14T22:13:20.123Z. Treat digit count as a clue and confirm the unit in the source data.
+接口返回 1700000000123，时间戳要除以 1000 吗？|选择毫秒就能直接换算，结果是 2023-11-14T22:13:20.123Z。只有接收方要求秒时才除以 1000，取整会丢掉末尾的 123 毫秒。
+Unix 時刻の 1700000000123 は秒ですか、ミリ秒ですか？|最近の記録ならミリ秒を選んでください。UTC で 2023-11-14T22:13:20.123Z になります。桁数は目安なので、取得元の単位も確認します。
+
+json-to-csv
+Why does my CSV have empty cells even though every JSON record has data?|Columns come from all records. In [{"a":1},{"b":2}], the first row has no b and the second has no a. Check the original keys before filling blanks with zeros.
+每条 JSON 都有数据，导出的 CSV 为什么还有空格子？|列名取自所有记录。例如 [{"a":1},{"b":2}] 会有 a、b 两列，第一行缺 b，第二行缺 a。先核对字段名再决定要不要补值。
+各レコードに値があるのに CSV に空欄ができるのはなぜですか？|全レコードのキーが列になります。[{"a":1},{"b":2}] なら 1 行目の b と 2 行目の a が空欄です。補完する前にキーを確認してください。
+
+url-parser
+Why is the part after # missing from my URL query parameters?|The # starts a fragment. In /search?q=red#top the value of q is red. To include a literal # in the search term, use %23.
+为什么网址里 # 后面的内容没出现在查询参数里？|# 开始的是片段。例如 /search?q=red#top 中 q 的值是 red。若搜索词本身包含井号，把井号写成 %23。
+URL の # 以降がクエリに含まれないのはなぜですか？|# から先はフラグメントです。/search?q=red#top の q は red です。検索語に # を含めたい場合は %23 と書きます。
+
+jwt-expiry-checker
+Why does my JWT expire thousands of years from now?|Check the unit of exp. JWT uses seconds since the Unix epoch. A millisecond value such as 1700000000000 represents 1700000000 seconds after conversion. Correct the unit at issuance.
+为什么 JWT 的过期时间跑到了几万年以后？|先查签发端是否把毫秒写进了 exp。JWT 时间用秒，例如毫秒值 1700000000000 换成秒是 1700000000。应在签发端统一单位。
+JWT の有効期限が何万年も先になるのはなぜですか？|発行側で exp にミリ秒を入れていないか確認します。JWT は秒単位なので、1700000000000 ミリ秒なら 1700000000 秒として発行します。
+
+url-query-builder
+How do I pass two colors under the same URL parameter?|Enter color=red and color=blue on separate lines. Check for color=red&color=blue in the query and confirm that the receiving app accepts repeated keys.
+同一个网址参数怎么同时传红色和蓝色？|分两行填写 color=red 和 color=blue，生成的查询串里会有 color=red&color=blue。再确认接口支持同名参数多次出现。
+URL の同じパラメータに色を二つ指定するには？|color=red と color=blue を別々の行に入力します。color=red&color=blue という結果になり、受け取る側が同名キーに対応していれば両方を渡せます。
+
+base64url
+Why does a plus sign in my Base64 value turn into a space in a URL?|Form query parsing treats + as a space. If the receiver expects Base64URL, try 🍣, which gives 8J-Now instead of standard Base64's 8J+Now==. For standard Base64, percent-encode the parameter.
+Base64 放到网址里，加号怎么变成空格了？|表单解析会把 + 当空格。若接口收 Base64URL，试试 🍣，它会编码成 8J-Now。若要求标准 Base64，就把 8J+Now== 作为查询参数值做百分号编码。
+Base64 を URL に入れると + が空白になるのはなぜですか？|フォーム形式では + を空白として読みます。🍣 は標準 Base64 で 8J+Now==、パディングなしの Base64URL で 8J-Now です。標準形式が必要なら値を URL エンコードします。
+
+regex-tester
+How do I match a literal dot instead of any character in a regex?|Try a\.b on a.b and axb. Only a.b should match. An unescaped dot also matches the x in axb.
+正则里怎么只匹配小数点，不匹配其他字符？|在模式框里直接输入 a\.b，用 a.b 和 axb 测试。只有 a.b 会命中。去掉反斜线后，点号也能匹配 x。
+正規表現でドットそのものに一致させるには？|パターンに a\.b と入力し、a.b と axb で試します。前者だけが一致します。バックスラッシュを外すと x にも一致します。
+
+word-counter
+Why does a form reject my text even though it is under the character limit?|Check whether the limit is in UTF-8 bytes. A takes one byte and 中 takes three. Compare the byte count including spaces and line breaks with the form's limit.
+字数没超，为什么表单还提示内容太长？|先看上限按字符还是字节计算。UTF-8 里 A 占 1 字节，中占 3 字节。把空格和换行一起粘贴进来，对照字节数。
+文字数が制限内でもフォームに送れないのはなぜですか？|バイト数の制限かもしれません。UTF-8 では A は 1 バイト、あ は 3 バイトです。空白や改行も含めてバイト数を比べてください。
+
+duplicate-line-remover
+Why do two identical-looking lines survive deduplication?|Check for trailing spaces or tabs. A line ending in a space differs from the same line without it. Trim a copy and compare the results before changing the original.
+明明两行看起来一样，为什么去重后都还在？|检查行尾的空格或制表符。编号后多一个空格也会被当成另一行。先在副本里去掉行尾空白，再比较去重结果。
+同じに見える行が重複削除後も残るのはなぜですか？|行末の空白やタブを確認します。末尾に空白が一つあるだけでも別の行です。コピーで行末の空白を取り除いてから再度比較してください。
+
+json-diff
+Why does JSON diff flag 42 and "42" as different?|The first value is a number and the second is a string. Compare {"id":42} with {"id":"42"} to isolate a type change at id.
+JSON 对比里两个值都是 42，为什么也标成变更？|42 是数字，"42" 是字符串。分别放入 {"id":42} 和 {"id":"42"}，就能看到 id 字段的类型变化。
+JSON 比較で同じ 42 が変更扱いになるのはなぜですか？|42 は数値で "42" は文字列です。{"id":42} と {"id":"42"} を比較して id の型を確認します。
+
+json-escape-unescape
+How do I put a Windows path in a JSON string?|Encode C:\temp as "C:\\temp". A single \t in a JSON string would turn into a tab when decoded.
+Windows 路径放进 JSON 后，为什么多了一个制表符？|把 C:\temp 写成 "C:\\temp"。在 JSON 字符串中，单个反斜线加 t 会被解读为制表符。
+Windows のパスを JSON に入れるとタブに変わるのはなぜですか？|C:\temp は "C:\\temp" と書きます。JSON 文字列の \t はタブとして解釈されます。
+
+json-validator
+Why do I get Unexpected token < when parsing an API response?|Check the start of the response body. If it starts with <!doctype html>, inspect the HTTP status and final URL for an error or sign-in page before parsing JSON.
+接口报 Unexpected token <，该改哪一段 JSON？|先看响应正文开头。如果是 <!doctype html>，检查 HTTP 状态码和最终网址，看看接口是否返回了登录页或错误页。
+API の JSON で Unexpected token < が出たら何を確認しますか？|本文が <!doctype html> で始まる場合は、HTTP ステータスと最終 URL を調べます。ログイン画面やエラーページが返っている可能性があります。
+
+json-minifier
+Will minifying JSON remove spaces inside names?|Spaces inside strings stay intact. { "city": "New York" } becomes {"city":"New York"} with the space between the words preserved.
+JSON 压成一行会把英文名中间的空格删掉吗？|字符串里的空格会保留。例如 { "city": "New York" } 会变成 {"city":"New York"}。
+JSON を 1 行にすると名前の中の空白も消えますか？|文字列内の空白は残ります。{ "city": "New York" } は {"city":"New York"} になります。
+
+json-key-sorter
+Can I sort keys inside nested JSON objects too?|Yes. Sorting {"user":{"z":1,"a":2}} puts a before z inside user. Check nested keys when comparing two configuration files.
+怎么把 JSON 里嵌套对象的键也排好序？|直接放入整个文档，工具会逐层排序。比如 {"user":{"z":1,"a":2}} 里的 user 对象会先显示 a，再显示 z。
+JSON の入れ子のキーもまとめて並べ替えられますか？|文書全体を入力すると各階層で並べ替えます。{"user":{"z":1,"a":2}} では user の中で a が z より先になります。
+
+json-to-typescript
+How do I type a JSON field that is missing from some API responses?|If the API may omit a string field, use name?: string. Check a response without name and another with it before editing the generated type.
+接口有时不返回 name，生成的 TypeScript 类型怎么改？|如果 name 出现时一定是字符串，可以写 name?: string。先分别找一条有 name 和没有 name 的响应，核对接口约定。
+API が name を返さない場合、TypeScript の型はどう書きますか？|値があるときは文字列なら name?: string と書けます。name の有無が異なる応答を一つずつ確認します。
+
+json-to-zod
+Should I use optional or nullable for a Zod field?|Use .optional() when the key may be missing and .nullable() when the value may be null. Test {} and {"name":null} separately with safeParse.
+Zod 里的 optional 和 nullable 怎么选？|字段可以省略时用 .optional()，允许传 null 时用 .nullable()。分别用 {} 和 {"name":null} 运行 safeParse，核对两种情况。
+Zod の optional と nullable はどう使い分けますか？|キーを省略できる場合は .optional()、null を許す場合は .nullable() です。{} と {"name":null} を別々に safeParse で試します。
+
+json-to-json-schema
+Why did my generated JSON Schema mark every field as required?|A single example only shows the fields present. Remove optional names from required and validate a second example that omits those keys.
+为什么生成的 JSON Schema 把所有字段都设成了必填？|单条样本只能说明有哪些字段。把可选字段名从 required 中移除，再用缺少这些字段的样本验证一次。
+生成した JSON Schema で全項目が必須になるのはなぜですか？|一例だけでは省略できる項目が分かりません。任意の項目名を required から外し、そのキーがない例でも検証します。
+
+json-to-yaml
+How do I turn a JSON list into a YAML list instead of a single line of text?|Pass an actual array such as {"tags":["red","blue"]}. A quoted value like "red,blue" stays one string.
+JSON 转 YAML 时怎样让两个标签变成列表？|输入数组 {"tags":["red","blue"]}。如果输入的是 "red,blue"，逗号仍然是字符串的一部分，无法自动分成两项。
+JSON のタグを YAML のリストに変換するには？|{"tags":["red","blue"]} のように配列で渡します。"red,blue" はカンマを含む一つの文字列のままです。
+
+yaml-to-json
+Why does an empty YAML field become null in JSON?|A key with no value such as name: resolves to null. Write name: "" for an empty string, then convert again.
+YAML 转 JSON 后空字段为什么变成了 null？|只写 name: 会得到 null。需要空字符串时写 name: ""，再转换并检查结果。
+YAML の空欄が JSON で null になるのはなぜですか？|name: だけだと null になります。空文字列にしたい場合は name: "" と書いて変換します。
+
+csv-to-json
+How do I keep a comma in a CSV address from creating an extra JSON field?|Quote the entire cell. With headers id,city, the row 1,"Paris, France" produces a single city value containing the comma.
+CSV 地址里有逗号，转成 JSON 怎么避免多出一列？|给整个单元格加双引号。表头为 id,city 时，数据行写成 1,"Paris, France"，city 就会保留完整地址。
+住所のカンマで CSV の列がずれる場合はどうしますか？|セル全体を二重引用符で囲みます。見出しが id,city なら 1,"Paris, France" と書くと city に住所全体が入ります。
+
+json-to-xml
+Why does JSON to XML fail on a key like "first name"?|An XML element name cannot contain a space. Rename that key to first_name and check the tag names the receiving system expects.
+JSON 键名是 first name，转 XML 为什么报错？|XML 元素名不能带空格。可以先改成 first_name，再核对接收方要求的标签名称。
+JSON の first name というキーで XML 変換に失敗するのはなぜですか？|XML の要素名に空白は使えません。first_name などに変更し、受け取り側のタグ名と照合してください。
+
+xml-to-json
+Where do XML attributes go in the JSON output?|Look for keys starting with @_. For example, the id in <item id="007"/> appears under @_id.
+XML 转 JSON 后，标签上的 id 属性去哪了？|找带 @_ 前缀的键。例如 <item id="007"/> 的 id 属性会放在 @_id 中。
+XML の属性は JSON のどこに入りますか？|@_ で始まるキーを探します。例えば <item id="007"/> の id 属性は @_id に入ります。
+
+json-to-html-table
+How can I show one HTML table row per order?|Pass the orders array itself. If you paste {"orders":[{"id":1},{"id":2}]}, the list sits in one cell. Paste [{"id":1},{"id":2}] to get two rows.
+订单 JSON 转成 HTML 表格后全挤在一个格子里，怎么分行？|只粘贴 orders 里的数组。例如 [{"id":1},{"id":2}] 会生成两行。保留外层 orders 对象时，数组会放在一个单元格里。
+注文が HTML 表の一つのセルに入ってしまう場合は？|orders の中の配列だけを入力します。[{"id":1},{"id":2}] なら 2 行になり、外側のオブジェクトを残すと配列全体が 1 セルに入ります。
+
+json-to-markdown-table
+Can I make a Markdown table from a JSON array of strings?|Give each value a column name. Change ["tea","coffee"] to [{"drink":"tea"},{"drink":"coffee"}] to create two rows under drink.
+只有字符串的 JSON 数组怎么转成 Markdown 表格？|先给每个值加列名。例如把 ["茶","咖啡"] 改为 [{"饮品":"茶"},{"饮品":"咖啡"}]，就能得到一列两行数据。
+文字列だけの JSON 配列を Markdown の表にするには？|各値に列名を付けます。["茶","水"] を [{"飲み物":"茶"},{"飲み物":"水"}] にすると 1 列 2 行のデータになります。
+
+html-entity-encoder-decoder
+How can I show <div> as text on a web page?|Encode the angle brackets as &lt;div&gt; in HTML source. In a visual editor, first check whether it escapes pasted text for you.
+怎么让网页直接显示 <div> 这几个字符？|在 HTML 源码里写 &lt;div&gt;。使用可视化编辑器时先试着粘贴原文，有些编辑器会自动转义。
+ページに <div> とそのまま表示するには？|HTML ソースに &lt;div&gt; と書きます。ビジュアルエディターでは入力時に自動変換される場合があります。
+
+color-converter
+What RGB color is the three-digit hex code #abc?|Double each digit to get #aabbcc. Its red, green and blue values are 170, 187 and 204.
+三位色值 #abc 换成 RGB 是多少？|每一位分别重复一次得到 #aabbcc，对应 RGB 的红、绿、蓝三个值是 170、187、204。
+3 桁のカラーコード #abc を RGB にするといくつですか？|各桁を二つずつ並べて #aabbcc にします。RGB の値は順に 170、187、204 です。
+
+uuid-generator
+How do I generate 50 UUIDs for a spreadsheet column?|Set the count to 50 and copy the lines into the first cell of an empty column without entering cell edit mode. Check that the paste fills 50 rows.
+想给表格里的 50 行数据各生成一个 UUID，怎么一次填完？|把数量设成 50，复制结果，单击空列的第一个单元格后粘贴。不要双击进入编辑状态，粘贴后核对是否占了 50 行。
+表計算の 50 行に別々の UUID を入れるには？|件数を 50 にして結果をコピーします。空の列の先頭セルを一度クリックして貼り付け、50 行に分かれたか確認します。
+
+sha256-generator
+Why does a SHA-256 digest have 64 characters if the name says 256?|Each hexadecimal digit represents four bits. The 256-bit digest therefore takes 64 hex digits, including any leading zeros.
+SHA-256 说是 256 位，为什么结果只有 64 个字符？|每个十六进制字符表示 4 个比特，所以 256 比特写成十六进制正好是 64 个字符。开头的零也要保留。
+SHA-256 が 256 ビットなのに 64 文字になるのはなぜですか？|16 進数 1 桁で 4 ビットを表すため、256 ビットは 64 桁になります。先頭のゼロも含めます。
+
+css-formatter-minifier
+Can I paste a whole <style> block into the CSS formatter?|Copy just the rules between the tags. For example, paste .card{padding:1rem} and put the formatted CSS back inside the style block.
+格式化 CSS 时要把 <style> 标签一起粘贴吗？|只粘贴标签之间的规则，例如 .card{padding:1rem}。格式化完成后，再把结果放回原来的 style 标签内。
+CSS 整形時に <style> タグも貼り付けますか？|タグ内の .card{padding:1rem} のようなルールだけを入力し、整形後に元の style 要素へ戻します。
+
+photo-collage-maker
+How do I put two photos side by side in one image?|Select both photos and set the column count to two. For a vertical pair, use one column. Check the preview before saving the PNG.
+怎么把两张照片左右拼成一张？|同时选中两张照片，把列数设为 2。想上下拼就选 1 列，核对预览后再保存 PNG。
+写真 2 枚を横に並べて 1 枚にするには？|2 枚を選び、列数を 2 にします。縦に並べるなら 1 列です。プレビューを確認して PNG を保存します。
+
+m3u8-player
+Why does my M3U8 load but the first .ts file returns 404?|Check the resolved segment URL. In /video/index.m3u8, part.ts points to /video/part.ts while /part.ts points to the site root. Compare that request with the uploaded file path.
+M3U8 能打开，为什么第一个 ts 分片就报 404？|检查浏览器实际请求的路径。在 /video/index.m3u8 里，part.ts 指向 /video/part.ts，写成 /part.ts 就会去网站根目录找。对照上传位置检查开头的斜线。
+M3U8 は読めるのに最初の ts ファイルが 404 になるのはなぜですか？|/video/index.m3u8 内の part.ts は /video/part.ts、/part.ts はサイト直下を指します。実際のリクエスト先と配置場所を比較します。
+
+video-to-m3u8
+Which files from the HLS download do I need to upload?|Extract the archive and upload the playlist and all referenced segments together. Keep their relative paths and test playback beyond the first segment.
+MP4 转 M3U8 后，只上传那个 m3u8 文件就能播吗？|还要上传列表引用的所有媒体分片。解压后保持目录结构一起上传，用播放器测试能否连续播放到第二个分片。
+MP4 を HLS に変換したら m3u8 ファイルだけアップロードすればいいですか？|リストにある分割ファイルも必要です。展開したフォルダー構成を保って配置し、次の区間まで再生できるか確認します。
+
+redirect-checker
+Why does the redirect checker return 405 for a page I can open?|The server may reject HEAD. Switch to GET and compare the status. If the browser still blocks access, check its cross-origin error message.
+网页能打开，检查跳转时为什么返回 405？|服务器可能不接受默认的 HEAD 请求。切换到 GET 后再看状态码。如果仍无法读取响应，检查浏览器有没有提示跨域错误。
+開けるページなのに転送チェックで 405 が出るのはなぜですか？|サーバーが HEAD を許可していない場合があります。GET に切り替えて再確認し、読み取れない場合はブラウザーの CORS エラーも調べます。
+
+url-shortener
+Can I tell which campaign a short link came from?|Add campaign parameters such as utm_source=poster to the destination before shortening it. Open a test link and check the final URL, since later redirects may drop parameters.
+海报和群聊用同一个页面，短链接怎么区分来源？|先在目标网址上分别加 utm_source=poster 和 utm_source=chat，再各生成一条短链接。试着打开，确认后续跳转仍保留这些参数。
+ポスターとチャットの短縮リンクを区別するには？|元の URL にそれぞれ utm_source=poster と utm_source=chat を付けてから短縮します。転送先でもパラメータが残るか確かめます。
+
+image-hosting
+How do I embed a hosted screenshot in a Markdown document?|Copy the direct image URL and put it inside ![Screenshot](URL). Preview the document and check that the screenshot contains only information you intend to publish.
+上传截图后，怎么在 Markdown 里直接显示图片？|复制图片直链，替换 ![截图](图片网址) 中的图片网址。预览文档，确认图中只有你打算公开的信息。
+アップロードした画像を Markdown に表示するには？|画像の直リンクをコピーし、![説明](URL) の URL を置き換えます。公開してよい内容だけが写っているかプレビューで確認します。
+
+json-viewer
+How do I find the path to the second item in a JSON array?|Expand items and select the field in the second record. Array indexes start at zero, so its price is at $.items[1].price. Copy the path from the tree.
+怎么复制 JSON 数组里第二条商品的价格路径？|展开 items，选中第二条记录的 price 再复制路径。数组从 0 开始计数，所以对应的是 $.items[1].price。
+JSON 配列の 2 件目の価格を指すパスを取得するには？|items を展開して 2 件目の price を選び、パスをコピーします。添字は 0 から始まるため $.items[1].price です。
+
+binary-translator
+Why does entering 01000001 give me A when I want to encode the digits?|The translator recognizes a complete eight-bit group as a byte. Use Text to Binary to encode the eight typed digits as eight characters.
+想把 01000001 当成文字转换，怎么却得到了 A？|这里会把完整的八位二进制当作一个字节来读。要把这八个数字当文字编码，请用「文本转二进制」。
+01000001 を入力すると A になります。数字のまま変換するには？|8 桁のビット列は 1 バイトとして読み取ります。数字を 8 文字として扱うにはテキストからバイナリへの変換を使います。
+
+binary-to-decimal
+Why does 11111111 convert to 255 when I expected -1?|Here the digits give a positive integer. The same bits mean -1 only when interpreted as an eight-bit signed two's complement value.
+二进制 11111111 为什么算出 255，我以为是 -1？|这里按正整数读取这串数字。按 8 位有符号补码解释同一组位时，结果才是 -1。
+11111111 が -1 ではなく 255 になるのはなぜですか？|ここでは正の整数として読み取ります。同じビット列を符号付き 8 ビットの 2 の補数として読むと -1 です。
+
+decimal-to-binary
+How do I write decimal 5 as an eight-bit binary number?|Convert 5 to 101, then add zeros on the left until there are eight digits. The result is 00000101.
+十进制 5 怎么写成 8 位二进制？|5 转换后是 101，在左边补零到 8 位就得到 00000101。
+10 進数の 5 を 8 ビットで表すには？|5 は 2 進数で 101 です。左側にゼロを足して 8 桁にすると 00000101 になります。
+
+hex-to-decimal
+How do I read the red channel of #FF8000 as a decimal number?|Convert the first pair FF on its own to get 255. The next two pairs, 80 and 00, give green 128 and blue 0.
+颜色 #FF8000 的红色通道是多少？|只取井号后第一组 FF 转换，得到 255。后两组 80 和 00 分别代表绿色 128、蓝色 0。
+#FF8000 の赤だけを 10 進数にするには？|先頭の FF だけを変換すると 255 です。残りの 80 と 00 は緑 128、青 0 に対応します。
+
+decimal-to-hex
+How do I turn RGB values 255, 128, 16 into a hex color?|Convert each channel separately to FF, 80 and 10. Join the two-digit pairs in RGB order and add # to get #FF8010.
+RGB 的 255、128、16 怎么换成网页颜色代码？|三个数分开转换，得到 FF、80、10。每个通道占两位，按红绿蓝顺序拼接后加井号，结果是 #FF8010。
+RGB の 255、128、16 をカラーコードにするには？|個別に変換した FF、80、10 を各 2 桁で順に並べます。先頭に # を付けると #FF8010 です。
+
+binary-to-text
+What does 01001000 01101001 spell?|It reads Hi. The first byte represents uppercase H and the second represents lowercase i. Try decoding each group separately.
+二进制 01001000 01101001 翻译成文字是什么？|结果是 Hi。前八位表示大写 H，后八位是小写 i，可以分开粘贴验证。
+01001000 01101001 を文字に戻すと何になりますか？|Hi です。最初の 8 ビットは大文字の H、次は小文字の i です。分けて変換しても確認できます。
+
+text-to-binary
+How do I tell a space from the digit zero in binary text?|A regular space is 00100000 and the character 0 is 00110000. Try typing A 0 and check the last two groups.
+文本里的空格和数字 0 转成二进制有什么区别？|普通空格是 00100000，字符 0 是 00110000。输入 A 0，比较最后两组就能看出差别。
+空白と数字の 0 はバイナリでどう違いますか？|半角スペースは 00100000、文字の 0 は 00110000 です。A 0 と入力して末尾の 2 組を比較できます。
+
+hex-to-binary
+How do I read each hex digit of A5 as four bits?|Read each hex digit as four bits. A is 1010 and 5 is 0101, so the byte is 1010 0101.
+十六进制 A5 转成二进制怎么分组看？|每个十六进制位对应四个比特。A 对应 1010，5 对应 0101，合在一起就是 1010 0101。
+16 進数 A5 のビット列はどこで区切りますか？|1 桁を 4 ビットとして読みます。A が 1010、5 が 0101 なので、1010 0101 と区切れます。
+
+octal-to-decimal
+Why does octal 755 convert to decimal 493?|The places count powers of eight. Multiply 7 by 64 and 5 by 8, then add the last 5 to get 493.
+为什么八进制 755 换成十进制是 493？|从右到左三位的权重是 1、8、64，算式为 7 × 64 + 5 × 8 + 5 = 493。
+8 進数の 755 が 10 進数で 493 になる計算方法は？|右から順に 1、8、64 の重みがあります。7 × 64 + 5 × 8 + 5 で 493 です。
+
+binary-calculator
+Why does 10 + 10 give 100 in the binary calculator?|Each 10 means decimal 2. Adding the two values gives decimal 4, written as 100 in binary.
+二进制计算器里 10 加 10 为什么等于 100？|两个 10 都代表十进制的 2，相加得到十进制的 4，写成二进制就是 100。
+2 進数の 10 + 10 が 100 になるのはなぜですか？|10 は 10 進数の 2 に当たります。2 個足すと 4 になり、2 進数では 100 と書きます。
+
+case-converter
+How do I convert user_name to userName without capitalizing the first letter?|Choose camelCase for userName. PascalCase produces UserName, which starts with a capital.
+怎么把 user_name 改成首字母小写的 userName？|选择 camelCase 就会得到 userName。若结果是 UserName，检查是否选成了 PascalCase。
+user_name を先頭が小文字の userName にするには？|camelCase を選びます。PascalCase を選ぶと先頭が大文字の UserName になります。
+
+diff-checker
+Why does a one-word edit show up as both a removed line and an added line?|The old line is paired with its replacement. Compare the two adjacent lines before counting them as separate edits.
+只改了一个词，文本对比怎么显示删了一行又加了一行？|工具按行比较，旧行显示为删除，新行显示为新增。对照相邻两行的内容，就能看出这次替换改了哪个词。
+単語を一つ直しただけで削除と追加の両方が出るのはなぜですか？|行単位で比較し、元の行を削除、修正後の行を追加として表示します。隣り合う 2 行を見比べてください。
+
+lorem-ipsum-generator
+How can I check whether a card handles a long product name?|Paste a paragraph into the card and narrow the preview. Also test a long unbroken name, since filler text with spaces can wrap much earlier.
+用占位文字怎么测试商品卡片会不会被撑开？|先放一段占位文字，缩窄预览宽度，再试一个没有空格的长商品名。带空格的段落容易换行，可能看不出溢出问题。
+商品カードの文字あふれをダミーテキストで調べるには？|段落を入れて表示幅を狭めます。空白のある文章は折り返しやすいため、空白のない長い商品名でも試します。
+
+sort-text
+Why does 10 appear before 2 when I sort a list?|Text sorting compares the first characters. Choose numeric order for lines starting with numbers so 2 comes before 10.
+为什么排序后 10 在 2 前面？|按文本排序先比较首字符。每行以数字开头时，切换到数字排序就能让 2 排在 10 前面。
+並べ替えると 10 が 2 より先になるのはなぜですか？|文字順では先頭の文字から比較します。行頭が数字なら数値順にすると 2 が 10 より先になります。
+
+px-to-rem
+Why is 24px showing as 1.2rem on my site instead of 1.5rem?|Check the computed font size of the html element. With a 20px root, 24 ÷ 20 gives 1.2rem. Set the converter base to 20.
+同样是 24px，为什么项目里是 1.2rem，换算器却是 1.5rem？|检查 html 元素的实际字号。根字号是 20px 时，24 ÷ 20 等于 1.2rem。把换算基准从 16 改为 20 即可。
+24px がサイトでは 1.2rem、変換すると 1.5rem になるのはなぜですか？|html 要素の計算済みフォントサイズを確認します。20px なら基準を 20 に設定します。24 ÷ 20 で 1.2rem です。
+
+css-gradient-generator
+How do I make a CSS gradient run from left to right?|Start with linear 90deg on the first line. Put red 0% and blue 100% on separate lines below it to get red on the left and blue on the right.
+CSS 渐变怎么从左往右变色？|第一行填 linear 90deg，下面两行分别写 red 0% 和 blue 100%，就能得到左红右蓝的渐变。
+CSS のグラデーションを左から右にするには？|1 行目に linear 90deg、次の 2 行に red 0% と blue 100% を入力すると、左が赤、右が青になります。
+
+box-shadow-generator
+How do I move a CSS shadow down without shifting it sideways?|Use zero for the first offset and a positive second offset. Try 0 6px 12px #0003 for a soft shadow below a card.
+怎么让 CSS 阴影往下偏，不往左右偏？|第一个偏移量填 0，第二个填正值。试试 0 6px 12px #0003，阴影中心会下移 6px。
+CSS の影を横にずらさず下に移すには？|最初の値を 0、次を正の値にします。0 6px 12px #0003 なら影の中心が 6px 下がります。
+
+ascii-table
+What is the ASCII code for the character 0?|Look up decimal 48, which is hex 0x30. Decimal 0 refers to the NUL control character.
+字符 0 的 ASCII 码为什么不是 0？|数字字符 0 的编码是十进制 48，也就是十六进制 0x30。编码 0 留给了控制字符 NUL。
+文字の 0 の ASCII コードはいくつですか？|10 進数で 48、16 進数で 0x30 です。コード 0 は制御文字の NUL を表します。
+
+http-status-codes
+Why does an HTTP 204 response cause a JSON parsing error?|204 means the request succeeded with no response content. Check the status before calling response.json() and skip parsing for 204.
+接口返回 204，为什么读 JSON 时还会报错？|204 表示请求成功且没有响应内容。调用 response.json() 前先检查状态码，遇到 204 就跳过解析。
+HTTP 204 で JSON の読み取りに失敗するのはなぜですか？|204 は処理が成功し、応答本文がないことを示します。response.json() の前にステータスを確認し、204 なら解析を省きます。
+
+chmod-calculator
+What changes when file permissions go from 644 to 755?|644 gives rw-r--r-- and 755 gives rwxr-xr-x. The added x in each group means execute for a file and traversal for a directory.
+chmod 的 644 和 755 具体差在哪？|644 对应 rw-r--r--，755 对应 rwxr-xr-x。三组各多了一个 x，对普通文件表示执行，对目录表示进入和访问路径的权限。
+chmod の 644 と 755 はどこが違いますか？|644 は rw-r--r--、755 は rwxr-xr-x です。各組に加わる x はファイルでは実行、ディレクトリでは通過の権限です。
+
+subnet-calculator
+Are 192.168.1.10 and 192.168.1.150 in the same /25 subnet?|No. The first falls in 192.168.1.0/25 and the second in 192.168.1.128/25. Compare the two network addresses.
+192.168.1.10 和 192.168.1.150 在同一个 /25 子网里吗？|它们分别属于 192.168.1.0/25 和 192.168.1.128/25。分别输入两个地址和 /25，比较网络地址即可。
+192.168.1.10 と 192.168.1.150 は同じ /25 サブネットですか？|別々です。前者は 192.168.1.0/25、後者は 192.168.1.128/25 です。ネットワークアドレスを比較してください。
+
+cidr-calculator
+What address range does 192.0.2.64/26 cover?|It includes 64 addresses, starting at 192.0.2.64 and ending at 192.0.2.127. The next block begins at 192.0.2.128.
+192.0.2.64/26 到哪个 IP 结束？|范围从 192.0.2.64 到 192.0.2.127，含两端共 64 个地址。192.0.2.128 已属于下一段。
+192.0.2.64/26 の末尾のアドレスは何ですか？|192.0.2.64 から 192.0.2.127 までの 64 個です。192.0.2.128 から次の範囲になります。
+
+xml-formatter
+Why does the XML formatter fail at an ampersand in a company name?|In ordinary XML text write A &amp; B for A & B. Avoid escaping an existing entity a second time.
+公司名里的 & 为什么让 XML 格式化失败？|在普通 XML 文本里，A & B 要写成 A &amp; B。已经转义过的实体不用再替换一次。
+社名の & で XML 整形が止まる場合は？|通常の XML テキストでは A & B を A &amp; B と書きます。既存の実体参照は二重に変換しないようにします。
+
+sql-formatter
+Can formatting SQL tell me whether a column name is wrong?|Formatting can make a typo easier to spot, but the formatter has no table definitions. Compare column names with the schema for the database you use.
+SQL 能格式化成功，能说明列名都写对了吗？|格式化工具读不到你的表结构。可以利用排版后的 SELECT 列表逐项对照数据库里的字段名。
+SQL の整形が成功すれば列名も正しいですか？|整形ツールはテーブル定義を参照しません。整形した SELECT の各列を実際のスキーマと見比べてください。
+
+yaml-validator
+Why does YAML report a mapping error in a title containing a colon?|A colon followed by a space can start a new mapping. Quote the value as title: "Release: April" and validate again.
+YAML 标题里有冒号，为什么提示映射错误？|冒号后紧跟空格可能会被当成键值分隔符。给整个值加引号，写成 title: "Release: April" 后重新校验。
+YAML のタイトルにコロンを入れるとエラーになるのはなぜですか？|コロンと空白の組み合わせは区切りになります。title: "Release: April" のように値全体を引用符で囲みます。
+
+html-formatter
+Why did a gap appear between two links after I formatted my HTML?|A line break between inline elements can render as a space. Compare the closing and opening tags in the original and preview the formatted version at the same width.
+HTML 格式化后，两个链接中间怎么多了空隙？|行内标签之间的换行可能显示成空格。对照原文中前一个结束标签和下一个开始标签的位置，在相同宽度下预览。
+HTML 整形後にリンクの間に隙間ができるのはなぜですか？|インライン要素間の改行が空白として表示されることがあります。元のタグの境目と比較し、同じ幅で表示を確認します。
+
+html-minifier
+Will minifying HTML shrink the images on my page?|Only the HTML source changes. Check the image sizes separately in the browser's Network panel and resize large images at the source.
+压缩 HTML 后为什么网页里的图片还是那么大？|这里压缩的是页面源码。打开浏览器网络面板，单独查看图片的传输大小，尺寸过大的原图需要另外处理。
+HTML を圧縮すると画像も軽くなりますか？|変わるのは HTML のソースです。画像の転送量はブラウザーのネットワーク欄で調べ、必要なら画像自体を縮小します。
+
+javascript-beautifier
+Can I recover the original comments from a minified JavaScript file?|Formatting can restore indentation. For comments removed during a build, look for the original source files or a source map that includes their contents.
+把压缩的 JavaScript 格式化后，能找回原来的注释吗？|格式化可以恢复缩进。打包时被删掉的注释要回到源码查找，或检查 source map 是否包含原始文件内容。
+圧縮した JavaScript を整形するとコメントも復元できますか？|整形でインデントは戻せます。削除されたコメントは元のファイルか、ソースを含むソースマップで確認します。
+
+javascript-minifier
+Why does the JavaScript minifier stop at a type annotation like count: number?|That annotation is TypeScript syntax. Compile the file to JavaScript first, then minify the emitted .js file.
+压缩 JavaScript 时为什么在 count: number 这里报错？|这是 TypeScript 的类型标注。先编译成 JavaScript，再把输出的 .js 文件交给压缩工具。
+JavaScript 圧縮で count: number の部分がエラーになるのはなぜですか？|TypeScript の型注釈です。先に JavaScript にコンパイルして、出力された .js を圧縮します。
+
+yaml-to-go
+Why is my YAML port field a string in the generated Go struct?|The quoted value "8080" is text. Use port: 8080 if the configuration expects a number. Check the generated tags against the YAML library you use.
+YAML 里的端口怎么生成了 Go 的 string 字段？|带引号的 "8080" 会按文本读取。如果配置需要整数，写成 port: 8080，再检查生成的字段标签是否适合所用的 YAML 库。
+YAML のポートが Go の string になるのはなぜですか？|"8080" は文字列です。数値なら port: 8080 と書き、生成されたタグも利用する YAML ライブラリに合わせて確認します。
+
+json-to-go
+How do I generate a Go struct when my JSON starts with an array?|Wrap a sample list in {"items":[{"id":1}]}. Inspect the item type and use a slice of that type when decoding the original array.
+JSON 最外层是数组，怎么生成 Go 结构体？|把样本临时包成 {"items":[{"id":1}]}。找到生成的元素类型，读取原始数组时用这个类型的切片接收。
+JSON の最上位が配列の場合、Go の構造体を生成するには？|一度 {"items":[{"id":1}]} のように包みます。生成された要素の型を確認し、元の配列はその型のスライスで受け取ります。
+
+markdown-html
+Why does my Markdown heading turn into a paragraph?|Put a space after the hash marks. Try ## Notes on its own line and look for an h2 element in the HTML.
+Markdown 标题转出来怎么成了普通段落？|井号后要留空格。单独写一行 ## 笔记，转换后检查 HTML 中是否出现 h2 标签。
+Markdown の見出しが段落になるのはなぜですか？|# の後に空白を入れます。## メモ と 1 行に書き、出力に h2 要素があるか確認します。
+
+curl-converter
+Why does curl work in my terminal but the generated fetch call fails in a browser?|Compare the method, headers and body first. If they match, check the console for a CORS error. The browser enforces the site's cross-origin policy.
+终端里 curl 能用，转成 fetch 放浏览器里怎么就失败了？|先核对请求方法、请求头和正文。三者一致时，看看控制台有没有 CORS 报错，浏览器会检查跨域访问权限。
+端末の curl は成功するのにブラウザーの fetch が失敗するのはなぜですか？|メソッド、ヘッダー、本文を比較します。一致する場合はコンソールの CORS エラーを確認します。ブラウザーではオリジン間の制限が適用されます。
+
+toml-to-json
+Why did server.port become a nested object in JSON?|TOML treats a dotted key as a path. Quote the whole key as "server.port" = 8080 to keep the dot in the property name.
+TOML 里的 server.port 转成 JSON 怎么多了一层？|TOML 把带点的键当成路径。要让点号留在键名里，可以写 "server.port" = 8080。
+TOML の server.port が JSON で入れ子になるのはなぜですか？|ドット付きキーは階層を表します。ドットをキー名に残すなら "server.port" = 8080 と書きます。
+
+compression-comparison
+Does 30% next to gzip mean I saved 30%?|The percentage is compressed bytes divided by original bytes. A result of 30% means about 70% of the original size was saved.
+gzip 后面写 30%，是省了 30% 吗？|这里显示的是压缩后体积占原体积的比例。显示 30% 表示剩下约三成，节省约七成。
+gzip の 30% は 30% 削減という意味ですか？|表示は圧縮後のサイズを元のサイズで割った値です。30% なら約 70% 削減できたことになります。
+
+token-generator
+How many bytes should I enter for a 32-character hex token?|Choose hex and enter 16 bytes. Each byte produces two hex characters. Count any prefix separately.
+要生成 32 个十六进制字符的令牌，字节数应该填多少？|选择 hex，字节数填 16。每个字节生成两个十六进制字符，额外的前缀要单独计算。
+16 進数 32 文字のトークンには何バイト必要ですか？|hex を選び 16 バイトと入力します。1 バイトが 2 文字になり、接頭辞は別に数えます。
+
+password-generator
+Why do the generated passwords never include 0 or 1?|The character set skips these digits to reduce confusion with similar letters. If a form requires a digit, the generator uses 2 through 9.
+生成的密码里怎么一直没有 0 和 1？|字符表跳过了容易和字母混淆的 0 和 1。需要数字时，生成器会从 2 到 9 中选取。
+生成したパスワードに 0 と 1 が出ないのはなぜですか？|文字との見間違いを減らすため、この生成器の数字は 2 から 9 までです。
+
+hmac-generator
+Why do I get different HMACs before and after formatting the same JSON?|HMAC uses the message bytes. Spaces and line breaks change those bytes. Compare both tools with the same synthetic message, encoding, test key and algorithm.
+同一份 JSON 格式化前后，为什么 HMAC 不一样？|HMAC 使用消息的原始字节。缩进和换行会改变字节内容。用相同的测试消息、编码、测试密钥和算法对照两边结果。
+同じ JSON を整形すると HMAC が変わるのはなぜですか？|空白や改行で入力バイト列が変わります。テスト用の本文、文字コード、鍵、アルゴリズムをそろえて比較します。
+
+aes-encryption
+Why does encrypting the same test message twice produce different text?|This tool generates a fresh salt and IV each time. Decrypt both outputs with the same test passphrase and compare the recovered text.
+同一句话用同一口令加密两次，为什么结果不同？|工具每次都会生成新的随机盐和初始化向量。用同一个测试口令分别解密两份结果，再比较还原的文字。
+同じ文を同じパスフレーズで暗号化しても結果が変わるのはなぜですか？|毎回新しいソルトと初期化ベクトルを生成します。両方を同じテスト用パスフレーズで復号し、戻った文章を比較してください。
+
+jwt-generator
+Does the JWT generator add an expiration time automatically?|It signs the fields you supply. Include an exp value in Unix seconds in your test payload and decode the result to check the date.
+生成 JWT 时会自动加过期时间吗？|工具只对输入的载荷签名。需要过期时间时，在测试载荷里加入以秒为单位的 exp，再解码核对日期。
+JWT の生成時に有効期限は自動で追加されますか？|入力された項目をそのまま署名します。テスト用のペイロードに Unix 秒の exp を含め、生成後に日時を確認します。
+
+bcrypt-generator
+Why does bcrypt show a match message instead of generating a new hash?|An existing bcrypt hash in the comparison field selects verification mode. Clear that field to generate a fresh hash for a test string.
+为什么 bcrypt 只显示匹配结果，没有生成新哈希？|比对框里已有 bcrypt 哈希时会进入验证模式。清空比对框后再用测试字符串生成新哈希。
+bcrypt で新しいハッシュの代わりに照合結果が出るのはなぜですか？|比較欄に既存の bcrypt ハッシュが入ると照合モードになります。欄を空にしてテスト文字列を入力します。
+
+iam-policy-explainer
+Why can an IAM request be denied when one statement says Allow?|Check the action, resource and conditions together. An applicable explicit Deny overrides an Allow. This summary only covers the document you supplied.
+IAM 策略里已经有 Allow，为什么请求还会被拒绝？|一起核对操作、资源和条件。适用的显式 Deny 优先于 Allow。此处只汇总输入的文档，完整权限还需结合其他适用策略判断。
+IAM に Allow があるのに拒否されるのはなぜですか？|操作、リソース、条件をまとめて確認します。適用される明示的な Deny は Allow に優先します。ここで確認できるのは入力した文書の範囲です。
+
+favicon-generator
+Why does my new favicon look blurry in a browser tab?|Inspect the 16px version at actual size. Simplify fine text and narrow strokes in the source, regenerate the set and compare the smallest icons.
+网站图标原图很清晰，放到浏览器标签页怎么就糊了？|按实际尺寸查看 16px 版本。把原图里的小字和细线简化，再生成一次，对比最小尺寸的图标。
+ブラウザーのタブで favicon がぼやける場合は？|16px の画像を等倍で確認します。元の小さな文字や細い線を減らして作り直し、最小サイズ同士を比べてください。
+
+meta-tag-generator
+Where should I paste the generated meta tags?|Place the tags inside the page's head. Replace existing entries for the same title or description to avoid duplicates, then inspect the served HTML.
+生成的 meta 标签要放在网页的什么位置？|放在页面的 head 元素内。已有标题或描述时替换相应标签，避免重复。更新后查看页面源码核对。
+生成した meta タグはどこに貼りますか？|ページの head 要素内に置きます。既存のタイトルや説明と重複しないように置き換え、配信された HTML を確認してください。
+
+gitignore-generator
+Why does Git still show changes to a file listed in .gitignore?|Ignore rules apply to untracked paths. Run git ls-files -- path/to/file to check whether the file is already tracked before changing your rules.
+明明写进了 .gitignore，为什么 Git 还提示文件有改动？|忽略规则针对未跟踪路径。先运行 git ls-files -- path/to/file，换成实际路径。如果列出了该文件，说明它已经被跟踪。
+.gitignore に追加したのに Git に変更が出るのはなぜですか？|無視ルールは未追跡のパスに適用されます。git ls-files -- path/to/file のパスを置き換えて、すでに追跡されているか確認します。
+
+htaccess-generator
+Why does refreshing a route in my single-page app return 404 on Apache?|A refresh requests that path from Apache. For a client-side route, review the spa rule that sends missing paths to index.html. Keep existing files and API routes separate.
+单页应用里点链接正常，刷新子页面为什么就报 404？|刷新会让 Apache 直接请求子路径。前端路由可参考 spa 规则，把不存在的页面路径交给 index.html。静态文件和接口路径需要单独核对。
+Apache で SPA の途中のページを再読み込みすると 404 になるのはなぜですか？|再読み込みでは Apache がそのパスを直接受け取ります。spa のルールで存在しないパスを index.html に渡す設定と、静的ファイルや API の扱いを確認します。
+
+llm-token-counter
+Why do two prompts with the same word count have different token estimates?|This estimate uses character patterns and text length. Compare a plain sentence with one containing a long URL. The URL may count as one word but uses many characters.
+两段提示词的单词数一样，为什么估算的 token 数差这么多？|估算会考虑字符类型和长度。把一句话里的短词换成长网址再比较，网址可能只算一个词，却包含很多字符。
+同じ単語数のプロンプトで推定トークン数が違うのはなぜですか？|文字の種類と長さから概算します。短い単語を長い URL に替えて比べると、1 語でも文字数が大きく変わります。
+
+llm-cost-calculator
+How can I estimate the cost of 100 API calls with similar lengths?|Multiply input and output separately. At 1,000 input and 200 output tokens per call, enter input=100000 and output=20000 on separate lines. Check current provider rates before budgeting.
+每次输入 1000 个 token、输出 200 个，怎么估算调用 100 次的费用？|把输入和输出分别乘以 100，分两行填 input=100000 和 output=20000。预算前再核对服务商当前单价和折扣。
+同じ長さの API 呼び出し 100 回分を見積もるには？|1 回が入力 1000、出力 200 トークンなら、input=100000 と output=20000 を別々の行に入れます。予算には提供元の最新料金を確認してください。
+
+context-window-checker
+Why does my chat exceed the context window when my latest message fits?|Include the earlier messages, system instructions and tool definitions sent with the request. Leave room for the response and check the model's own limits.
+最后一条消息没超长，为什么还提示超过上下文窗口？|把随请求发出的历史消息、系统指令和工具定义也算进去。还要给回答留出空间，并核对所用模型的实际限制。
+最後のメッセージが短いのにコンテキスト上限を超えるのはなぜですか？|送信する会話履歴、システム指示、ツール定義も含めて見積もります。回答用の余裕を残し、利用モデルの上限を確認します。
+
+jsonl-validator
+How can I store a multi-line message in one JSONL record?|Keep the record on one physical line. Write {"message":"first\nsecond"} with the escape sequence inside the string so the message can contain a line break.
+一条日志的正文有换行，怎么写成合法的 JSONL？|整条记录放在同一个物理行里。写成 {"message":"第一行\n第二行"}，用字符串里的反斜线和 n 表示换行。
+改行を含むメッセージを JSONL の 1 件に収めるには？|レコード自体は 1 行にします。{"message":"上\n下"} のように、文字列の中で改行を \n と書きます。
+
+invisible-character-cleaner
+Why do two identical-looking product codes fail an exact match?|Copy each code into the cleaner and compare the reported code points. A zero-width space such as U+200B can change the string without showing a gap.
+两个商品编号看起来一样，为什么精确匹配失败？|分别粘贴两个编号，对照工具列出的字符编码。U+200B 这样的零宽空格看不到间隙，却会影响字符串比较。
+同じに見える商品コードが完全一致しないのはなぜですか？|一つずつ貼り付けて検出された文字コードを比べます。U+200B などのゼロ幅スペースは見えなくても比較に影響します。
+
+hex-to-oklch
+Why does the hue look odd when I convert a gray hex color to OKLCH?|Check chroma first. When C is near zero, changing the hue angle has little visible effect. Compare #808080 with a saturated color.
+灰色转 OKLCH 后，为什么色相角看起来很奇怪？|先看彩度 C。它接近 0 时，改变色相角几乎看不出差异。可以拿 #808080 和鲜艳的颜色对照。
+グレーを OKLCH にすると色相の値が気になるのはなぜですか？|彩度 C がほぼ 0 のときは色相角を変えても見た目はほとんど変わりません。#808080 と鮮やかな色を比べてください。
+
+color-picker
+Why does pure red show 50% in HSL and 100% in HSV?|For #ff0000, HSL lightness averages the highest and lowest RGB channels. HSV value uses only the highest channel. Compare L and V separately.
+同一个纯红色，为什么 HSL 的亮度是 50%，HSV 的明度却是 100%？|输入 #ff0000。HSL 的 L 取最大和最小通道的平均值，HSV 的 V 取最大值，所以分别是 50% 和 100%。
+同じ赤で HSL は 50%、HSV は 100% になるのはなぜですか？|#ff0000 で確認できます。HSL の L は RGB の最大値と最小値の平均、HSV の V は最大値なので異なります。
+
+color-contrast-checker
+How do I check text contrast on a gradient background?|Test the text against several colors directly behind the letters, including the lightest and darkest areas. Use the lowest ratio you find when reviewing the design.
+背景是渐变色，文字对比度该取哪个颜色来测？|从文字正下方选几个位置分别测，包含最亮和最暗区域。重点检查读数最低的位置，尤其是文字颜色和背景接近的地方。
+グラデーション背景の文字はどの色でコントラストを測りますか？|文字の直下で最も明るい部分と暗い部分を含め、数か所を測ります。比率の低い箇所を重点的に確認します。
+
+image-to-base64
+Should I keep the data:image/png;base64, prefix when sending an image to an API?|Keep it for a data URL. If the API asks for raw Base64, send only the part after the first comma. Check its sample request.
+图片传给接口时，data:image/png;base64, 这段要删吗？|接口要求 data URL 就保留完整前缀。如果只收 Base64 字符串，就取第一个逗号后面的内容。对照接口示例确认。
+API に画像を送るとき data:image/png;base64, は必要ですか？|データ URL を求められたら残します。Base64 本体だけなら最初のカンマより後を使います。リクエスト例と照合してください。
+
+har-file-viewer
+Why is the total time in my HAR longer than the page load time?|The summary adds request durations. Two one-second requests running together can add up to two seconds while only one second passes.
+HAR 里请求总耗时怎么比页面加载时间长？|这里把各次请求的耗时相加。两个各耗时 1 秒的请求同时进行，总计 2 秒，实际可能只过了 1 秒。
+HAR の合計時間がページの読み込み時間より長いのはなぜですか？|各リクエストの所要時間を足しています。1 秒の処理が二つ並行すると、経過時間は 1 秒でも合計は 2 秒です。
+
+cron-parser
+Why does my 9 AM cron job show a different hour with a Z at the end?|This preview schedules in your browser's local time and displays UTC. At UTC+8, 0 9 * * * appears at 01:00Z. Check the scheduler's time zone separately.
+Cron 明明设了早上 9 点，为什么预览显示 01:00Z？|这里按浏览器本地时间计算，再用 UTC 显示。在东八区，0 9 * * * 对应 01:00Z。上线前核对调度器的时区。
+朝 9 時の cron が 00:00Z と表示されるのはなぜですか？|ブラウザーの現地時刻で計算し、UTC で表示します。日本時間の 0 9 * * * は 00:00Z です。実際のスケジューラーのタイムゾーンも確認します。
+
+user-agent-parser
+Can a User-Agent tell me the exact model of someone's phone?|Only if the string exposes a recognizable model. A generic mobile result may cover many devices. Test the feature you need on the device itself.
+只看 User-Agent 能知道手机的具体型号吗？|要看字符串里是否提供了型号信息。通用的移动设备标识可能对应很多机型。排查兼容性时还要在设备上验证具体功能。
+User-Agent だけでスマホの機種まで分かりますか？|文字列に機種情報が含まれる場合に限られます。一般的なモバイル表示は複数機種に当てはまるため、必要な機能を実機で確認します。
+
+cookie-parser
+Why is SameSite missing when I copy the Cookie request header?|Attributes such as SameSite appear in the response's Set-Cookie header. Copy one example value per line after replacing real cookie values with dummy text.
+复制请求里的 Cookie，为什么看不到 SameSite？|SameSite 等属性在响应的 Set-Cookie 里查看。用假值替换真实内容，再把每条 Set-Cookie 的值分行粘贴。
+リクエストの Cookie に SameSite が見当たらないのはなぜですか？|SameSite は応答の Set-Cookie で確認します。実際の値をダミーに置き換え、各ヘッダーの内容を 1 行ずつ入力してください。
+
+meta-tag-previewer
+Why is my link preview still showing the old image?|Check og:image in the HTML the server returns. If it already points to the new file, check the sharing platform's cached preview and whether the image URL is publicly accessible.
+分享链接时还是旧封面，应该检查哪里？|先看服务器返回的 HTML 里 og:image 指向哪张图。如果已经是新图，检查图片网址能否公开访问，以及分享平台是否缓存了旧预览。
+リンクを共有すると古い画像が表示される場合は？|配信された HTML の og:image を確認します。新しい画像なら画像 URL の公開状態と共有サービス側のキャッシュを調べます。
+
+jsonpath-tester
+How do I select a JSON key that contains a dot?|For {"user.name":"Ada"}, use $['user.name']. The expression $.user.name looks for name inside a nested user object.
+JSON 的键名本身有点号，JSONPath 怎么写？|对于 {"user.name":"Ada"}，用 $['user.name']。写 $.user.name 会去 user 对象里查找 name。
+キー名にドットが含まれるときの JSONPath は？|{"user.name":"Ada"} には $['user.name'] を使います。$.user.name は user の中の name を探します。
+
+webrtc-ice-test
+Does a successful ICE test mean my video call will connect?|It shows which candidates this browser could gather. A call also needs a working candidate pair with the other peer. Check the call's connection statistics for the selected pair.
+ICE 测试有结果，为什么视频通话还是连不上？|这里显示本机浏览器收集到的候选地址。通话还需要与对方找到可用的地址组合。查看实际通话的连接统计，确认是否选出了候选对。
+ICE テストで候補が出ても通話できないのはなぜですか？|表示されるのはこのブラウザーで集めた候補です。通話には相手と通信できる候補の組が必要です。通話時の統計で選択されたペアを確認します。
+
+webrtc-leak-test
+Why does WebRTC show a .local name instead of my local IP?|Some browsers represent local candidates with mDNS names. A .local entry alone cannot tell you which public address a network service sees.
+WebRTC 里显示的是 .local，怎么没有局域网 IP？|有些浏览器会用 mDNS 名称表示本地候选地址。单看 .local 这一项，无法判断外部服务看到的公网地址。
+WebRTC にローカル IP の代わりに .local が出るのはなぜですか？|一部のブラウザーはローカル候補を mDNS 名で表示します。.local の表示だけでは外部サービスから見える公開アドレスは分かりません。
+
+heic-to-jpg
+Can I change an iPhone photo from .heic to .jpg by renaming it?|Renaming leaves the image data unchanged. Convert the original HEIC, save the JPG and open the saved copy in the app that rejected the photo.
+iPhone 照片把 .heic 后缀改成 .jpg 就能上传吗？|改名不会改变图片编码。选择原始 HEIC 转换，保存 JPG，再用原来不支持 HEIC 的应用打开新文件。
+iPhone の写真を .heic から .jpg に名前変更するだけで使えますか？|名前を変えても画像データは同じです。元の HEIC を変換して JPG を保存し、使いたいアプリで開き直してください。
+
+svg-to-png
+What PNG width should I export for a 24px icon on a 2x display?|Export the SVG at 48px wide and display it at 24 CSS pixels. Check thin lines at the intended display size.
+24px 的 SVG 图标做二倍图，导出 PNG 宽度填多少？|宽度填 48px，在页面里按 24 个 CSS 像素显示。按实际展示尺寸检查细线是否清晰。
+幅 24px の SVG アイコンを 2 倍用の PNG にするには？|幅 48px で書き出し、ページ上では 24 CSS ピクセルで表示します。細い線を表示サイズで確認します。
+
+png-to-jpg
+Why do letters in a screenshot look fuzzy after converting PNG to JPG?|JPEG compression can blur sharp edges. Compare small text at 100% zoom and keep the PNG for screenshots where legibility matters.
+PNG 截图转 JPG 后，文字边缘怎么有一圈毛边？|JPEG 有损压缩可能让锐利边缘出现杂色。按 100% 缩放比较最小的字，需要保留清晰文字的截图建议留用 PNG。
+PNG を JPG にすると文字の周りがにじむのはなぜですか？|JPEG 圧縮で輪郭にノイズが出ることがあります。等倍で小さな文字を比べ、読みやすさを優先する画面では PNG を残します。
+
+jpg-to-png
+Can converting a JPG to PNG restore detail lost in the original photo?|Conversion preserves the pixels the JPEG decoder can recover. For sharper detail, start with the original photo before it was compressed or shared.
+JPG 转成 PNG，能把已经模糊的照片变清晰吗？|转换会保留当前能够解码的像素。已经丢失的细节需要从压缩或聊天转发前的原始照片里找回。
+JPG を PNG にすると失われた細部は戻りますか？|保存できるのは現在の JPG から読み出せる画素です。細部が必要なら圧縮や共有の前の元画像を使います。
+
+webp-to-png
+Will converting a WebP logo to PNG keep the transparent background?|Transparent pixels can carry over to PNG. Test the saved image on a dark background. White pixels already baked into the WebP will stay white.
+透明 WebP 标志转 PNG 后还能保持透明吗？|原图的透明区域可以保留。把导出的 PNG 放在深色背景上检查，原图中已经填成白色的像素仍会是白色。
+透過 WebP のロゴを PNG にしても背景は透明ですか？|元の透明部分は保持できます。暗い背景で保存した画像を確認してください。元から白い画素は白のままです。
+
+mov-to-mp4
+Will converting a MOV to MP4 reduce the quality?|This converter re-encodes the video as H.264. Compare a short clip with motion and fine details before converting a long recording, and keep the MOV original.
+MOV 转 MP4 会损失画质吗？|这里会重新编码为 H.264。先选一段有运动和细节的短视频做对比，确认效果后再处理长录像，并保留 MOV 原件。
+MOV を MP4 にすると画質は変わりますか？|H.264 に再エンコードします。動きや細部のある短い映像で比較してから長い動画を変換し、元の MOV も残してください。
+
+mkv-to-mp4
+Can I keep both language tracks when converting an MKV to MP4 here?|This preset produces a single audio track. Play the result and check the language. Use a converter with explicit track selection if you need both tracks.
+双语 MKV 转 MP4，能把两条音轨都留下吗？|这里的预设只输出一条音轨。导出后先试听语言，需要同时保留两条音轨时，选择支持手动选轨的转换工具。
+二か国語の MKV を MP4 にすると両方の音声が残りますか？|この設定では音声は 1 トラックです。出力の言語を確認し、両方必要ならトラックを選べる変換ソフトを使います。
+
+webm-to-mp4
+Will my WebM screen recording have sound in the MP4?|An existing audio track is encoded as AAC. Play the original first. If the recorder captured no audio, conversion cannot add the missing sound.
+WebM 录屏转 MP4 后会有声音吗？|原文件有音轨时会转成 AAC。先播放原录屏确认有没有录到声音，录制时缺失的声音无法通过转换补回。
+WebM の画面録画を MP4 にすると音声も入りますか？|元の音声トラックは AAC に変換されます。録音されていない音は追加できないため、まず元の録画を再生してください。
+
+mp4-to-webm
+Which codecs will my WebM file use for video and audio?|This preset uses VP8 video and Opus for existing audio. Check those codecs against your target player before converting a batch.
+MP4 转 WebM 后，视频和音频分别用什么编码？|这里的视频编码为 VP8，已有音轨会转为 Opus。批量处理前，先用一个短片确认目标播放器支持这两种编码。
+MP4 から作った WebM の映像と音声の形式は？|映像は VP8、音声があれば Opus になります。短い動画で再生先が両方に対応しているか確認します。
+
+video-to-gif
+Why is my GIF less smooth than the source video?|This preset samples 10 frames per second at 320 pixels wide. Fast movement can look jerky. Try a slower segment or keep video for smooth motion and sound.
+视频转 GIF 后为什么看起来一卡一卡的？|当前预设每秒取 10 帧，宽度为 320 像素。快速运动容易显得跳跃，可以换动作较慢的片段，需要流畅画面和声音时保留视频。
+動画を GIF にすると動きがぎこちないのはなぜですか？|この設定は幅 320 ピクセル、毎秒 10 フレームです。動きの遅い場面を選ぶか、滑らかさや音声が必要なら動画を使います。
+
+gif-to-mp4
+Why did my 501-pixel GIF become a 500-pixel MP4?|The converter rounds each odd dimension down to an even value for the video pixel format. Start with even dimensions if the output size must match.
+501 像素宽的 GIF 转成 MP4 怎么变成了 500 像素？|为适配输出像素格式，奇数宽高会向下调整到偶数。需要严格保持尺寸时，先准备宽高都是偶数的原图。
+幅 501 ピクセルの GIF が MP4 で 500 になるのはなぜですか？|出力の画素形式に合わせ、奇数の幅や高さを一つ下の偶数に調整します。寸法を合わせるには元画像を偶数にします。
+
+video-compressor
+Can I compress a video to exactly 10 MB for an upload?|The preset targets quality, so size varies with motion and duration. Check the exported size. If it exceeds the limit, trim unused footage or use a target-size encoder.
+上传限制 10 MB，能把视频刚好压到这个大小吗？|当前预设按画质编码，结果受时长和画面变化影响。导出后查看大小，超限时可先剪掉多余片段，或使用支持指定目标体积的编码器。
+アップロード用に動画をちょうど 10 MB にできますか？|画質を指定する方式なので時間や動きで容量が変わります。上限を超える場合は不要な部分を切るか、目標容量を指定できるツールを使います。
+
+video-trimmer
+How do I cut out the part from 10 to 25 seconds?|Enter 00:00:10 00:00:25 with a space between the two times. The second value is the end position. Check the first frame because cuts can follow keyframes.
+想截取第 10 秒到第 25 秒，结束时间填 15 还是 25？|填 25。输入 00:00:10 00:00:25，中间用空格分隔。导出后检查起始画面，关键帧位置可能影响实际切点。
+10 秒から 25 秒まで切り出すとき、終了欄は 15 秒ですか、25 秒ですか？|終了位置の 25 秒です。00:00:10 00:00:25 と空白で区切ります。キーフレームによる開始位置のずれも確認してください。
+
+discord-timestamp
+Why do my friends see a different time for the same Discord event?|Discord displays the instant in each reader's local time zone. Compare the Unix seconds inside the code and check the event's original time zone.
+同一条 Discord 活动消息，为什么朋友看到的时间和我不同？|Discord 按每位读者的本地时区显示同一时刻。对照代码里的秒数，再确认创建活动时选的时区。
+Discord のイベント時刻が友達と違って見えるのはなぜですか？|同じ瞬間を各自のタイムゾーンで表示します。コード内の秒数と作成時に選んだ地域を確認します。
+How do I show a countdown next to the full event date in Discord?|Copy both the :F and :R codes for the same time. Paste them side by side as plain text in your message.
+怎么让 Discord 同时显示活动日期和倒计时？|同一时刻分别复制 :F 和 :R 两段完整代码，在消息里并排粘贴为普通文本。
+Discord で日時とカウントダウンを一緒に表示するには？|同じ時刻の :F と :R のコードを両方コピーし、通常のメッセージに並べて貼り付けます。
+Why does the same local time appear twice on the day the clocks change?|A clock change can repeat an hour. Select the UTC offset matching your event. If the clock skips the time entirely, pick another local time.
+夏令时切换那天，为什么同一个时间能选两次？|时钟回拨会让一个小时出现两次。按活动对应的 UTC 偏移量选择。若时钟向前跳过了这个时间，就需要另选时刻。
+夏時間の切り替えで同じ時刻が二つあるときは？|時計を戻すと同じ時間帯が繰り返されます。予定に合う UTC オフセットを選びます。進める際に飛ばされた時刻は選び直してください。
+
+m3u-playlist-generator
+Why is my M3U file only a few kilobytes when the videos are huge?|The file stores links in order. Playback still needs access to the original videos, so keep the media online.
+几个视频加起来几 GB，为什么生成的 M3U 只有几 KB？|列表按顺序存放视频地址，视频仍在原来的位置。播放时需要能访问这些地址。
+動画は数 GB あるのに M3U が数 KB しかないのはなぜですか？|保存するのは動画 URL の一覧です。再生時には元の動画にアクセスできる必要があります。
+How do I make an M3U that plays lessons in the right order?|Put one direct HTTP or HTTPS video URL on each line, in lesson order. Check the first two entries after downloading the playlist.
+怎么让 M3U 按课程顺序播放？|按课次排列，每行填一个 HTTP 或 HTTPS 视频直链。下载后核对前两条地址的顺序。
+M3U で講義を順番に再生するには？|講義順に HTTP または HTTPS の動画直リンクを 1 行ずつ入れ、保存したリストの最初の 2 件を確認します。
+Can I turn an MP4 into HLS segments with an M3U playlist?|This generator lists existing media URLs. Use Video to M3U8 with a local MP4 to create a segmented HLS stream.
+生成 M3U 能把 MP4 切成 HLS 分片吗？|这里把已有视频网址整理成列表。要生成 HLS 分片，请在「视频转 M3U8」中选择本地 MP4。
+M3U を作ると MP4 が HLS 用に分割されますか？|ここでは既存の動画 URL を一覧にします。分割には動画から M3U8 への変換でローカルの MP4 を選びます。
+
+mcp-config-validator
+Why does my Claude Code MCP config fail in VS Code?|Check the outer key first. Claude Code uses mcpServers and the VS Code editor profile uses servers. Load the same client profile as your target before comparing entries.
+Claude Code 能用的 MCP 配置，复制到 VS Code 为什么报错？|先看最外层的键。Claude Code 用 mcpServers，VS Code 编辑器用 servers。选择目标客户端对应的示例，再逐项核对配置。
+Claude Code の MCP 設定を VS Code に貼るとエラーになるのはなぜですか？|最上位のキーを確認します。Claude Code は mcpServers、VS Code エディターは servers です。対象の設定例と比較してください。
+How do I pass several arguments to an MCP command?|Use an array of strings for args. For example, ["server.mjs","--port","3000"] keeps each argument separate.
+MCP 的 args 有好几个参数，该怎么写？|写成字符串数组。例如 ["server.mjs","--port","3000"]，每个参数分别占一项。
+MCP の args に複数の引数を渡すには？|文字列の配列にします。["server.mjs","--port","3000"] のように引数ごとに分けます。
+Why does my MCP server still fail to start after validation passes?|The check reads the configuration without starting processes. Check the client's log for the working directory, command path and missing environment variables.
+MCP 配置校验通过，为什么服务还是启动不了？|这里检查配置结构，不执行启动命令。打开客户端日志，核对工作目录、命令路径和缺少的环境变量。
+MCP 設定の検証に通っても起動しない場合は？|構造の検査ではプロセスを起動しません。クライアントのログで作業ディレクトリ、コマンドのパス、環境変数を確認します。
+
+jsonl-viewer
+How can I find the broken records in a large JSONL file without uploading it?|Open the local file, select the invalid-lines filter and run the scan. Use the reported physical line numbers to compare each problem with the original file.
+怎么不上传整份 JSONL 日志就找出坏行？|在浏览器里打开本地文件，勾选只看无效行并运行检查。按结果中的物理行号回到原文件核对。
+大きな JSONL をアップロードせずに壊れた行を探すには？|ローカルファイルを開き、無効な行だけに絞って検査します。表示された物理行番号で元ファイルと照合します。
+
+jwt-verifier
+Why can I decode a JWT but still get an audience error?|Reading the payload only displays the claims. Compare aud with the intended API's configured audience, including any trailing slash.
+JWT 能解码，为什么验证时还提示 audience 不匹配？|解码只能看到声明。把 aud 与目标 API 配置的受众逐字比较，注意末尾斜线和环境差异。
+JWT が読めても audience エラーになるのはなぜですか？|デコードは値の表示までです。aud と対象 API で設定された受信者を末尾のスラッシュまで比較します。
+Why does the JWT sample give the same time result every day?|Its settings include a fixed now in Unix seconds for reproducible tests. Omit now to check against the current clock.
+JWT 示例每天验证的时间结果怎么都一样？|示例在设置里固定了秒级时间 now，方便复测。要使用当前时钟，删掉设置中的 now 字段。
+JWT のサンプルで毎日同じ時刻の判定になるのはなぜですか？|再現用に now を固定の Unix 秒にしています。現在時刻で確認するには設定から now を外します。
+Can I paste a JWKS URL into the JWT verifier?|The verifier reads a local public JWKS object in settings.jwks. Use the trusted issuer's public key set for your test. The verifier does not fetch the URL.
+JWT 验证器可以直接填 JWKS 网址吗？|这里读取 settings.jwks 中的公钥集对象，不会请求网址。测试时使用可信签发方提供的公开 JWKS 内容。
+JWT 検証に JWKS の URL を直接入力できますか？|settings.jwks に信頼する発行元の公開鍵セットをオブジェクトとして入れます。ツールは URL を取得しません。
+
+sd-jwt-verifier
+Why is a claim missing from my SD-JWT verification result?|Only disclosed values can be shown for selectively disclosable claims. Check which disclosures the holder included in this presentation.
+SD-JWT 验证结果里为什么少了一个字段？|可选择披露的字段只有随凭证出示相应披露内容时才可读取。先确认持有人这次实际提供了哪些字段。
+SD-JWT の結果に一部の項目が出ないのはなぜですか？|選択的に開示する項目は対応する開示情報がある場合に読めます。今回の提示に含まれる項目を確認します。
+Why does the SD-JWT verifier ask for both a nonce and an audience?|A key-binding check compares the presentation with the verifier's challenge and intended recipient. Supply the expected values for this test session.
+验证 SD-JWT 的密钥绑定时，为什么还要 nonce 和 audience？|检查时要核对本次挑战值和预期接收方。填入验证方为这次测试会话指定的两个值。
+SD-JWT の鍵バインディング検証に nonce と audience が必要なのはなぜですか？|今回のチャレンジと受信者を照合するためです。検証側がこのテストで指定した値を入力します。
+Does a passing SD-JWT check tell me whether the credential was revoked?|Revocation is outside this local check. Use the issuer's credential status mechanism separately.
+SD-JWT 验证通过，能确认凭证没有被撤销吗？|本地检查不覆盖撤销状态。还需按签发方提供的凭证状态查询机制单独核对。
+SD-JWT の検証で失効状態も分かりますか？|失効状態はこの検査の対象外です。発行元のステータス確認方法を使って別途確認します。
+
+json-repair
+Can I fix JSON that uses single quotes and a trailing comma?|Try {'name':'Ada',} and compare the result with {"name":"Ada"}. Review any changes to literal text before using the output.
+JSON 用了单引号，末尾还多了逗号，怎么修？|试着输入 {'name':'Ada',}，对照修复后的 {"name":"Ada"}。使用前检查原来的文本值有没有变化。
+シングルクォートと末尾のカンマがある JSON は直せますか？|{'name':'Ada',} を入力し、{"name":"Ada"} になるか確認します。使う前に文字列の内容も比較してください。
+Can JSON repair bring back the end of a cut-off response?|It may close an open bracket or string. Missing values cannot be recovered from punctuation. Retrieve the complete response before relying on it.
+被截断的 JSON 修复后，丢掉的数据能回来吗？|工具可能补齐引号和括号，无法从标点推断丢失的原始数据。需要完整内容时应重新获取原响应。
+途中で切れた JSON の続きも復元できますか？|引用符や括弧を補える場合があります。欠けた値は復元できないので、元の応答を取得し直します。
+Why does repaired JSON still fail my import?|Check field names and types against the import schema. A valid string such as "12" can still fail a field that requires a number.
+修复后的 JSON 能打开，为什么导入还是失败？|对照导入规则检查字段名和类型。例如 "12" 是合法字符串，要求数字的字段仍会拒绝它。
+JSON の修復後もインポートできない場合は？|取込先の項目名と型を確認します。例えば "12" は正しい文字列でも、数値が必須の項目には使えません。
+
+claude-json-output-checker
+Should I paste the entire Claude API response or just the JSON it returned?|Select Messages for a complete non-streaming assistant message. Choose JSON when you have already extracted the value you want to validate.
+Claude 的响应要粘贴完整内容，还是只贴提取出来的 JSON？|完整的非流式 assistant 消息选 Messages 模式。已经提取出待检查的数据就选 JSON 模式。
+Claude の応答は全体と抽出済み JSON のどちらを入力しますか？|非ストリーミングの assistant メッセージ全体なら Messages、抽出済みの値なら JSON を選びます。
+Why does the checker stop at max_tokens before checking my JSON?|That stop reason signals an output limit. Compare the end of the response with the requested fields and obtain a complete result before schema validation.
+Claude 返回 max_tokens，为什么工具没有继续校验 JSON？|这个停止原因表示触及输出上限。对照要求的字段查看末尾是否截断，拿到完整结果后再做 Schema 校验。
+max_tokens で JSON 検査が止まるのはなぜですか？|出力上限に達しています。末尾と必要な項目を確認し、完全な応答を取得してからスキーマを検証します。
+Which block is checked if a Claude message has several text blocks?|Messages mode inspects the last text block after checking the stop reason. To inspect an earlier value, extract it and use JSON mode.
+Claude 回复里有多个 text 块，实际检查哪一个？|Messages 模式先看停止原因，再检查最后一个 text 块。要检查前面的内容，单独提取后用 JSON 模式。
+Claude の text ブロックが複数ある場合、どれを検査しますか？|Messages では停止理由を確認して最後の text を調べます。前の値は個別に取り出して JSON モードで確認します。
+
+json-schema-validator
+Why does a required JSON field pass validation when its value is null?|The required list checks whether the key exists. Set its type to string if you need to reject null. Test both {} and {"name":null}.
+JSON 字段设成必填了，为什么传 null 还能通过？|required 只检查键是否存在。要求字符串时再设置 type 为 string，分别用 {} 和 {"name":null} 测试。
+JSON の必須項目に null が通るのはなぜですか？|required はキーの有無を確認します。文字列に限定するなら type を string にし、{} と {"name":null} を別々に試します。
+Why does "42" fail a JSON Schema number check?|Quotes make the value a string. The validator keeps the input type. Compare {"age":"42"} with {"age":42}.
+JSON Schema 要求数字，为什么 "42" 校验失败？|双引号让它成为字符串，校验器保留输入类型。对比 {"age":"42"} 和 {"age":42} 即可。
+JSON Schema で "42" が数値として通らないのはなぜですか？|引用符で囲むと文字列です。型は自動変換されません。{"age":"42"} と {"age":42} を比較します。
+How do I catch misspelled keys in a JSON object?|In a simple object schema, list the allowed keys in properties and set additionalProperties to false at that same level. Try an extra key to verify the rule.
+怎么用 JSON Schema 查出拼错的字段名？|简单对象可以在 properties 中列出允许的键，在同一层将 additionalProperties 设为 false。加一个拼错的键验证规则。
+JSON のキーの打ち間違いを検出するには？|単純なオブジェクトなら properties にキーを列挙し、同じ階層で additionalProperties を false にします。余分なキーで試してください。
+
+jsonl-converter
+How do I turn a JSON array into one record per line?|Choose array to JSONL and paste [{"id":1},{"id":2}]. The result has two lines with no outer brackets or comma between records.
+怎么把一个 JSON 数组变成每行一条记录？|选择数组转 JSONL，输入 [{"id":1},{"id":2}]。结果分成两行，没有外层方括号，行与行之间也没有逗号。
+JSON 配列を 1 行 1 件に変換するには？|配列から JSONL への変換で [{"id":1},{"id":2}] を入力します。外側の角括弧と区切りのカンマが外れて 2 行になります。
+Why does my JSONL file fail on a blank line in the middle?|This converter expects one complete JSON value on every line. Remove empty lines between records. A single final line break is fine.
+JSONL 中间空了一行，为什么转换失败？|转换器逐行读取完整的 JSON 值。删掉记录间的空行，文件末尾可保留一个换行符。
+JSONL の途中の空行で変換が止まるのはなぜですか？|各行に JSON の値が一つ必要です。レコード間の空行を削除します。末尾の改行一つは残せます。
+Will converting JSONL to an array round a long numeric ID?|The converter copies the original numeric text. Check 9007199254740993 in the output. A later JavaScript parser may round it, so use strings for identifiers when possible.
+JSONL 转数组会把长整数 ID 的最后一位改掉吗？|转换时会保留数字原文，可以核对 9007199254740993。后续程序用 JavaScript 解析时仍可能舍入，编号可优先用字符串传递。
+JSONL から配列にすると長い ID が丸められますか？|変換では数値の元の表記を保ちます。9007199254740993 で確認できます。後から JavaScript で読む際の丸めを避けるには ID を文字列にします。
+
+json-duplicate-key-checker
+Why does my JSON parser show only the last of two values for the same key?|Many parsers replace an earlier value when building an object. Paste the original text before parsing it to locate both occurrences.
+JSON 里同一个键写了两次，为什么解析后只剩最后一个值？|很多解析器在构建对象时会覆盖前面的值。粘贴解析前的原文，才能找到两处键名的位置。
+JSON で同名キーの最後の値しか残らないのはなぜですか？|オブジェクト化すると前の値を上書きする処理系があります。解析前のテキストを入力して両方の位置を確認します。
+Do repeated id fields in different JSON records count as duplicates?|No. [{"id":1},{"id":2}] has one id in each object. The checker compares names within each object separately.
+数组里的每条记录都有 id，会被判定为重复键吗？|不会。[{"id":1},{"id":2}] 中每个对象只有一个 id。检查范围是同一个对象内部。
+配列の各レコードに id があると重複になりますか？|[{"id":1},{"id":2}] は各オブジェクトに id が一つずつなので重複しません。同一オブジェクト内で比較します。
+Why are "a" and "\u0061" flagged as duplicate JSON keys?|Both names decode to the same letter. The checker compares decoded names and reports positions in the original text.
+为什么 "a" 和 "\u0061" 会被判为重复的 JSON 键？|转义还原后两个键名都是字母 a。工具按解码后的名称比较，在原文里报告位置。
+"a" と "\u0061" が JSON の重複キーになるのはなぜですか？|エスケープを戻すと両方とも a です。復元したキー名を比較し、元のテキスト上の位置を示します。
+
+http-json-response-inspector
+Why do I get HTML from an API that returns HTTP 200?|Check Content-Type and the first part of the body. A sign-in page can return 200. Review the final URL and any redirects in the browser's Network panel.
+接口返回 200，为什么拿到的却是 HTML？|检查 Content-Type 和正文开头。登录页面也可能返回 200。到浏览器网络面板核对最终地址和跳转记录。
+API が 200 を返したのに本文が HTML なのはなぜですか？|Content-Type と本文の先頭を確認します。ログイン画面も 200 を返すことがあります。ネットワーク欄で最終 URL と転送を調べます。
+What should I paste if I only have the JSON body?|Use a JSON validator for the body alone. For HTTP inspection, include the status line, headers, a blank line and then the body. Remove private values first.
+只有 JSON 正文能检查 HTTP 响应吗？|只看正文可用 JSON 校验器。检查 HTTP 时需要状态行、响应头、一个空行以及正文，粘贴前去掉私人信息。
+JSON 本文だけで HTTP 応答を確認できますか？|本文だけなら JSON 検証を使います。HTTP 検査では個人情報を除き、ステータス行、ヘッダー、空行、本文の順に貼ります。
+Why does the report show a null content type when two headers are present?|Conflicting Content-Type values trigger a warning. Compare the original header lines and check whether a proxy added a second value.
+明明有两行 Content-Type，结果为什么显示 null？|两行取值冲突时工具会给出警告。对照原始响应头，检查代理是否又添加了不同的值。
+Content-Type が 2 行あるのに結果が null になるのはなぜですか？|値が食い違うと警告が出ます。元のヘッダーとプロキシが追加した値を確認してください。
+
+json-prompt-generator
+How do I ask for a product code without losing leading zeros?|Set the code field's type to string in the schema. Include an example like "00123" in the task and check the returned value after generation.
+怎么让 AI 提取商品编号时保留前导零？|在 Schema 里把编号类型设为 string，任务说明里给出 "00123" 这样的示例，得到结果后再核对原文。
+AI で商品番号の先頭のゼロを残すには？|スキーマの型を string にし、指示に "00123" のような例を入れます。出力後に元の番号と照合します。
+Why did the JSON prompt generator only give me instructions?|This tool writes a prompt. Copy it to your chosen model together with the source material, then validate the returned JSON against the same schema.
+为什么只生成了一段提示词，没有直接返回 JSON？|这里生成的是给模型使用的指令。把提示词和原始材料交给所选模型，再用同一份 Schema 检查返回的 JSON。
+JSON の代わりに指示文が出るのはなぜですか？|このツールはプロンプトを作ります。元の資料と一緒にモデルに渡し、返ってきた JSON を同じスキーマで検証します。
+How can I keep the model from guessing a missing price?|Tell it how to handle missing data and allow that choice in the schema. If a missing price should be null, permit both number and null and test a description without a price.
+原文里没有价格，怎么让模型别猜一个数字？|明确写出缺失值的处理规则。若希望返回 null，Schema 就要同时允许 number 和 null。再用一条没有价格的描述测试。
+価格がないときにモデルが推測しないようにするには？|欠損時の扱いを明記します。null を返す場合は型に number と null を許可し、価格のない説明で試します。
+
+json-fixture-generator
+How do I generate three test records starting at ID 100?|Enter {"records":3,"startId":"100"}. The three ID strings will be "100", "101" and "102".
+怎么从编号 100 开始生成 3 条 JSON 测试数据？|输入 {"records":3,"startId":"100"}，生成的三个编号依次是 "100"、"101"、"102"。
+ID 100 から 3 件の JSON テストデータを作るには？|{"records":3,"startId":"100"} を入力すると "100"、"101"、"102" が順に生成されます。
+Why are fixture IDs in quotes?|IDs are strings to preserve long digit sequences. Supply startId in quotes too, especially for values larger than JavaScript's safe integer range.
+测试数据里的 ID 为什么带引号？|用字符串可以保留长编号的每一位。设置 startId 时也加引号，尤其是超过 JavaScript 安全整数范围的值。
+テスト用 ID に引用符が付くのはなぜですか？|長い番号の桁を保つため文字列で出力します。特に JavaScript の安全な整数範囲を超える startId も引用符で囲みます。
+How can I generate 100,000 test rows with consecutive IDs?|The limit is 50,000 per run. For two batches starting at 1, use startId "1" and "50001". Join the array elements and check the boundary IDs.
+想生成十万条连续编号的测试数据，怎么分批？|单次最多 5 万条。从 1 开始时，两批各生成 5 万条，startId 分别填 "1" 和 "50001"。合并数组元素后核对衔接处的编号。
+連番で 10 万件のテストデータを作るには？|1 回の上限は 5 万件です。5 万件ずつ startId を "1" と "50001" にして作り、配列の要素を結合して境目を確認します。
+
+json-combination-generator
+How do I avoid generating a size that only exists for one color?|Group colors by the sizes they support. Run each group separately and combine the resulting arrays. A single run pairs every color with every size supplied.
+只有红色有大码，怎么避免生成其他颜色的大码组合？|按可选尺码给颜色分组，红色单独生成，再合并各组结果。同一次运行会把所有颜色和所有尺码交叉组合。
+赤だけに L サイズがある商品で、存在しない組み合わせを避けるには？|選べるサイズごとに色を分け、赤は別に生成して結果をまとめます。1 回で入力した色とサイズはすべて組み合わされます。
+
+jsonb-query-builder
+Why are $1 and $2 still in the generated PostgreSQL query?|They mark parameter positions. Pass the SQL and its params array through your database driver in the order shown.
+生成的 PostgreSQL 语句里为什么还有 $1 和 $2？|它们是参数占位符。把 SQL 和对应的 params 数组交给数据库驱动，保持参数顺序一致。
+PostgreSQL の SQL に $1 や $2 が残るのはなぜですか？|パラメータの位置を示します。SQL と params 配列を表示順のままデータベースドライバーに渡します。
+Will updating one nested JSONB field preserve the other fields in that object?|This patch merges top-level keys. Replacing profile can replace its entire nested value. For a single nested change, review a path-specific operation such as jsonb_set.
+更新 JSONB 里 profile 的一个字段，会保留里面其他字段吗？|这里的更新只合并顶层键，传入 profile 可能替换它的整个内容。只改嵌套字段时，可按具体路径评估使用 jsonb_set。
+JSONB の入れ子の項目だけ更新して他を残せますか？|生成する更新文は最上位のキーを結合します。profile 全体が置き換わるため、特定の項目だけなら jsonb_set などのパス指定を検討します。
+Did clicking Run change any rows in my database?|Run generates SQL text and sample parameters locally. It has no database connection. Review the sample record ID before using a statement in a test environment.
+点运行以后，数据库里的记录已经被修改了吗？|这里只在本地生成 SQL 和示例参数，没有连接数据库。在测试环境使用前先核对示例记录的 ID。
+実行ボタンを押すとデータベースの行が変わりますか？|ローカルで SQL とサンプルの引数を生成するだけで、データベースには接続しません。テストに使う前に対象 ID を確認します。
