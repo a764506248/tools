@@ -22,6 +22,8 @@ import { shareEditor } from "./share-editor.js";
 import { cleanUsage } from "./share-store.js";
 import { handleSharing, quotaDay } from "./share-api.js";
 import { handbook } from "./handbook.js";
+import { indexNowKey, indexNowKeyPath, indexNowOrigin } from "./indexnow.js";
+import { zhSearchMetadata } from "./zh-search-metadata.js";
 import { urlId, jsonId, featuredEditor } from "./featured.js";
 import {
   targets,
@@ -218,6 +220,7 @@ function render(origin, lang, path, rows, adsense) {
     `${brand} 提供 JSON 格式化、树形编辑、JSONPath 查询和数据转换工作台。`,
     `${brand} は JSON の整形、ツリー編集、JSONPath 検索、変換を提供します。`,
   );
+  const chineseMeta = lang === "zh" ? zhSearchMetadata[path] : undefined;
   const descriptions = {
     "/tools/diff-checker/": l(
       "Compare two texts or UTF-8 files line by line. Highlight changes, ignore spacing or case and copy or download the differences.",
@@ -236,7 +239,7 @@ function render(origin, lang, path, rows, adsense) {
     ),
     "/tools/": l(
       `Browse all ${tools.length} tools on ${brand} for JSON, URLs, data conversion, images and HLS video. Search by task, filter by category or save favorites.`,
-      `浏览 ${brand} 的 ${tools.length} 款工具，按用途搜索，按分类筛选，收藏常用工具。`,
+      `按名称搜索或按类别筛选 BinoryTools 的 ${tools.length} 款工具。这里可格式化和校验 JSON、转换 CSV 与 YAML、检查 URL 参数、生成和识别二维码、压缩图片以及播放 M3U8 视频。给常用工具加星标，下次可从收藏列表直接打开。`,
       `${brand} の ${tools.length} 種類のツールを用途別に検索し、カテゴリーで絞り込んだり、お気に入りに保存したりできます。`,
     ),
     "/guides/": l(
@@ -283,6 +286,7 @@ function render(origin, lang, path, rows, adsense) {
     ),
   };
   const metaTitle =
+    chineseMeta?.title ||
     localizedTitles[path] ||
     (home
       ? l(
@@ -354,6 +358,7 @@ function render(origin, lang, path, rows, adsense) {
         }[item?.slug]
       : null;
   const summary =
+    chineseMeta?.description ||
     guideSummary ||
     (entry && (lang !== "en" || !target) && entry.intro.length <= 160
       ? entry.intro
@@ -1013,6 +1018,8 @@ export default {
         },
       });
     const adsense = url.hostname === "binorytools.com";
+    if (url.origin === indexNowOrigin && url.pathname === indexNowKeyPath)
+      return respond(indexNowKey, "text/plain");
     if (adsense && url.pathname === "/ads.txt")
       return respond(`google.com, ${adsensePublisher}, DIRECT, f08c47fec0942fa0\n`, "text/plain");
     if (url.pathname === "/robots.txt")

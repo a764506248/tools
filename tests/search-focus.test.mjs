@@ -5,6 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { XMLParser } from "fast-xml-parser";
 import { queryJSON } from "../src/json-query.js";
 import worker from "../src/worker.js";
+import { indexNowKey, indexNowKeyPath } from "../src/indexnow.js";
+import { zhSearchMetadata } from "../src/zh-search-metadata.js";
 import { priorityTools } from "../src/topics.js";
 import { developerGuides } from "../src/developer-guides.js";
 import { developerTools } from "../src/developer-tool-config.js";
@@ -29,6 +31,32 @@ const DB = {
 const origin = "https://binorytools.com";
 const request = (path) =>
   worker.fetch(new Request(origin + path), { DB, SITE_ORIGIN: origin });
+
+test("IndexNow serves the public verification key at the site root", async () => {
+  const response = await request(indexNowKeyPath);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /^text\/plain/);
+  assert.equal(await response.text(), indexNowKey);
+  const head = await worker.fetch(new Request(origin + indexNowKeyPath, { method: "HEAD" }), {
+    SITE_ORIGIN: origin,
+  });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  assert.doesNotMatch(await (await request("/sitemap.xml")).text(), new RegExp(indexNowKey));
+});
+
+test("Chinese SEO descriptions and titles render on their canonical pages", async () => {
+  for (const [path, { description, title }] of Object.entries(zhSearchMetadata)) {
+    const url = origin + "/zh" + path;
+    const response = await request("/zh" + path);
+    assert.equal(response.status, 200, url);
+    const html = await response.text();
+    assert.ok(html.includes(`<meta name="description" content="${description}">`), url);
+    assert.ok(html.includes(`<meta property="og:description" content="${description}">`), url);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), url);
+    if (title) assert.ok(html.includes(`<title>${title} | binorytools</title>`), url);
+  }
+});
 
 test("HTTP pages redirect to the configured HTTPS origin while keeping path and query", async () => {
   for (const path of [

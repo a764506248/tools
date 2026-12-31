@@ -126,6 +126,16 @@ npm run dev
 
 启动本地站点后，将 `CLAUDE_SEO_BIN` 指向已配置的 claude-seo 启动器，再运行 `npm run seo:check`。也可以用 `npm run seo:check -- https://binorytools.com` 检查已部署的主域名。脚本检查英文工具子地图中所有已发布工具页以及首页、工具目录、指南目录、开发计划和 12 篇指南，将静态 HTML、响应头和检查结果保存在 `generated/seo/`。汇总见 `report.md`。页面检查不包含实际搜索排名。
 
+## 通过 IndexNow 通知页面更新
+
+等生产部署完成后，将本次新增、更新或移除的主站规范路径传给提交脚本。各语言页面分别传入，每次仅提交本轮有变化的 URL。
+
+```sh
+npm run seo:indexnow -- /zh/tools/json-formatter/ /zh/guides/query-string-spaces/
+```
+
+脚本先验证主站公开的所有权文件，再向 IndexNow 发送 URL。HTTP 200 表示收到通知，HTTP 202 表示收到通知并等待验证。抓取和收录情况可继续在各搜索引擎的站长平台查看。[IndexNow 提交文档](https://www.indexnow.org/documentation)
+
 ## JSON 树与开发计划
 
 首页和 `/tools/json-formatter/` 可切换到树视图，`/tools/json-viewer/` 默认打开树。支持搜索、复制 JSONPath、修改节点和撤销。粘贴内容和编辑历史仅在当前页面内存中保留，文件及 URL 导入上限为 5 MiB。树最多 10 万个节点，每次显示 300 行。原始 JSON 保留大整数和重复字段。

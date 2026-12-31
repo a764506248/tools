@@ -11,7 +11,8 @@
     "deploy": "npm run build && wrangler deploy",
     "test": "npm run build && node --test tests/*.test.mjs",
     "seo:gsc": "node scripts/gsc.mjs",
-    "seo:check": "node scripts/seo.mjs"
+    "seo:check": "node scripts/seo.mjs",
+    "seo:indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
