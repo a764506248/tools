@@ -1,5 +1,25 @@
 // Each localized pair contains a question and an answer, in en, zh and ja order.
 export const toolQA = {
+  "regex-tester": {
+    source: [
+      "Reddit",
+      "https://www.reddit.com/r/regex/comments/1ywvey5/why_wont_my_regex_match_a_string_containing_both/",
+    ],
+    localized: [
+      [
+        "Why does my regex split text that contains spaces and underscores?",
+        "With the default gu flags, use [A-Za-z0-9_ ]+ and try alpha_beta gamma, then copy alpha_beta gamma (the gap in the second sample is a non-breaking space, U+00A0). The first sample gives one match. The second gives alpha_beta and gamma. To accept both space characters, try [A-Za-z0-9_ \\u00A0]+ and check that the second sample now gives one match. JavaScript \\s also matches tabs and line breaks. A character class allows any of its listed characters to appear. This tester uses JavaScript, so enter the pattern without Python's r-string wrapper.",
+      ],
+      [
+        "为什么正则允许空格和下划线，却把一段文字拆成了两个匹配？",
+        "保留默认 gu 标志，输入模式 [A-Za-z0-9_ ]+。先试 alpha_beta gamma，再复制 alpha_beta gamma（第二个样例用的是不换行空格 U+00A0）。第一个样例匹配整段，第二个只得到 alpha_beta 和 gamma。要接收这两种空格，用 [A-Za-z0-9_ \\u00A0]+，再确认第二个样例恢复为一处匹配。JavaScript 的 \\s 还会匹配制表符和换行。字符类允许其中任意字符出现。此工具用 JavaScript 执行，输入时去掉 Python 的 r 字符串包装。",
+      ],
+      [
+        "空白とアンダースコアを許可した正規表現で、なぜ文字列が分かれて一致しますか？",
+        "既定の gu フラグで [A-Za-z0-9_ ]+ を入力します。alpha_beta gamma を試し、次に alpha_beta gamma をコピーしてください。後者の空白は改行しない空白 U+00A0 です。普通の空白では全体が一致し、後者では alpha_beta と gamma が別々に一致します。両方を許可するには [A-Za-z0-9_ \\u00A0]+ を試し、後者も全体が一致することを確認します。JavaScript の \\s はタブや改行にも一致します。文字クラスは列挙した文字のいずれかを許可します。このツールでは Python の r 文字列の記法を外してパターンを入力します。",
+      ],
+    ],
+  },
   "csv-to-json": {
     source: [
       "GitHub",

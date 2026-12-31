@@ -89,7 +89,7 @@ const pageUpdates = {
   "/tools/diff-checker/": "2026-12-25",
   "/tools/json-diff/": "2026-12-29",
   "/tools/discord-timestamp/": "2026-12-25",
-  "/tools/regex-tester/": "2026-12-23",
+  "/tools/regex-tester/": "2026-12-31",
   "/tools/favicon-generator/": "2026-12-23",
   "/tools/chmod-calculator/": "2026-12-23",
   "/guides/compare-json-key-order/": "2026-12-23",
