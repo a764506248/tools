@@ -705,6 +705,17 @@ test("CSV reports duplicate header mappings while preserving JSON rows", async (
   assert.deepEqual(warnings, []);
 });
 
+test("CSV reports the field error when delimiter detection falls back to a comma", async () => {
+  await assert.rejects(
+    convert("csv-to-json", "sku,qty\n001\n002,1"),
+    /Too few fields: expected 2 fields but parsed 1/,
+  );
+  assert.deepEqual(JSON.parse(await convert("csv-to-json", "sku\n001\n002")), [
+    { sku: "001" },
+    { sku: "002" },
+  ]);
+});
+
 test("worked examples match the browser converters", async () => {
   const book = readFileSync("src/handbook.txt", "utf8")
     .trim()

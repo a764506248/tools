@@ -1521,8 +1521,8 @@ export async function convert(id, s, o = {}, t = (en) => en) {
         s,
         { header: true, skipEmptyLines: true },
       );
-      if (errors.some((e) => e.type !== "Delimiter"))
-        throw Error(errors[0].message);
+      const error = errors.find((entry) => entry.type !== "Delimiter");
+      if (error) throw Error(error.message);
       const renamed = Object.entries(meta.renamedHeaders ?? {});
       if (renamed.length && o.onWarning) {
         const names = renamed
