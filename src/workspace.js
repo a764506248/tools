@@ -19,7 +19,7 @@ export const samples = {
   "duplicate-line-remover": "Paris\nTokyo\nParis",
   "json-escape-unescape": 'Hello "World"\nNext line',
   "yaml-to-json": "name: Ada\nactive: true",
-  "csv-to-json": "id,city\n1,Tokyo\n2,Paris",
+  "csv-to-json": "sku,qty,city\n0007,2,Tokyo\n7,1,Paris",
   "xml-to-json": '<item id="12"><name>Ada</name></item>',
   "html-entity-encoder-decoder": "<p>Hello & welcome</p>",
   "color-converter": "#bbf554",
@@ -410,12 +410,29 @@ export function setup(el, t, $) {
       ? t("Output", "输出", "出力")
       : t("Live output", "实时输出", "リアルタイム出力");
   const jpgToPng = id === "jpg-to-png";
+  const csvInput = id === "csv-to-json";
+  if (jpgToPng)
+    options = `<label>${t("Canvas", "画布", "キャンバス")} <select id="mode">
+      ${option("original", t("Original size", "原始尺寸", "元のサイズ"))}
+      ${option("square", t("Square with transparent padding", "透明补边为正方形", "透明な余白で正方形にする"))}
+    </select></label>
+    <span id="square-help" class="work-hint" hidden>${t("Center each image without cropping or scaling. Longest side up to 4096 px.", "每张图按长边居中补齐，不裁剪、不缩放。长边最多 4096 像素。", "各画像を切り抜きや拡大縮小なしで中央に配置。長辺は最大 4096 px です。")}</span>`;
+  if (csvInput)
+    options = `<label>${t("Mode", "模式", "モード")} <select id="mode">
+      ${option("convert", t("CSV to JSON", "CSV 转 JSON", "CSV から JSON"))}
+      ${option("repeat-csv", t("Repeat rows by quantity → CSV", "按数量展开行 → CSV", "数量で行を展開 → CSV"))}
+      ${option("repeat-json", t("Repeat rows by quantity → JSON", "按数量展开行 → JSON", "数量で行を展開 → JSON"))}
+    </select></label>
+    <label id="quantity-label" hidden>${t("Quantity column", "数量列", "数量列")} <select id="quantity"></select></label>
+    <button type="button" id="open-csv">${t("Open CSV", "打开 CSV", "CSV を開く")}</button>
+    <input type="file" id="csv-file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+    <span id="quantity-help" class="work-hint" hidden>${t("One row per unit, up to 10,000 rows. Zero skips a row. Only the quantity changes to 1. Order totals are copied, so do not sum them again.", "每件一行，最多展开 10,000 行。跳过零数量，仅将数量改为 1。订单总价会原样复制，请勿重复求和。", "1 個につき 1 行、最大 10,000 行。数量 0 は除外し、数量だけを 1 に変更します。注文合計は繰り返されるため再集計しないでください。")}</span>`;
   const multipleFiles = jpgToPng || id === "photo-collage-maker";
   const fileText = jpgToPng
     ? t(
-        "Drop, paste or choose up to 16 JPGs",
-        "拖放、粘贴或选择最多 16 张 JPG",
-        "JPG を最大 16 枚ドロップ・貼り付け・選択",
+        "Choose up to 16 JPG, PNG or WebP images",
+        "拖放或选择最多 16 张 JPG、PNG 或 WebP",
+        "JPG・PNG・WebP を最大 16 枚選択",
       )
     : videoToHls
       ? t("Drop a video or choose a file", "拖入或选择视频", "動画をドロップまたは選択")
@@ -516,6 +533,16 @@ ORD-456</textarea>
 
   function update(event) {
     reset();
+    if (jpgToPng) {
+      $("#square-help").hidden = mode.value !== "square";
+      preview.classList.toggle("square-preview", mode.value === "square");
+    }
+    if (csvInput) {
+      $("#quantity-label").hidden = $("#quantity-help").hidden = mode.value === "convert";
+      filename = mode.value === "repeat-csv" ? "expanded.csv"
+        : mode.value === "repeat-json" ? "expanded.json" : "output.json";
+      if (!src.value) $("#quantity").replaceChildren();
+    }
     if (
       event?.isComposing ||
       manual ||
@@ -584,6 +611,7 @@ ORD-456</textarea>
   }
   $("#clear").onclick = () => {
     if (src) src.value = "";
+    if (csvInput) $("#quantity").replaceChildren();
     if (extra && hasExtra) extra.value = "";
     if (file) {
       files = [];
@@ -594,6 +622,33 @@ ORD-456</textarea>
     reset();
     src?.focus();
   };
+  if (csvInput) {
+    const upload = $("#csv-file");
+    $("#open-csv").onclick = () => upload.click();
+    upload.onchange = async () => {
+      const input = upload.files[0];
+      if (!input) return;
+      upload.value = "";
+      reset();
+      const current = revision;
+      try {
+        if (input.size > 5 * 1024 * 1024)
+          throw Error(t("Choose a file up to 5 MB.", "请选择不超过 5 MB 的文件。", "5 MB 以下のファイルを選択してください。"));
+        let text;
+        try {
+          text = new TextDecoder("utf-8", { fatal: true }).decode(await input.arrayBuffer());
+        } catch {
+          throw Error(t("Save the CSV as UTF-8 and try again.", "请另存为 UTF-8 CSV 后重试。", "UTF-8 の CSV として保存し直してください。"));
+        }
+        if (current !== revision) return;
+        src.value = text;
+        $("#quantity").replaceChildren();
+        update();
+      } catch (error) {
+        if (current === revision) message(error.message, true);
+      }
+    };
+  }
   if (decimalToHex) $("#clear").disabled = false;
   if (id === "image-compressor") {
     const updateQuality = () => {
@@ -631,6 +686,7 @@ ORD-456</textarea>
   }
   if (file) {
     const area = $(".drop");
+    if (jpgToPng) $("#files").accept = "image/jpeg,image/png,image/webp";
     if (videoToHls) $("#files").setAttribute("aria-describedby", "hls-file-hint");
     const read = (selected) => {
       files = [...selected];
@@ -685,7 +741,7 @@ ORD-456</textarea>
       const a = document.createElement("a");
       a.href =
         blobURL ||
-        URL.createObjectURL(new Blob([dest.value], { type: "text/plain" }));
+        URL.createObjectURL(new Blob([dest.value], { type: filename.endsWith(".csv") ? "text/csv;charset=utf-8" : "text/plain" }));
       a.download = id === "yaml-validator" && mode?.value === "format"
         ? "formatted.yaml"
         : filename;
@@ -701,7 +757,7 @@ ORD-456</textarea>
     const waiting = setTimeout(() => {
       if (!hasProgress && current === revision) message(t("Working…", "处理中…", "処理中…"));
     }, 200);
-    let warning = "";
+    let warning = "", summary = "";
     const s = src?.value || "",
       o = {
         signal: job.signal,
@@ -720,6 +776,18 @@ ORD-456</textarea>
         quality: Number($("#quality")?.value) / 100,
       };
     try {
+      if (csvInput && mode.value !== "convert") {
+        const column = $("#quantity");
+        o.quantity = column.value;
+        o.previousHeaders = Array.from(column.options, opt => opt.value).slice(1);
+        o.onColumns = (headers, selected) => {
+          if (current !== revision) return;
+          column.replaceChildren(new Option(t("Choose column", "选择列", "列を選択"), ""),
+            ...headers.map(name => new Option(name, name)));
+          column.value = selected;
+        };
+        o.onSummary = value => { summary = value; };
+      }
       if (file || media) {
         const { processMedia } = await import("./media.js");
         if (current !== revision) return;
@@ -828,7 +896,7 @@ ORD-456</textarea>
       if (!decimalToHex) {
         message(
           dest
-            ? new TextEncoder().encode(dest.value).length + " B" +
+            ? (summary ? summary + " · " : "") + new TextEncoder().encode(dest.value).length + " B" +
                 (warning ? " · " + warning : "")
             : t("Done", "完成", "完了"),
         );

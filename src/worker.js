@@ -86,7 +86,7 @@ const pageUpdates = {
   "/tools/cron-parser/": "2026-12-31",
   "/tools/css-formatter-minifier/": "2026-12-31",
   "/tools/css-gradient-generator/": "2026-12-31",
-  "/tools/csv-to-json/": "2026-12-31",
+  "/tools/csv-to-json/": "2027-01-01",
   "/tools/curl-converter/": "2026-12-31",
   "/tools/decimal-to-binary/": "2026-12-31",
   "/tools/decimal-to-hex/": "2026-12-31",

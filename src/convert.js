@@ -1517,7 +1517,12 @@ export async function convert(id, s, o = {}, t = (en) => en) {
     case "json-to-markdown-table":
       return table(id, json(), o.mode === "flatten");
     case "csv-to-json": {
-      const { data, errors, meta } = (await import("papaparse")).default.parse(
+      const parser = (await import("papaparse")).default;
+      if (o.mode === "repeat-csv" || o.mode === "repeat-json") {
+        const { repeatRows } = await import("./quantity-rows.js");
+        return repeatRows(parser, s, o, t);
+      }
+      const { data, errors, meta } = parser.parse(
         s,
         { header: true, skipEmptyLines: true },
       );

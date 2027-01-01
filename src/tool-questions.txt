@@ -129,6 +129,9 @@ YAML 转 JSON 后空字段为什么变成了 null？|只写 name: 会得到 null
 YAML の空欄が JSON で null になるのはなぜですか？|name: だけだと null になります。空文字列にしたい場合は name: "" と書いて変換します。
 
 csv-to-json
+How can I repeat CSV rows by quantity for individual labels?|Choose Repeat rows by quantity and select the column that holds the unit count. With sku,qty as headers, 0007,2 becomes two rows of 0007,1. Zero produces no labels. Blank, negative or fractional counts stop the export. Check that the output count matches your total units. Import the SKU column as text in spreadsheet software to retain leading zeros.
+怎样按商品数量展开 CSV，每件打印一张标签？|选择“按数量展开行”，指定数量列。如果表头是 sku,qty，0007,2 会变成两行 0007,1。数量为零会跳过，空值、负数或小数会暂停导出。请核对行数与商品总件数是否一致。用表格软件打开时，把 SKU 列按文本导入以保留前导零。
+ラベル用に CSV を数量分の行に展開できますか？|「数量で行を展開」を選び、数量列を指定します。見出しが sku,qty なら 0007,2 は 0007,1 の 2 行になります。0 は除外し、空欄、負数、小数があれば出力を停止します。行数と合計個数を照合し、表計算ソフトでは先頭のゼロを保つため SKU 列を文字列として取り込みます。
 How do I keep a comma in a CSV address from creating an extra JSON field?|Quote the entire cell. With headers id,city, the row 1,"Paris, France" produces a single city value containing the comma.
 CSV 地址里有逗号，转成 JSON 怎么避免多出一列？|给整个单元格加双引号。表头为 id,city 时，数据行写成 1,"Paris, France"，city 就会保留完整地址。
 住所のカンマで CSV の列がずれる場合はどうしますか？|セル全体を二重引用符で囲みます。見出しが id,city なら 1,"Paris, France" と書くと city に住所全体が入ります。
@@ -544,6 +547,9 @@ PNG 截图转 JPG 后，文字边缘怎么有一圈毛边？|JPEG 有损压缩�
 PNG を JPG にすると文字の周りがにじむのはなぜですか？|JPEG 圧縮で輪郭にノイズが出ることがあります。等倍で小さな文字を比べ、読みやすさを優先する画面では PNG を残します。
 
 jpg-to-png
+How do I pad several images to squares without cropping them?|Choose Square with transparent padding and select your JPG, PNG or WebP files. A 600 × 901 image stays 600 pixels wide on a 901 × 901 canvas with 150 transparent pixels on the left and 151 on the right. Each file uses its own longest side, up to 4096 pixels. Any existing background remains in place.
+怎样批量把图片补成正方形，又不裁掉内容？|选择“透明补边为正方形”，再选择 JPG、PNG 或 WebP。600 × 901 的图片会放入 901 × 901 的画布，左侧补 150 像素，右侧补 151 像素。每张图按自己的长边补齐，最长 4096 像素。原有背景保持不变。
+複数の画像を切り抜かずに正方形にできますか？|「透明な余白で正方形にする」を選び、JPG・PNG・WebP を読み込みます。600 × 901 の画像には左に 150、右に 151 ピクセルの透明な余白が付きます。各画像の長辺が正方形の一辺になります。上限は 4096 ピクセルで、元の背景はそのまま残ります。
 Can converting a JPG to PNG restore detail lost in the original photo?|Conversion preserves the pixels the JPEG decoder can recover. For sharper detail, start with the original photo before it was compressed or shared.
 JPG 转成 PNG，能把已经模糊的照片变清晰吗？|转换会保留当前能够解码的像素。已经丢失的细节需要从压缩或聊天转发前的原始照片里找回。
 JPG を PNG にすると失われた細部は戻りますか？|保存できるのは現在の JPG から読み出せる画素です。細部が必要なら圧縮や共有の前の元画像を使います。

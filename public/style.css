@@ -3632,3 +3632,19 @@ body:has(main.landing) {
 #discord-result td, #discord-result th {
   overflow-wrap: anywhere;
 }
+
+#work:is([data-tool="csv-to-json"], [data-tool="jpg-to-png"]) .options label {
+  min-width: 0;
+  max-width: 100%;
+}
+#quantity {
+  max-width: 22ch;
+}
+#quantity-help,
+#square-help {
+  flex-basis: 100%;
+  margin: 0;
+}
+.square-preview img {
+  background: repeating-conic-gradient(#d2d6de 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}

@@ -260,7 +260,11 @@ const VIDEO_TOOLS = {
     trim: true,
   },
 };
-async function imageConvert(id, file, o) {
+function pngStem(name) {
+  return name.replace(/\.(?:jpe?g|png|webp)$/i, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_") || "image";
+}
+
+async function imageConvert(id, file, o, t) {
   let source = file;
   if (id === "heic-to-jpg") {
     const heic2any = (await import("heic2any")).default;
@@ -288,18 +292,31 @@ async function imageConvert(id, file, o) {
     ctx.drawImage(img, 0, 0, width, height);
   } else {
     const bitmap = await createImageBitmap(source);
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    if (jpeg) {
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    try {
+      const square = id === "jpg-to-png" && o.mode === "square";
+      const edge = Math.max(bitmap.width, bitmap.height);
+      if (square && edge > 4096)
+        throw new RangeError(t("Maximum square side is 4096 px", "方形边长上限为 4096 像素", "正方形の一辺は最大 4096 px です"));
+      canvas.width = square ? edge : bitmap.width;
+      canvas.height = square ? edge : bitmap.height;
+      if (jpeg) {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(bitmap, Math.floor((canvas.width - bitmap.width) / 2),
+        Math.floor((canvas.height - bitmap.height) / 2));
+    } finally {
+      bitmap.close();
     }
-    ctx.drawImage(bitmap, 0, 0);
-    bitmap.close();
   }
   const type = jpeg ? "image/jpeg" : "image/png";
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.92));
   if (!blob) throw Error("Image");
+  if (id === "jpg-to-png") {
+    const summary = canvas.width + " × " + canvas.height + " px";
+    canvas.width = canvas.height = 0;
+    return { blob, name: pngStem(file.name) + ".png", summary };
+  }
   return { blob, name: "output." + (jpeg ? "jpg" : "png") };
 }
 
@@ -308,10 +325,8 @@ async function jpgBatch(files, o, t) {
     throw Error(t("Choose up to 16 images", "请选择不超过 16 张图片", "画像は 16 枚まで選択できます"));
 
   const { zipSync } = await import("fflate");
-  const stems = files.map(({ name }) =>
-    name.replace(/\.(?:jpe?g)$/i, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_") ||
-    "image",
-  );
+  const stems = files.map(file => pngStem(file.name));
+  let total = 0;
   const nameKey = (name) => name.normalize("NFC").toLowerCase();
   const reserved = new Set(stems.map(nameKey));
   const used = new Set();
@@ -320,11 +335,15 @@ async function jpgBatch(files, o, t) {
     o.signal.throwIfAborted();
     let converted;
     try {
-      converted = await imageConvert("jpg-to-png", file, o);
-    } catch {
+      converted = await imageConvert("jpg-to-png", file, o, t);
+    } catch (error) {
+      if (error instanceof RangeError) throw Error(file.name + " · " + error.message);
       o.signal.throwIfAborted();
       throw Error(t("Could not convert ", "无法转换 ", "変換できませんでした ") + file.name);
     }
+    total += converted.blob.size;
+    if (total > 128 * 1024 * 1024)
+      throw Error(t("PNG batch exceeds 128 MB. Choose fewer files.", "PNG 总大小超过 128 MB，请分批处理。", "PNG の合計が 128 MB を超えました。分割してください。"));
     const bytes = new Uint8Array(await converted.blob.arrayBuffer());
     o.signal.throwIfAborted();
 
@@ -342,7 +361,7 @@ async function jpgBatch(files, o, t) {
 
   return {
     blob: new Blob([zipSync(entries, { level: 0 })], { type: "application/zip" }),
-    name: "jpg-to-png.zip",
+    name: o.mode === "square" ? "square-png.zip" : "jpg-to-png.zip",
     summary: files.length + t(" PNG images", " 张 PNG 图片", " 枚の PNG 画像"),
   };
 }
@@ -379,7 +398,7 @@ async function compressPNG(canvas, ctx, quality, signal) {
 export async function processMedia(id, s, o, files, t) {
   if (id === "jpg-to-png" && files.length > 1) return jpgBatch(files, o, t);
   if (["png-to-jpg", "jpg-to-png", "webp-to-png", "svg-to-png", "heic-to-jpg"].includes(id))
-    return imageConvert(id, files[0], o);
+    return imageConvert(id, files[0], o, t);
   if (VIDEO_TOOLS[id]) {
     const spec = VIDEO_TOOLS[id];
     const name = files[0]?.name || "input";
