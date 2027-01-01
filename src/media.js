@@ -302,6 +302,51 @@ async function imageConvert(id, file, o) {
   if (!blob) throw Error("Image");
   return { blob, name: "output." + (jpeg ? "jpg" : "png") };
 }
+
+async function jpgBatch(files, o, t) {
+  if (files.length > 16)
+    throw Error(t("Choose up to 16 images", "请选择不超过 16 张图片", "画像は 16 枚まで選択できます"));
+
+  const { zipSync } = await import("fflate");
+  const stems = files.map(({ name }) =>
+    name.replace(/\.(?:jpe?g)$/i, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_") ||
+    "image",
+  );
+  const nameKey = (name) => name.normalize("NFC").toLowerCase();
+  const reserved = new Set(stems.map(nameKey));
+  const used = new Set();
+  const entries = Object.create(null);
+  for (const [i, file] of files.entries()) {
+    o.signal.throwIfAborted();
+    let converted;
+    try {
+      converted = await imageConvert("jpg-to-png", file, o);
+    } catch {
+      o.signal.throwIfAborted();
+      throw Error(t("Could not convert ", "无法转换 ", "変換できませんでした ") + file.name);
+    }
+    const bytes = new Uint8Array(await converted.blob.arrayBuffer());
+    o.signal.throwIfAborted();
+
+    const stem = stems[i];
+    let name = stem;
+    if (used.has(nameKey(name))) {
+      let suffix = 2;
+      do {
+        name = stem + "-" + suffix++;
+      } while (reserved.has(nameKey(name)) || used.has(nameKey(name)));
+    }
+    used.add(nameKey(name));
+    entries[name + ".png"] = bytes;
+  }
+
+  return {
+    blob: new Blob([zipSync(entries, { level: 0 })], { type: "application/zip" }),
+    name: "jpg-to-png.zip",
+    summary: files.length + t(" PNG images", " 张 PNG 图片", " 枚の PNG 画像"),
+  };
+}
+
 async function compressPNG(canvas, ctx, quality, signal) {
   signal.throwIfAborted();
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -332,6 +377,7 @@ async function compressPNG(canvas, ctx, quality, signal) {
 }
 
 export async function processMedia(id, s, o, files, t) {
+  if (id === "jpg-to-png" && files.length > 1) return jpgBatch(files, o, t);
   if (["png-to-jpg", "jpg-to-png", "webp-to-png", "svg-to-png", "heic-to-jpg"].includes(id))
     return imageConvert(id, files[0], o);
   if (VIDEO_TOOLS[id]) {

@@ -543,10 +543,10 @@ Convert a PNG image to JPG to reduce the file size.|Drop or choose the PNG file.
 把 PNG 图片转换为 JPG 以减小体积。|拖放或选择 PNG 文件。|转换会把透明区域填白，并以 92 的质量编码 JPG。|查看预览后下载 JPG。|透明度会保留吗？|不会，JPG 没有透明通道，透明部分变成白色。|JPG 更小吗？|照片通常更小，颜色很少的图形可能反而变大。
 PNG 画像を JPG にしてファイルを小さくします。|PNG ファイルをドロップまたは選択します。|透明部分は白で塗られ、品質 92 の JPG として変換されます。|プレビューを確認し JPG を保存します。|透過は残りますか？|いいえ。JPG に透過はないため、透明部分は白になります。|JPG は小さくなりますか？|写真では小さくなりますが、色数の少ない図は大きくなることがあります。
 
-jpg-to-png|webp-to-png|photo.jpg
-Convert a JPG photo to lossless PNG.|Drop or choose the JPG file.|The image is re-encoded as PNG with the same dimensions.|Check the file size, since PNG is usually larger.|Is quality lost?|No. PNG stores the decoded pixels exactly, without another lossy pass.|Why is the PNG bigger?|Lossless compression cannot shrink photographic noise as well as JPEG does.
-把 JPG 照片转换为无损 PNG。|拖放或选择 JPG 文件。|图片以相同尺寸重新编码为 PNG。|注意文件大小，PNG 通常更大。|会损失画质吗？|不会，PNG 原样保存解码后的像素，没有再经过有损压缩。|为什么 PNG 更大？|无损压缩不如 JPEG 那样能压缩照片中的噪点。
-JPG の写真を可逆圧縮の PNG に変換します。|JPG ファイルをドロップまたは選択します。|同じサイズで PNG として再エンコードされます。|PNG は大きくなりやすいのでファイルサイズを確認します。|画質は落ちますか？|いいえ。PNG は復号した画素をそのまま保存します。|なぜ PNG のほうが大きいのですか？|可逆圧縮は写真のノイズを JPEG ほど小さくできません。
+jpg-to-png|webp-to-png|SKU-0007.jpg + Item Two.jpeg → jpg-to-png.zip → SKU-0007.png + Item Two.png
+Convert one JPG to PNG in the browser, or convert up to 16 photos in one ZIP with their filenames retained.|Drop or choose your JPG files. For a batch, try SKU-0007.jpg and Item Two.jpeg.|Download the result. One image still gives a PNG, while two or more go into a ZIP.|Open the ZIP and check the filenames and image dimensions. If one file cannot be decoded, remove it and try again.|Is quality lost?|PNG saves the decoded JPG pixels without another lossy compression step. The conversion cannot recover detail already lost in the JPG.|Why is the PNG bigger?|PNG uses lossless compression, so photos often need more space than their JPEG originals.
+在浏览器中把单张 JPG 转成 PNG，也可以一次转换最多 16 张，保留文件名并下载 ZIP。|拖放或选择 JPG 文件。可用 SKU-0007.jpg 和 Item Two.jpeg 试一次批量转换。|下载结果。单张直接下载 PNG，两张及以上打包为 ZIP。|打开 ZIP 核对文件名和图片尺寸。如果有文件解码失败，移除该文件后重试。|会损失画质吗？|PNG 保存 JPG 解码后的像素，转换过程没有再次使用有损压缩。已经丢失的细节无法从 JPG 还原。|为什么 PNG 更大？|PNG 使用无损压缩，照片转成 PNG 后通常比原来的 JPEG 更大。
+ブラウザーで JPG を一枚ずつ PNG に変換でき、最大 16 枚をファイル名を保持して ZIP にまとめられます。|JPG をドロップまたは選択します。複数枚なら SKU-0007.jpg と Item Two.jpeg で試せます。|結果を保存します。一枚なら PNG、二枚以上なら ZIP になります。|ZIP を開いてファイル名と画像サイズを確認します。読めない画像があれば、外してから再試行します。|画質は落ちますか？|PNG は JPG から復号できた画素を保存し、非可逆圧縮を重ねません。JPG で既に失われた細部は復元されません。|なぜ PNG のほうが大きいのですか？|PNG は可逆圧縮なので、写真は元の JPEG より大きくなることがあります。
 
 webp-to-png|png-to-jpg|image.webp
 Convert a WebP image to PNG in the browser.|Drop or choose the WebP file.|The decoded image is saved as a PNG file.|Check the preview and the size before downloading.|Does the conversion lose quality?|No. PNG is lossless, so the decoded pixels are preserved.|Can it convert animated WebP?|Only the first frame is converted, because the canvas used here holds a single image.

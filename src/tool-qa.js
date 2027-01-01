@@ -1,5 +1,22 @@
 // Each localized pair contains a question and an answer, in en, zh and ja order.
 export const toolQA = {
+  "jpg-to-png": {
+    source: ["Reddit", "https://www.reddit.com/r/linuxquestions/comments/pk0c3u/"],
+    localized: [
+      [
+        "Can I convert several JPGs to PNG without losing their filenames?",
+        "Select SKU-0007.jpg and Item Two.jpeg together. Download the ZIP and check for SKU-0007.png and Item Two.png. If two names differ only by extension or case, the converter keeps both and adds an available suffix such as -2 to the later file. Each batch can contain up to 16 images. If a file cannot be decoded, remove it and try the batch again.",
+      ],
+      [
+        "怎样把多张 JPG 批量转成 PNG 并保留原文件名？",
+        "同时选择 SKU-0007.jpg 和 Item Two.jpeg，下载 ZIP 后核对 SKU-0007.png 和 Item Two.png。如果两个文件名只差扩展名或大小写，转换器会保留两张图，给后出现的重名文件加上可用后缀，例如 -2。一次最多转换 16 张。如果有图片解码失败，移除该文件后重试。",
+      ],
+      [
+        "ファイル名を保持したまま複数の JPG を PNG に変換できますか？",
+        "SKU-0007.jpg と Item Two.jpeg を一緒に選び、保存した ZIP に SKU-0007.png と Item Two.png があることを確認します。拡張子や大文字・小文字だけが違う名前は両方保存し、後のファイルに -2 などの空いている番号を付けます。一度に変換できるのは 16 枚までです。読み込めない画像があれば外して再試行します。",
+      ],
+    ],
+  },
   "regex-tester": {
     source: [
       "Reddit",

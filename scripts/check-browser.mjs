@@ -6,6 +6,7 @@ import fs from "node:fs";
 import qr from "qrcode";
 import jsQR from "jsqr";
 import sharp from "sharp";
+import { unzipSync } from "fflate";
 const browser = await chromium.launch({ channel: "chrome" });
 const url = process.env.TEST_ORIGIN || "http://localhost:8787";
 const p = await browser.newPage();
@@ -515,6 +516,25 @@ try {
     } catch (e) {
       errors.push(id + " " + e.message.slice(0, 150));
     }
+  }
+  await p.goto(url + "/tools/jpg-to-png/");
+  const jpg = await sharp({
+    create: { width: 10, height: 6, channels: 3, background: "#285faa" },
+  }).jpeg().toBuffer();
+  await p.setInputFiles("#files", ["SKU-0007.jpg", "sku-0007.jpeg", "SKU-0007-2.jpg"].map(
+    (name) => ({ name, mimeType: "image/jpeg", buffer: jpg }),
+  ));
+  await p.waitForFunction(() => document.querySelector("#preview").textContent.includes("jpg-to-png.zip"));
+  const [pngArchive] = await Promise.all([
+    p.waitForEvent("download"),
+    p.click("#download"),
+  ]);
+  assert.equal(pngArchive.suggestedFilename(), "jpg-to-png.zip");
+  const pngs = unzipSync(fs.readFileSync(await pngArchive.path()));
+  assert.deepEqual(Object.keys(pngs), ["SKU-0007.png", "sku-0007-3.png", "SKU-0007-2.png"]);
+  for (const bytes of Object.values(pngs)) {
+    const { format, width, height } = await sharp(Buffer.from(bytes)).metadata();
+    assert.deepEqual([format, width, height], ["png", 10, 6]);
   }
   for (const [slug, sample] of Object.entries(formatterSamples)) {
     await p.goto(url + "/guides/" + slug + "/");

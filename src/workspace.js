@@ -409,13 +409,21 @@ export function setup(el, t, $) {
     output = manual
       ? t("Output", "输出", "出力")
       : t("Live output", "实时输出", "リアルタイム出力");
-  const fileText = videoToHls
-    ? t("Drop a video or choose a file", "拖入或选择视频", "動画をドロップまたは選択")
-    : t(
-        "Drop a file, paste or browse",
-        "拖放、粘贴或选择文件",
-        "ドロップ、貼り付け、またはファイルを選択",
-      );
+  const jpgToPng = id === "jpg-to-png";
+  const multipleFiles = jpgToPng || id === "photo-collage-maker";
+  const fileText = jpgToPng
+    ? t(
+        "Drop, paste or choose up to 16 JPGs",
+        "拖放、粘贴或选择最多 16 张 JPG",
+        "JPG を最大 16 枚ドロップ・貼り付け・選択",
+      )
+    : videoToHls
+      ? t("Drop a video or choose a file", "拖入或选择视频", "動画をドロップまたは選択")
+      : t(
+          "Drop a file, paste or browse",
+          "拖放、粘贴或选择文件",
+          "ドロップ、貼り付け、またはファイルを選択",
+        );
   const streamHint = id === "m3u8-player"
     ? '<p class="work-hint">' + t("Paste a direct HTTPS HLS playlist URL, or load the public sample.", "粘贴 HTTPS HLS 播放列表直链，或填入公开示例。", "HTTPS の HLS プレイリスト URL を入力するか、公開サンプルを使います。") + '</p>'
     : "";
@@ -448,7 +456,7 @@ ORD-456</textarea>
   if (!el.hasChildNodes())
     el.innerHTML = `${options ? `<div class="options">${options}</div>` : ""}<div class="panes">
  <div><div class="bar"><strong>${input}</strong><div class="row">${file || uuid ? "" : button("sample", t("Use sample", "填入示例", "サンプル"))}${button("clear", clear)}</div></div>
- ${streamHint}${hlsFileHint}${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${id === "photo-collage-maker" ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
+ ${streamHint}${hlsFileHint}${file ? `<label class="drop"><span>${fileText}</span><input id="files" type="file" accept="${["video-to-m3u8", "mov-to-mp4", "mkv-to-mp4", "webm-to-mp4", "mp4-to-webm", "video-to-gif", "gif-to-mp4", "video-compressor", "video-trimmer"].includes(id) ? "video/*,image/gif" : "image/*"}" ${multipleFiles ? "multiple" : ""}></label>` : uuid ? '<div class="preview">UUID v4</div>' : `<textarea spellcheck="false" id="input" aria-label="${input}"></textarea>`}
  ${hasExtra ? '<div class="bar"><strong>' + extraLabel + '</strong></div><textarea id="extra" aria-label="' + extraLabel + '"></textarea>' : ""}</div>
  <div><div class="bar"><strong class="${manual ? "" : "live"}">${output}</strong><div class="row">${media ? "" : button("copy", copy)}${id === "m3u8-player" ? "" : button("download", download)}</div></div>
  ${id === "qr-code-decoder" ? '<div id="qr-links" class="work-hint" aria-live="polite"></div>' : ""}${hlsOutputHint}${media ? '<div class="preview" id="preview"></div>' : `<textarea id="output" aria-label="${output}" readonly></textarea>`}</div></div>

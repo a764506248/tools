@@ -115,7 +115,7 @@ const pageUpdates = {
   "/tools/invisible-character-cleaner/": "2026-12-31",
   "/tools/javascript-beautifier/": "2026-12-31",
   "/tools/javascript-minifier/": "2026-12-31",
-  "/tools/jpg-to-png/": "2026-12-31",
+  "/tools/jpg-to-png/": "2027-01-01",
   "/tools/json-combination-generator/": "2026-12-31",
   "/tools/json-diff/": "2026-12-31",
   "/tools/json-duplicate-key-checker/": "2026-12-31",
@@ -377,6 +377,11 @@ function render(origin, lang, path, rows, adsense) {
     item?.description ||
     title;
   const localizedTitles = {
+    "/tools/jpg-to-png/": l(
+      "Batch JPG to PNG Converter – Keep Filenames",
+      "JPG 批量转 PNG：保留文件名并下载 ZIP",
+      "JPG から PNG に一括変換 – ファイル名を保持",
+    ),
     "/tools/": l(
       `All ${tools.length} Tools for JSON, URLs, Images & Data`,
       `全部 ${tools.length} 款工具 – JSON、URL、图片与数据转换`,
