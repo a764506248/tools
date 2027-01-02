@@ -342,6 +342,40 @@ export const checks = {
     "Use the address of the playlist itself. A web page containing a video can return HTML instead of the list of media segments. Start with the included sample, then try your own public stream. If the sample plays and the other stream does not, check how the playlist refers to its segments. A relative name points to a file under the playlist’s directory. A leading slash starts at the root of the host. A player also needs a compatible codec and permission to request every file. Check the first failing media request before changing the player. A stream can start successfully and still stop if later segments are missing or the session link expires.",
   ],
 };
+export function redirectLoopDetail(l, root) {
+  return `<section class="notes" id="redirect-loop">
+    <h2>${l("How to identify a redirect loop", "如何确认重定向循环", "リダイレクトループの見つけ方")}</h2>
+    <p>${l(
+      "In DevTools Network, enable Preserve log and open the page again. Follow document requests in order. Compare each request URL with its response status and Location. Resolve a relative Location against the URL that returned it.",
+      "在开发者工具的网络面板启用「保留日志」，重新打开页面。按顺序查看文档请求，把请求网址与响应状态和 Location 对照。相对 Location 要以返回该响应的网址为基准还原。",
+      "DevTools の Network でログの保持を有効にし、ページを開き直します。文書リクエストを順にたどり、URL、応答ステータス、Location を照合します。相対 Location は、その応答を返した URL を基準に解決します。",
+    )}</p>
+    <div class="table-wrap"><table>
+      <caption>${l("Synthetic example", "合成示例", "テスト用の例")}</caption>
+      <thead><tr><th scope="col">${l("Request URL", "请求网址", "リクエスト URL")}</th><th scope="col">${l("Status", "状态码", "ステータス")}</th><th scope="col">Location</th></tr></thead>
+      <tbody>
+        <tr><td><code>https://example.test/start</code></td><td>301</td><td><code>https://example.test/next</code></td></tr>
+        <tr><td><code>https://example.test/next</code></td><td>302</td><td><code>/start</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>${l(
+      "The second response sends the browser back to the first URL. Check the rule that returns /start and compare it with the rule that sends /start to /next. A repeated request alone is insufficient evidence. The Location values show the cycle.",
+      "第二个响应把浏览器送回第一个网址。检查返回 /start 的规则，再与把 /start 送到 /next 的规则对照。单有重复请求还不足以确认循环，要看到 Location 指回此前的请求。",
+      "2 番目の応答は最初の URL に戻します。/start を返すルールと、/start から /next に転送するルールを照合してください。リクエストが繰り返される場合は、Location が以前の URL を指すことまで確認します。",
+    )}</p>
+    <p>${l(
+      `<a href="/fixtures/redirect-loop.har" download>Download the example HAR</a>, open it in a text editor and paste the JSON into <a href="${root}/tools/har-file-viewer/">HAR File Viewer</a>. Expect two rows with status codes 301 and 302. Read Location in the HAR's response headers. If you share a real HAR, remove cookies, authorization headers and private query values first.`,
+      `<a href="/fixtures/redirect-loop.har" download>下载示例 HAR</a>，用文本编辑器打开，再把 JSON 粘贴到 <a href="${root}/tools/har-file-viewer/">HAR 文件查看器</a>。应看到状态码为 301 和 302 的两行。Location 可在 HAR 的响应头中查看。分享真实 HAR 前，先移除 Cookie、授权标头和私密查询参数值。`,
+      `<a href="/fixtures/redirect-loop.har" download>サンプル HAR を保存</a>し、テキストエディターで開いて、JSON を <a href="${root}/tools/har-file-viewer/">HAR ビューアー</a>に貼り付けます。301 と 302 が 1 行ずつ表示されます。Location は HAR の応答ヘッダーで確認します。実際の HAR を共有する前に、Cookie、認証ヘッダー、非公開のクエリ値を削除してください。`,
+    )}</p>
+    <p>${l(
+      'If the loop starts after enabling the Cloudflare proxy, compare the browser-facing URL, the protocol used to reach the origin, and the redirect rules on both sides. Flexible mode can send HTTP to an origin that always redirects to HTTPS. Follow the <a href="https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/">Cloudflare troubleshooting guide</a> for your actual configuration. The <a href="https://www.reddit.com/r/CloudFlare/comments/1rjsa53/technical_synopsis_github_pages_cloudflare_proxy/">GitHub Pages report</a> is a real example of the symptom.',
+      '开启 Cloudflare 代理后出现循环时，分别核对浏览器访问的网址、回源协议，以及边缘与源站的跳转规则。Flexible 模式可能用 HTTP 回源，而源站又强制跳转到 HTTPS。按实际配置对照 <a href="https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/">Cloudflare 排错文档</a>。这个 <a href="https://www.reddit.com/r/CloudFlare/comments/1rjsa53/technical_synopsis_github_pages_cloudflare_proxy/">GitHub Pages 求助</a>记录了类似现象。',
+      'Cloudflare プロキシを有効にした後で発生する場合は、ブラウザー側の URL、オリジンへの接続方式、両側の転送ルールを照合します。Flexible モードで HTTP 接続したオリジンが HTTPS を強制すると、ループになることがあります。実際の設定を <a href="https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/">Cloudflare の手順</a>と照合してください。<a href="https://www.reddit.com/r/CloudFlare/comments/1rjsa53/technical_synopsis_github_pages_cloudflare_proxy/">GitHub Pages の相談</a>にも同様の症状が報告されています。',
+    )}</p>
+  </section>`;
+}
+
 export function guideDetail(slug) {
   if (mediaGuideDetails[slug]) return mediaGuideDetails[slug];
   switch (slug) {

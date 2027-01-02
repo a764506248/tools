@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { XMLParser } from "fast-xml-parser";
 import { queryJSON } from "../src/json-query.js";
+import { convert } from "../src/convert.js";
 import worker from "../src/worker.js";
 import { indexNowKey, indexNowKeyPath } from "../src/indexnow.js";
 import { zhSearchMetadata } from "../src/zh-search-metadata.js";
@@ -184,6 +185,27 @@ test("homepages demonstrate a working order query and leave formatting to a dist
   }
 });
 
+test("localized redirect guides link to a HAR with two hops that return to the start", async () => {
+  const fixture = "/fixtures/redirect-loop.har";
+  const sample = readFileSync("dist" + fixture, "utf8");
+  const { entries } = JSON.parse(sample).log;
+  assert.deepEqual(entries.map(({ response }) => response.status), [301, 302]);
+  for (const [i, { request, response }] of entries.entries()) {
+    const location = response.headers.find((header) => header.name === "Location").value;
+    assert.equal(new URL(location, request.url).href, entries[(i + 1) % entries.length].request.url);
+  }
+  const preview = await convert("har-file-viewer", sample);
+  assert.match(preview, /GET\s+301[^\n]+\/start/);
+  assert.match(preview, /GET\s+302[^\n]+\/next/);
+  for (const prefix of ["", "/zh", "/ja"]) {
+    const page = await request(prefix + "/guides/redirect-final-url/");
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    assert.ok(html.includes('href="' + fixture + '" download'));
+    assert.ok(html.includes('href="' + prefix + '/tools/har-file-viewer/"'));
+  }
+});
+
 test("sitemap lastmod marks changed existing pages and preserves the public URL set", async () => {
   const parser = new XMLParser();
   let count = 0;
@@ -201,7 +223,10 @@ test("sitemap lastmod marks changed existing pages and preserves the public URL 
           ["/tools/decimal-to-hex/", "2026-12-31"],
           ["/tools/video-to-m3u8/", "2026-12-31"],
         ],
-        guides: [["/guides/unix-seconds-milliseconds/", "2026-12-23"]],
+        guides: [
+          ["/guides/unix-seconds-milliseconds/", "2026-12-23"],
+          ["/guides/redirect-final-url/", "2027-01-02"],
+        ],
       }[kind];
       const prefix = locale === "en" ? "" : "/" + locale;
       for (const [path, date] of changed)

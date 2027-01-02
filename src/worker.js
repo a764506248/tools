@@ -30,6 +30,7 @@ import {
   fieldNotes,
   checks,
   guideDetail,
+  redirectLoopDetail,
   priorityTools,
   priorityNotes,
 } from "./topics.js";
@@ -215,7 +216,7 @@ const pageUpdates = {
   "/guides/json-formatter-vscode/": "2026-12-23",
   "/guides/json-formatter-chrome-devtools/": "2026-12-23",
   "/guides/read-jwt-expiration/": "2026-12-23",
-  "/guides/redirect-final-url/": "2026-12-23",
+  "/guides/redirect-final-url/": "2027-01-02",
   "/guides/hls-master-vs-media-playlist/": "2026-12-23",
   "/guides/short-url-qr-code-for-print/": "2026-12-23",
   "/guides/unix-seconds-milliseconds/": "2026-12-23",
@@ -959,7 +960,8 @@ ${matches.length ? section(item.slug === jsonId ? formatterLabel : nav["/guides/
         <p>${l("Both values represent", "两者对应同一时刻", "どちらも同じ時刻を表します")} <time datetime="2023-11-14T22:13:20Z">2023-11-14 22:13:20 UTC</time>.</p>
         <p>${esc(item.description)}</p>
       </div>` : examples(item);
-    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${byline}${example}${lang === "en" ? guideDetail(item.slug) : ""}<a class="primary" href="${root + tool.path}">${esc(toolLabel)} ${icon("ArrowRight")}</a></div>
+    const loopDetail = item.slug === "redirect-final-url" ? redirectLoopDetail(l, root) : "";
+    body = `${crumb("/guides/")}<div class="article"><h1>${esc(title)}</h1>${byline}${example}${lang === "en" ? guideDetail(item.slug) : ""}${loopDetail}<a class="primary" href="${root + tool.path}">${esc(toolLabel)} ${icon("ArrowRight")}</a></div>
 ${section(
   nav["/guides/"],
   guideList(
