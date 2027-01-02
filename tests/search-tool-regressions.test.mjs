@@ -16,6 +16,25 @@ test("timestamp conversion reports its input unit and keeps output units consist
   await assert.rejects(read("99999999999999999999", "auto"), /date range/);
 });
 
+test("decimal Unix input truncates only sub-millisecond digits", async () => {
+  for (const [value, mode, expected] of [
+    ["1073741824.001", "seconds", 1073741824001],
+    ["1.001", "auto", 1001],
+    ["-1.001", "seconds", -1001],
+    ["+.009", "seconds", 9],
+    ["-.0099", "seconds", -9],
+    ["1700000000.1239999999", "auto", 1700000000123],
+    ["1700000000123.99999", "ms", 1700000000123],
+    ["99999999999.99999999", "auto", 99999999999999],
+    ["100000000000.", "auto", 100000000000],
+  ]) {
+    const result = JSON.parse(await convert("timestamp-converter", value, { mode }));
+    assert.equal(result.milliseconds, expected, value);
+    assert.equal(result.UTC, new Date(expected).toISOString(), value);
+    assert.equal(result.seconds, expected / 1000, value);
+  }
+});
+
 test("redirect check can select GET when HEAD is rejected", async (t) => {
   const server = createServer((request, response) => {
     if (request.method === "HEAD") response.writeHead(405).end();

@@ -1423,8 +1423,14 @@ export async function convert(id, s, o = {}, t = (en) => en) {
       const value = s.trim();
       if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))
         throw Error(t("Enter a decimal Unix timestamp", "请输入十进制 Unix 时间戳", "10 進数の Unix 時刻を入力してください"));
-      const secondsInput = o.mode === "seconds" || (o.mode === "auto" && Math.abs(Number(value)) < 1e11);
-      const date = new Date(Number(value) * (secondsInput ? 1000 : 1));
+      // Assemble whole milliseconds before converting to Number. Multiplying
+      // decimal seconds first can drop a millisecond (1.001 * 1000 < 1001).
+      const [integer, fraction = ""] = value.split(".");
+      const whole = /\d$/.test(integer) ? integer : integer + "0";
+      const secondsInput = o.mode === "seconds" ||
+        (o.mode === "auto" && Math.abs(Number(whole)) < 1e11);
+      const digits = secondsInput ? fraction.slice(0, 3).padEnd(3, "0") : "";
+      const date = new Date(Number(whole + digits));
       const ms = date.getTime();
       if (!Number.isFinite(ms))
         throw Error(t("Timestamp is outside the supported date range", "时间戳超出支持的日期范围", "対応する日付の範囲外です"));
